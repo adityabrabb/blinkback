@@ -6,6 +6,7 @@
 package com.blinkback.app.evidence
 
 import com.blinkback.app.evidence.EvidenceConstants.ATTESTATION_FILE
+import com.blinkback.app.evidence.EvidenceConstants.KEY_CERT_FILE
 import com.blinkback.app.evidence.EvidenceConstants.SIGNATURE_FILE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,6 +82,25 @@ class SignerTest {
       assertEquals("beef", seen)
       assertEquals("PEM\n", File(dir, ATTESTATION_FILE).readText())
       assertEquals("PEM\n", result.pack.attestationPem)
+   }
+
+   // --------------------------------------------------------------------
+   // Without attestation the bare certificate goes to key.pem, and
+   // attestation.pem and the pack's attestationPem stay empty.
+   // --------------------------------------------------------------------
+   @Test
+   fun sealerKeepsBareCertOutOfAttestation() {
+      val signer = Signer { _, _ ->
+         SignOutcome.Signed("c2ln", "", "test", keyCertPem = "CERT\n")
+      }
+      val dir = temp.newFolder("bare")
+      val result = PackSealer(signer).seal(
+         FolderWriter(dir) { 1L }, "bare", emptyList(), data, "ab",
+      )
+      assertEquals("CERT\n", File(dir, KEY_CERT_FILE).readText())
+      assertFalse(File(dir, ATTESTATION_FILE).exists())
+      assertEquals("", result.pack.attestationPem)
+      assertTrue(result.note.contains("no attestation"))
    }
 
    // --------------------------------------------------------------------

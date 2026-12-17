@@ -5,7 +5,7 @@
 // =======================================================================
 package com.blinkback.app.evidence
 
-import com.blinkback.app.core.Spot
+import com.blinkback.app.core.LockLevel
 import com.blinkback.app.evidence.EvidenceConstants.CLOCK_LABEL
 import com.blinkback.app.evidence.EvidenceFixtures.FOUND_AT_MS
 import com.blinkback.app.evidence.EvidenceFixtures.HASH_A
@@ -13,7 +13,6 @@ import com.blinkback.app.evidence.EvidenceFixtures.HASH_B
 import com.blinkback.app.evidence.EvidenceFixtures.IST
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -130,14 +129,35 @@ class ComplaintDraftTest {
    }
 
    // --------------------------------------------------------------------
-   // Spot: a FOUND step wins over an earlier LENS_LIKE one; with no
-   // finds at all it is unknown.
+   // The app cannot prove a camera: the subject says "suspected" and
+   // even CONFIRMED is worded as "appears", in both languages.
    // --------------------------------------------------------------------
    @Test
-   fun spotPicksFoundStep() {
-      val verdict = EvidenceFixtures.verdict()
-      assertEquals(Spot.SOCKETS, ComplaintFacts.spotOf(verdict))
-      assertNull(ComplaintFacts.spotOf(verdict.copy(steps = emptyList())))
+   fun wordingNeverOverstates() {
+      val f = facts().copy(level = LockLevel.CONFIRMED)
+      val en = ComplaintDraft.draft(f, Language.ENGLISH)
+      val hi = ComplaintDraft.draft(f, Language.HINDI)
+      assertTrue(en.contains("Complaint of a suspected hidden camera"))
+      assertTrue(en.contains("what appears to be a hidden camera lens, " +
+         "with a second sign"))
+      assertFalse(en.contains("confirmed"))
+      assertTrue(hi.contains("संदिग्ध छिपे कैमरे"))
+      assertFalse(hi.contains("पुष्टि"))
+   }
+
+   // --------------------------------------------------------------------
+   // The draft is written before signing, so it names the signature and
+   // attestation files as conditions, never as facts.
+   // --------------------------------------------------------------------
+   @Test
+   fun signingDescribedByFilesNotClaimed() {
+      val en = ComplaintDraft.draft(facts(), Language.ENGLISH)
+      val hi = ComplaintDraft.draft(facts(), Language.HINDI)
+      assertTrue(en.contains("If manifest.sig is in the folder"))
+      assertTrue(en.contains("attestation.pem, when present"))
+      assertFalse(en.contains("secure hardware"))
+      assertTrue(hi.contains("अगर फ़ोल्डर में manifest.sig है"))
+      assertFalse(hi.contains("सुरक्षित हार्डवेयर"))
    }
 
    // --------------------------------------------------------------------

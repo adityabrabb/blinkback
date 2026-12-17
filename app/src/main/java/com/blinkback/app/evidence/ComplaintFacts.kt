@@ -48,6 +48,8 @@ data class ComplaintFacts(
       // -----------------------------------------------------------------
       // Facts for one find. Complaint files are left out of the list
       // because a draft cannot hold its own hash.
+      //   spot   where the sweep controller says this find was; when
+      //          null it is inferred only if the sweep leaves no doubt
       // -----------------------------------------------------------------
       fun from(
          find: LockResult,
@@ -56,12 +58,13 @@ data class ComplaintFacts(
          place: String,
          foundAtMs: Long,
          zone: ZoneId,
+         spot: Spot? = null,
       ): ComplaintFacts = ComplaintFacts(
          place = place.trim(),
          foundAtMs = foundAtMs,
          zone = zone,
          level = find.level,
-         spot = spotOf(verdict),
+         spot = spot ?: spotOf(verdict),
          agreed = find.passed,
          disagreed = find.failed,
          notRun = find.notRun,
@@ -72,14 +75,18 @@ data class ComplaintFacts(
       )
 
       // -----------------------------------------------------------------
-      // The first sweep step that ended in a find, else the first that
-      // ended lens-like, else unknown (the draft then asks the user).
+      // The spot of the one find in a sweep: its only FOUND step, else
+      // (no FOUND step) its only LENS_LIKE step. LockResult carries no
+      // spot, so with several finds or several such steps a guess could
+      // name the wrong place to the police; null makes the draft ask.
       // -----------------------------------------------------------------
       fun spotOf(verdict: Verdict): Spot? {
-         val ordered = verdict.steps.sortedBy { it.index }
-         return (ordered.firstOrNull { it.outcome == StepOutcome.FOUND }
-            ?: ordered.firstOrNull { it.outcome == StepOutcome.LENS_LIKE })
-            ?.spot
+         if (verdict.finds.size > 1) return null
+         val found = verdict.steps.filter { it.outcome == StepOutcome.FOUND }
+         if (found.isNotEmpty()) return found.singleOrNull()?.spot
+         return verdict.steps
+            .filter { it.outcome == StepOutcome.LENS_LIKE }
+            .singleOrNull()?.spot
       }
    }
 }

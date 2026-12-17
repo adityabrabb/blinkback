@@ -13,6 +13,7 @@ import com.blinkback.app.core.EvidenceKind
 import com.blinkback.app.core.EvidencePack
 import com.blinkback.app.core.EvidenceWriter
 import com.blinkback.app.core.LockResult
+import com.blinkback.app.core.Spot
 import com.blinkback.app.core.Verdict
 import com.blinkback.app.evidence.EvidenceConstants.COMPLAINT_EN_FILE
 import com.blinkback.app.evidence.EvidenceConstants.COMPLAINT_HI_FILE
@@ -61,6 +62,8 @@ class EvidenceStore(
    // removes the partial folder and returns Failed with the reason, so
    // a half-written pack is never left behind looking complete.
    //   place   what the user typed for the complaint; may be blank
+   //   spot    sweep spot of this find, from the sweep controller; null
+   //           lets the complaint infer it only when unambiguous
    // --------------------------------------------------------------------
    fun save(
       find: LockResult,
@@ -68,12 +71,13 @@ class EvidenceStore(
       blink: List<ByteArray>,
       verdict: Verdict,
       place: String = "",
+      spot: Spot? = null,
    ): StoreResult {
       val now = clock()
       val dir = makeFolder(EvidenceNames.folder(now, zone, find.candidate.id))
          ?: return StoreResult.Failed("could not create the evidence folder")
       return try {
-         fill(dir, PackInput(find, photos, blink, verdict, place, now))
+         fill(dir, PackInput(find, photos, blink, verdict, place, spot, now))
       } catch (e: IOException) {
          dir.deleteRecursively()
          StoreResult.Failed("could not save the evidence: ${e.message}")
@@ -92,6 +96,7 @@ class EvidenceStore(
       val blink: List<ByteArray>,
       val verdict: Verdict,
       val place: String,
+      val spot: Spot?,
       val now: Long,
    )
 
@@ -157,6 +162,7 @@ class EvidenceStore(
    ): List<EvidenceItem> {
       val facts = ComplaintFacts.from(
          input.find, input.verdict, written, input.place, input.now, zone,
+         input.spot,
       )
       return listOf(
          out.putText(COMPLAINT_EN_FILE, EvidenceKind.COMPLAINT,

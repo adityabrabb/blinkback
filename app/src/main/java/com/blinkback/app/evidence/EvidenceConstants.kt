@@ -24,10 +24,13 @@ object EvidenceConstants {
    const val EC_CURVE = "secp256r1"
    const val SIGNATURE_ALGORITHM = "SHA256withECDSA"
 
-   // ----- Where the key ended up, written into the result notes
+   // ----- Where the keystore says the key lives (KeyInfo), written
+   // ----- into the result notes; never guessed from the request
    const val KEY_HOME_STRONGBOX = "StrongBox secure chip"
    const val KEY_HOME_TEE = "TEE secure area"
-   const val KEY_HOME_TEE_NO_ATTEST = "TEE secure area, no attestation"
+   const val KEY_HOME_SECURE = "phone's secure hardware"
+   const val KEY_HOME_SOFTWARE_STORE = "phone's software keystore"
+   const val KEY_HOME_UNKNOWN = "phone keystore (location not reported)"
    const val KEY_HOME_SOFTWARE = "software key (tests only)"
 
    // ----- PEM: base64 of the DER bytes, 64 characters a line (RFC 7468)
@@ -52,6 +55,7 @@ object EvidenceConstants {
    const val MANIFEST_FILE = "manifest.json"
    const val SIGNATURE_FILE = "manifest.sig"
    const val ATTESTATION_FILE = "attestation.pem"
+   const val KEY_CERT_FILE = "key.pem"
 
    // ----- Input limits: a find needs a few photos and one short burst.
    // ----- Anything past these is dropped so one bad caller cannot fill

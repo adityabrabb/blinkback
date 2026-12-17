@@ -1,11 +1,13 @@
 // =======================================================================
 // EvidenceStoreTest.kt
 // Whole-pack saves into a temp folder: files, hashes on disk, signature
-// over the manifest, folder clashes, bad frames and I/O failure.
+// over the manifest, folder clashes, bad frames, I/O failure and
+// rollback.
 // =======================================================================
 package com.blinkback.app.evidence
 
 import com.blinkback.app.core.EvidenceKind
+import com.blinkback.app.core.Spot
 import com.blinkback.app.evidence.EvidenceConstants.MANIFEST_FILE
 import com.blinkback.app.evidence.EvidenceConstants.MAX_FILE_BYTES
 import com.blinkback.app.evidence.EvidenceConstants.SIGNATURE_FILE
@@ -145,6 +147,43 @@ class EvidenceStoreTest {
       )
       assertTrue(pack.items.isEmpty())
       assertEquals("", pack.folderName)
+   }
+
+   // --------------------------------------------------------------------
+   // An I/O error part-way through (manifest.sig blocked by a folder
+   // while signing) removes the partial pack and returns Failed.
+   // --------------------------------------------------------------------
+   @Test
+   fun midSaveIoErrorRollsBack() {
+      val root = temp.newFolder("evidence")
+      val blocking = Signer { data, challenge ->
+         val packDir = root.listFiles()?.single()
+         assertTrue(File(packDir, SIGNATURE_FILE).mkdir())
+         signer.sign(data, challenge)
+      }
+      val result = store(root, blocking).save(
+         EvidenceFixtures.find(), listOf(jpeg), listOf(jpeg),
+         EvidenceFixtures.verdict(),
+      )
+      assertTrue(result.toString(), result is StoreResult.Failed)
+      assertTrue((result as StoreResult.Failed).reason.isNotBlank())
+      assertEquals(0, root.listFiles()?.size)
+   }
+
+   // --------------------------------------------------------------------
+   // A spot passed by the sweep controller reaches both complaints.
+   // --------------------------------------------------------------------
+   @Test
+   fun callerSpotReachesComplaint() {
+      val root = temp.newFolder("evidence")
+      val result = store(root).save(
+         EvidenceFixtures.find(), listOf(jpeg), emptyList(),
+         EvidenceFixtures.verdict(), "Room 304", Spot.SMOKE_DETECTOR,
+      ) as StoreResult.Saved
+      val dir = File(root, result.pack.folderName)
+      val en = File(dir, "complaint-en.txt").readText()
+      assertTrue(en.contains("smoke"))
+      assertFalse(en.contains("sockets"))
    }
 
    // --------------------------------------------------------------------

@@ -1,7 +1,7 @@
 // =======================================================================
 // PackSealer.kt
-// Signs a written manifest and saves the signature and certificate
-// chain beside it. A signing failure keeps the pack (the hashes alone
+// Signs a written manifest and saves the signature and certificates
+// beside it. A signing failure keeps the pack (the hashes alone
 // still show later edits) and says plainly that it is unsigned.
 // =======================================================================
 package com.blinkback.app.evidence
@@ -9,6 +9,7 @@ package com.blinkback.app.evidence
 import com.blinkback.app.core.EvidenceItem
 import com.blinkback.app.core.EvidencePack
 import com.blinkback.app.evidence.EvidenceConstants.ATTESTATION_FILE
+import com.blinkback.app.evidence.EvidenceConstants.KEY_CERT_FILE
 import com.blinkback.app.evidence.EvidenceConstants.SIGNATURE_FILE
 
 // -----------------------------------------------------------------------
@@ -17,9 +18,10 @@ import com.blinkback.app.evidence.EvidenceConstants.SIGNATURE_FILE
 class PackSealer(private val signer: Signer) {
 
    // --------------------------------------------------------------------
-   // Side effect: writes manifest.sig and attestation.pem when signing
-   // works. The challenge is the manifest's SHA-256 hex in ASCII, so the
-   // attestation certificate itself names this exact manifest.
+   // Side effect: writes manifest.sig, plus attestation.pem (a real
+   // attestation chain) or key.pem (a bare self-signed certificate)
+   // when signing works. The challenge is the manifest's SHA-256 hex in
+   // ASCII, so the attestation certificate itself names this manifest.
    //   folderName      pack folder
    //   items           every listed file, manifest included
    //   manifestBytes   the exact manifest bytes on disk
@@ -44,8 +46,9 @@ class PackSealer(private val signer: Signer) {
    }
 
    // --------------------------------------------------------------------
-   // Writes the signature (and chain, when there is one) and builds the
-   // finished pack.
+   // Writes the signature and whichever certificate file the signer
+   // gave, and builds the finished pack. attestation.pem is kept for
+   // real attestation chains only, so its presence never overstates.
    // --------------------------------------------------------------------
    private fun signed(
       out: FolderWriter,
@@ -56,6 +59,9 @@ class PackSealer(private val signer: Signer) {
       out.raw(SIGNATURE_FILE, (outcome.signatureB64 + "\n").toByteArray())
       if (outcome.chainPem.isNotEmpty()) {
          out.raw(ATTESTATION_FILE, outcome.chainPem.toByteArray())
+      }
+      if (outcome.keyCertPem.isNotEmpty()) {
+         out.raw(KEY_CERT_FILE, outcome.keyCertPem.toByteArray())
       }
       val attested = if (outcome.chainPem.isEmpty()) ", no attestation"
       else ""

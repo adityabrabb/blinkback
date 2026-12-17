@@ -44,9 +44,10 @@ object ComplaintEnglish {
    // --------------------------------------------------------------------
    private fun addressee(): String =
       "To,\nThe Station House Officer,\n[police station name]\n\n" +
-         "Subject: Complaint of a hidden camera (voyeurism) under " +
-         "Section 77 of the Bharatiya Nyaya Sanhita, 2023 and Section " +
-         "66E of the Information Technology Act, 2000, and request to " +
+         "Subject: Complaint of a suspected hidden camera " +
+         "(voyeurism) under Section 77 of the Bharatiya Nyaya " +
+         "Sanhita, 2023 and Section 66E of the Information " +
+         "Technology Act, 2000, and request to " +
          "register an FIR (a Zero FIR if the place is outside this " +
          "station's area)."
 
@@ -85,16 +86,21 @@ object ComplaintEnglish {
    }
 
    // --------------------------------------------------------------------
-   // File names and hashes, and what the hashes prove.
+   // File names and hashes, and what the hashes prove. The draft is
+   // written before signing (its hash is inside the signed manifest),
+   // so the signature and attestation are described by the files that
+   // show them, never claimed outright.
    // --------------------------------------------------------------------
    private fun evidence(f: ComplaintFacts): String =
       "5. Evidence saved on my phone (file name and SHA-256 hash):\n" +
          ComplaintDraft.bullets(ComplaintDraft.fileLines(f.files),
             "no files were saved") + "\n" +
-         "   Any change to a file changes its SHA-256 value. The file " +
-         "list (manifest.json) is signed with a key kept in my phone's " +
-         "secure hardware. I can give these files and a certificate " +
-         "under Section 63 of the Bharatiya Sakshya Adhiniyam, 2023."
+         "   Any change to a file changes its SHA-256 value. If " +
+         "manifest.sig is in the folder, the file list (manifest.json) " +
+         "is signed with a key made on this phone; attestation.pem, " +
+         "when present, is the phone's own record of where that key " +
+         "was kept. I can give these files and a certificate under " +
+         "Section 63 of the Bharatiya Sakshya Adhiniyam, 2023."
 
    // --------------------------------------------------------------------
    // The two offences, in plain words, with their punishments.

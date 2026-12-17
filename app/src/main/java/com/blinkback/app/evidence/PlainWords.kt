@@ -68,10 +68,13 @@ object PlainWords {
 
    // --------------------------------------------------------------------
    // English lock-level phrases; never stronger than the checks allow.
+   // The app sees retroreflection plus optional IR or radio, and radio
+   // cannot be placed at a spot, so even CONFIRMED stays "appears".
    // --------------------------------------------------------------------
    private fun levelEnglish(level: LockLevel): String = when (level) {
-      LockLevel.CONFIRMED -> "a hidden camera lens, confirmed by a " +
-         "second sign (infrared light or a camera radio signal)"
+      LockLevel.CONFIRMED -> "what appears to be a hidden camera " +
+         "lens, with a second sign (infrared light there, or a " +
+         "camera-like radio signal nearby)"
       LockLevel.LOCKED -> "what appears to be a hidden camera lens"
       LockLevel.LENS_LIKE -> "an object that looks like a camera " +
          "lens and needs to be checked by hand"
@@ -82,8 +85,9 @@ object PlainWords {
    // Hindi lock-level phrases.
    // --------------------------------------------------------------------
    private fun levelHindi(level: LockLevel): String = when (level) {
-      LockLevel.CONFIRMED -> "छिपे कैमरे का लेंस, जिसकी दूसरे संकेत " +
-         "(इन्फ्रारेड रोशनी या कैमरे का रेडियो सिग्नल) से पुष्टि हुई"
+      LockLevel.CONFIRMED -> "छिपे कैमरे जैसा दिखने वाला लेंस, साथ " +
+         "में एक दूसरा संकेत (वहाँ इन्फ्रारेड रोशनी, या पास में " +
+         "कैमरे जैसा रेडियो सिग्नल)"
       LockLevel.LOCKED -> "छिपे कैमरे जैसा दिखने वाला लेंस"
       LockLevel.LENS_LIKE -> "कैमरे के लेंस जैसी चीज़, जिसकी हाथ से " +
          "जाँच ज़रूरी है"

@@ -1,10 +1,13 @@
 // =======================================================================
 // KeystoreKeyMaker.kt
 // Makes the EC P-256 evidence key inside AndroidKeyStore: StrongBox
-// first, then the TEE, then the TEE without attestation. A fresh key is
-// made for every pack so its attestation certificate can carry that
-// pack's manifest hash as the challenge (Android key attestation:
+// first, then the default keystore, then the default keystore without
+// attestation. A fresh key is made for every pack so its attestation
+// certificate can carry that pack's manifest hash as the challenge
+// (Android key attestation:
 // developer.android.com/privacy-and-security/security-key-attestation).
+// Where the key really ended up is read back by KeystoreKeyHome, not
+// guessed from which attempt worked.
 // =======================================================================
 package com.blinkback.app.evidence
 
@@ -13,9 +16,6 @@ import android.security.keystore.KeyProperties
 import com.blinkback.app.evidence.EvidenceConstants.EC_CURVE
 import com.blinkback.app.evidence.EvidenceConstants.KEYSTORE_PROVIDER
 import com.blinkback.app.evidence.EvidenceConstants.KEY_ALIAS
-import com.blinkback.app.evidence.EvidenceConstants.KEY_HOME_STRONGBOX
-import com.blinkback.app.evidence.EvidenceConstants.KEY_HOME_TEE
-import com.blinkback.app.evidence.EvidenceConstants.KEY_HOME_TEE_NO_ATTEST
 import java.security.GeneralSecurityException
 import java.security.KeyPairGenerator
 import java.security.ProviderException
@@ -25,32 +25,41 @@ import java.security.spec.ECGenParameterSpec
 // One way to try making the key.
 //   strongBox   ask for the separate secure chip
 //   challenge   attestation challenge, or null to skip attestation
-//   keyHome     plain words for where this attempt puts the key
 // -----------------------------------------------------------------------
 private class KeyAttempt(
    val strongBox: Boolean,
    val challenge: ByteArray?,
-   val keyHome: String,
 )
 
 // -----------------------------------------------------------------------
+// The key that was made.
+//   attested   true when the keystore was asked to attest it, so its
+//              certificate chain is an attestation chain; false when
+//              the chain is only a self-signed certificate
+// -----------------------------------------------------------------------
+internal class FreshKey(val attested: Boolean)
+
+// -----------------------------------------------------------------------
 // Thin Android wrapper: all keystore calls for key creation live here.
+// Callers must hold KeystoreSigner's lock, because every attempt
+// replaces the one shared alias.
 // -----------------------------------------------------------------------
 internal object KeystoreKeyMaker {
 
    // --------------------------------------------------------------------
    // Side effect: replaces the key under KEY_ALIAS with a new one.
-   // Returns where it was made, or null if every attempt failed.
+   // Returns how it was made, or null if every attempt failed.
    // Older packs stay verifiable because each one keeps its own
-   // certificate chain, which holds the public key.
+   // certificate, which holds the public key.
    // --------------------------------------------------------------------
-   fun makeFreshKey(challenge: ByteArray): String? {
+   fun makeFreshKey(challenge: ByteArray): FreshKey? {
       val attempts = listOf(
-         KeyAttempt(true, challenge, KEY_HOME_STRONGBOX),
-         KeyAttempt(false, challenge, KEY_HOME_TEE),
-         KeyAttempt(false, null, KEY_HOME_TEE_NO_ATTEST),
+         KeyAttempt(true, challenge),
+         KeyAttempt(false, challenge),
+         KeyAttempt(false, null),
       )
-      return attempts.firstOrNull { tryMake(it) }?.keyHome
+      val made = attempts.firstOrNull { tryMake(it) } ?: return null
+      return FreshKey(attested = made.challenge != null)
    }
 
    // --------------------------------------------------------------------
