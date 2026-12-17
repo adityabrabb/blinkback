@@ -1,0 +1,159 @@
+// =====================================================================
+// SweepLoop.kt
+// One tick of a running sweep (every TICK_MS, on the main thread):
+// coverage, the lock flow, spot changes, the torch strobe and the
+// SweepState the screen draws.
+// =====================================================================
+package com.blinkback.app.flow
+
+import com.blinkback.app.camera.CameraConstants
+import com.blinkback.app.camera.CameraSession
+import com.blinkback.app.camera.CameraState
+import com.blinkback.app.camera.StrobeMode
+import com.blinkback.app.capability.LightingAdvice
+import com.blinkback.app.capability.LightingAdvisor
+import com.blinkback.app.capability.TorchSample
+import com.blinkback.app.core.LockLevel
+import com.blinkback.app.core.LockResult
+import com.blinkback.app.core.SpotRole
+import com.blinkback.app.sweep.CoverageTracker
+import com.blinkback.app.sweep.CoverageUpdate
+import com.blinkback.app.sweep.PlanEvent
+import com.blinkback.app.sweep.SpotPlanner
+import com.blinkback.app.ui.state.LightingHint
+import com.blinkback.app.ui.state.OverlayMapper
+import com.blinkback.app.ui.state.SpotProgress
+import com.blinkback.app.ui.state.SweepState
+
+class SweepLoop(
+   private val camera: CameraSession,
+   private val hub: FrameHub,
+   private val coverage: CoverageTracker,
+   private val sensorDeg: () -> Int,
+) {
+   @Volatile var latest: CoverageUpdate? = null
+
+   // -----------------------------------------------------------------
+   // Advances the sweep by one tick. Returns false once it is over.
+   fun tick(run: SweepRun, nowMs: Long, slowFlash: Boolean): Boolean {
+      run.ticks++
+      if (run.stopAsked || run.planner.currentSpot() == null) return false
+      val cov = coverageNow(run, nowMs)
+      run.planner = SpotPlanner.withCoverage(run.planner, cov)
+      if (latest?.tooFast == true && !run.warnedFast) {
+         run.planner = SpotPlanner.advance(run.planner, PlanEvent.TOO_FAST)
+         run.warnedFast = true
+      }
+      lockStep(run, nowMs)
+      if (run.planner.finished) return false
+      if (cov >= 1f && !run.lock.busy) {
+         advance(run, PlanEvent.COVERAGE_REACHED, nowMs)
+      }
+      val mode = if (slowFlash) StrobeMode.SLOW else StrobeMode.FAST
+      camera.startStrobe(mode)   // ignored while a burst runs or cools
+      return run.planner.currentSpot() != null
+   }
+
+   // -----------------------------------------------------------------
+   // Moves the planner with an event; a new spot starts clean.
+   fun advance(run: SweepRun, event: PlanEvent, nowMs: Long) {
+      val before = run.planner.current
+      run.planner = SpotPlanner.advance(run.planner, event)
+      if (run.planner.current != before) {
+         coverage.reset()
+         latest = null
+         hub.clear()
+         run.lock.reset()
+         run.spotStartMs = nowMs
+         run.warnedFast = false
+      }
+   }
+
+   // -----------------------------------------------------------------
+   // Viewpoints are covered by turning (rotation sensor); close-up
+   // spots, and phones without the sensor, are covered by time.
+   private fun coverageNow(run: SweepRun, nowMs: Long): Float {
+      val role = run.planner.currentSpot()?.spot?.role
+      if (role == SpotRole.VIEWPOINT && !run.timedCoverage) {
+         return latest?.turnCoverage ?: 0f
+      }
+      val secs = (nowMs - run.spotStartMs) / FlowConstants.MS_PER_S
+      return (secs / FlowConstants.HIDING_SPOT_SECONDS).coerceIn(0f, 1f)
+   }
+
+   // -----------------------------------------------------------------
+   // Starts or finishes the step-aside test and acts on the result.
+   private fun lockStep(run: SweepRun, nowMs: Long) {
+      val lock = run.lock
+      if (!lock.busy) {
+         lock.maybeStart(hub.candidates, hub.lastOn, nowMs)
+         return
+      }
+      if (!lock.due(nowMs)) return
+      val after = hub.lastOn ?: return
+      val r = lock.finish(after, hub.lastOff, run.radioNearby()) ?: return
+      when (r.level) {
+         LockLevel.NONE -> Unit
+         LockLevel.LENS_LIKE -> {
+            run.finds += r
+            advance(run, PlanEvent.LENS_LIKE, nowMs)
+         }
+         LockLevel.LOCKED, LockLevel.CONFIRMED -> {
+            run.finds += r
+            val on = camera.snapshotJpeg(true)?.payload
+            val off = camera.snapshotJpeg(false)?.payload
+            run.photos = listOfNotNull(on)
+            run.blink = listOfNotNull(on, off)
+            run.planner = SpotPlanner.advance(run.planner, PlanEvent.FOUND)
+         }
+      }
+   }
+
+   // -----------------------------------------------------------------
+   // What the sweep screen shows this tick.
+   fun state(run: SweepRun, slowFlash: Boolean): SweepState? {
+      val spot = run.planner.currentSpot() ?: return null
+      val step = run.planner.currentStep()
+      val size = camera.status.value.frameSize
+      val w = size?.width ?: CameraConstants.TARGET_WIDTH
+      val h = size?.height ?: CameraConstants.TARGET_HEIGHT
+      val live = hub.candidates.filter { it.blinkPairs > 0 }.map {
+         LockResult(it, LockLevel.NONE, emptySet(), emptySet(), emptySet(), "")
+      }
+      return SweepState(
+         stepIndex = run.planner.current,
+         stepCount = run.planner.plan.size,
+         spot = spot.spot,
+         instruction = if (run.lock.busy) STEP_ASIDE else step?.instruction
+            ?: "",
+         coverage = step?.coverage ?: 0f,
+         overlays = OverlayMapper.map(live, w, h, sensorDeg(), false),
+         torchOn = camera.status.value.state == CameraState.STROBING,
+         slowFlash = slowFlash,
+         lighting = lighting(run),
+         progress = SpotProgress.from(run.planner.steps),
+         previewAspect = OverlayMapper.previewAspect(w, h, sensorDeg()),
+      )
+   }
+
+   // -----------------------------------------------------------------
+   // Room light from the newest torch-on and torch-off frames.
+   private fun lighting(run: SweepRun): LightingHint {
+      val on = hub.lastOn ?: return LightingHint.NONE
+      val off = hub.lastOff ?: return LightingHint.NONE
+      run.light = LightingAdvisor.advise(
+         TorchSample.of(off).meanLuma, TorchSample.of(on).meanLuma, run.light,
+      )
+      return if (run.light == LightingAdvice.TOO_BRIGHT) {
+         LightingHint.TOO_BRIGHT
+      } else {
+         LightingHint.NONE
+      }
+   }
+
+   companion object {
+      const val STEP_ASIDE =
+         "Hold on: step one hand-width to the side, keep the spot in view"
+   }
+}
+// ===== end SweepLoop =====

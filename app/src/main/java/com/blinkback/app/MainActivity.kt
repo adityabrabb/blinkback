@@ -1,41 +1,140 @@
 // =======================================================================
 // MainActivity.kt
-// Single activity; every screen is Compose. The navigation host is
-// added once the screens land (ui/).
+// Single activity. Asks for permissions, hosts the camera preview, and
+// routes every button to the SweepController or to Android (dialler,
+// share sheet, text viewer). Every screen is Compose (ui/screens).
 // =======================================================================
 package com.blinkback.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import android.view.SurfaceHolder
+import android.view.SurfaceView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import com.blinkback.app.ui.theme.Palette
-import com.blinkback.app.ui.theme.TypeSize
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
+import com.blinkback.app.camera.CameraConstants
+import com.blinkback.app.flow.FlowConstants
+import com.blinkback.app.flow.SweepController
+import com.blinkback.app.ui.screens.ScreenHost
+import com.blinkback.app.ui.state.AfterFindActions
+import com.blinkback.app.ui.state.SetupActions
+import com.blinkback.app.ui.state.SweepActions
+import com.blinkback.app.ui.state.TestTableActions
+import com.blinkback.app.ui.state.UiActions
+import com.blinkback.app.ui.state.VerdictActions
 
 class MainActivity : ComponentActivity() {
+   private lateinit var flow: SweepController
+   private val intents = AppIntents(this)
+
+   private val askPermissions = registerForActivityResult(
+      ActivityResultContracts.RequestMultiplePermissions(),
+   ) { result ->
+      flow.setupActions.onCameraPermission(
+         result[Manifest.permission.CAMERA] == true,
+      )
+   }
 
    // --------------------------------------------------------------------
-   // Shows the app; the real start screen replaces this placeholder.
+   // Builds the controller and shows whichever screen it is on.
    // --------------------------------------------------------------------
    override fun onCreate(savedInstanceState: Bundle?) {
       super.onCreate(savedInstanceState)
+      flow = SweepController(this, lifecycleScope)
+      val actions = actions()
       setContent {
-         Box(
-            Modifier.fillMaxSize().background(Palette.KAJAL),
-            contentAlignment = Alignment.Center,
-         ) {
-            BasicText(
-               "BlinkBack",
-               style = TextStyle(color = Palette.HALDI, fontSize = TypeSize.HERO),
-            )
-         }
+         val screen by flow.screen.collectAsState()
+         ScreenHost(screen, actions) { CameraPreview() }
       }
+   }
+
+   override fun onStop() {
+      super.onStop()
+      flow.stop()
+   }
+
+   // --------------------------------------------------------------------
+   // Every button on every screen.
+   // --------------------------------------------------------------------
+   private fun actions(): UiActions {
+      val setup = flow.setupActions
+      return UiActions(
+         setup = SetupActions(
+            onAllowCamera = { askPermissions.launch(permissions()) },
+            onRunIrCheck = { setup.runIrCheck(lifecycleScope) },
+            onRunTorchTest = { setup.runTorchTest(lifecycleScope) },
+            onFlashWarningAck = setup::onFlashWarningAck,
+            onSlowFlashChange = setup::onSlowFlashChange,
+            onStart = flow::startSweep,
+            onOpenTestTable = flow::showTestTable,
+         ),
+         sweep = SweepActions(
+            onSkipSpot = flow::skipSpot,
+            onFinish = flow::finishEarly,
+         ),
+         verdict = VerdictActions(
+            onWhatNext = flow::showAfterFind,
+            onSweepAgain = flow::showSetup,
+         ),
+         afterFind = AfterFindActions(
+            onCall112 = { intents.dial(FlowConstants.EMERGENCY_NUMBER) },
+            onCall181 = { intents.dial(FlowConstants.WOMEN_HELPLINE) },
+            onShareEvidence = { intents.share(flow.evidenceFiles()) },
+            onViewComplaint = { flow.complaintFile()?.let(intents::view) },
+            onBack = flow::showVerdict,
+         ),
+         testTable = TestTableActions(onBack = flow::showSetup),
+      )
+   }
+
+   // --------------------------------------------------------------------
+   // Camera plus the radio permissions this Android version needs.
+   // --------------------------------------------------------------------
+   private fun permissions(): Array<String> = buildList {
+      add(Manifest.permission.CAMERA)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+         add(Manifest.permission.NEARBY_WIFI_DEVICES)
+      } else {
+         add(Manifest.permission.ACCESS_FINE_LOCATION)
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+         add(Manifest.permission.BLUETOOTH_SCAN)
+      }
+   }.toTypedArray()
+
+   // --------------------------------------------------------------------
+   // The live preview: a SurfaceView sized to the analysis frame, so the
+   // lock rings drawn over it line up.
+   // --------------------------------------------------------------------
+   @androidx.compose.runtime.Composable
+   private fun CameraPreview() {
+      AndroidView(
+         modifier = Modifier.fillMaxSize(),
+         factory = { ctx ->
+            SurfaceView(ctx).apply {
+               holder.setFixedSize(
+                  CameraConstants.TARGET_WIDTH, CameraConstants.TARGET_HEIGHT,
+               )
+               holder.addCallback(PreviewCallback())
+            }
+         },
+      )
+   }
+
+   private inner class PreviewCallback : SurfaceHolder.Callback {
+      override fun surfaceCreated(h: SurfaceHolder) =
+         flow.setPreview(h.surface)
+      override fun surfaceChanged(h: SurfaceHolder, f: Int, w: Int, ht: Int) =
+         Unit
+      override fun surfaceDestroyed(h: SurfaceHolder) = flow.setPreview(null)
    }
 }
 // ===== end MainActivity =====
