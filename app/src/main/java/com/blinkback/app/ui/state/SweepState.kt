@@ -5,6 +5,7 @@
 package com.blinkback.app.ui.state
 
 import com.blinkback.app.core.Spot
+import com.blinkback.app.ui.UiConstants
 
 // -----------------------------------------------------------------------
 //   stepIndex     0-based index of the current step
@@ -17,6 +18,10 @@ import com.blinkback.app.core.Spot
 //   slowFlash     the gentler flash mode is on
 //   lighting      what the light sensor says about the room
 //   progress      places and hiding spots done so far
+//   previewAspect width / height of the camera frame turned upright
+//                 (OverlayMapper.previewAspect). The preview and rings
+//                 are drawn in a box of exactly this shape, so 0..1
+//                 overlay points land on the glint.
 // -----------------------------------------------------------------------
 data class SweepState(
    val stepIndex: Int,
@@ -29,5 +34,6 @@ data class SweepState(
    val slowFlash: Boolean = false,
    val lighting: LightingHint = LightingHint.NONE,
    val progress: SpotProgress = SpotProgress(0, 0, 0, 0),
+   val previewAspect: Float = UiConstants.DEFAULT_PREVIEW_ASPECT,
 )
 // ===== end SweepState =====

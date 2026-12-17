@@ -30,14 +30,16 @@ import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// The verdict screen.
+// The verdict screen. The "What to do now" danger button (police and
+// helplines) shows only for a camera find; a lens-like glint is not one,
+// so it is left to the check-by-hand list below.
 // -----------------------------------------------------------------------
 @Composable
 fun VerdictScreen(state: VerdictState, actions: VerdictActions) {
    PosterFrame(backdrop = "नतीजा", kicker = "Result") {
       Headline(state)
-      if (state.finds.isNotEmpty()) {
-         state.finds.forEach { FindCard(it) }
+      state.finds.forEach { FindCard(it) }
+      if (LevelWords.isCamera(state.topLevel)) {
          PosterButton(
             "What to do now", actions.onWhatNext, Modifier.fillMaxWidth(),
             kind = ButtonKind.DANGER,
@@ -58,9 +60,10 @@ fun VerdictScreen(state: VerdictState, actions: VerdictActions) {
 }
 
 // -----------------------------------------------------------------------
-// Headline in the find's colour (sindoor for a camera, haldi for
-// lens-like, paper for none) with the level stamp so the words carry
-// it too. Announced politely when the screen opens.
+// Headline in the find's colour (sindoor for a camera, plain paper for
+// lens-like or none, so a lens-like glint never wears a lock's haldi)
+// with the level stamp so the words carry it too. Announced politely
+// when the screen opens.
 // -----------------------------------------------------------------------
 @Composable
 private fun Headline(state: VerdictState) {
@@ -84,7 +87,6 @@ private fun Headline(state: VerdictState) {
 // -----------------------------------------------------------------------
 private fun headlineColour(level: LockLevel): Color = when (level) {
    LockLevel.CONFIRMED, LockLevel.LOCKED -> Palette.SINDOOR
-   LockLevel.LENS_LIKE -> Palette.HALDI
-   LockLevel.NONE -> Palette.PAPER
+   LockLevel.LENS_LIKE, LockLevel.NONE -> Palette.PAPER
 }
 // ===== end VerdictScreen =====

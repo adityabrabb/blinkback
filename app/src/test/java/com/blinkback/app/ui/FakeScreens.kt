@@ -26,6 +26,15 @@ object FakeScreens {
       VerdictStateBuilder.build(FakeStates.verdictFound())
 
    // --------------------------------------------------------------------
+   // Verdict whose only find is lens-like: no camera, check by hand.
+   // --------------------------------------------------------------------
+   fun verdictLensLike(): VerdictState {
+      val found = FakeStates.verdictFound()
+      val lensOnly = found.finds.filter { it.level == LockLevel.LENS_LIKE }
+      return VerdictStateBuilder.build(found.copy(finds = lensOnly))
+   }
+
+   // --------------------------------------------------------------------
    // Verdict with nothing found and IR not possible on this phone.
    // --------------------------------------------------------------------
    fun verdictNone(): VerdictState =

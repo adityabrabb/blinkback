@@ -9,6 +9,7 @@ import com.blinkback.app.core.LockLevel
 import com.blinkback.app.ui.UiConstants
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // -----------------------------------------------------------------------
 // Pure formatting for TestRun fields.
@@ -19,12 +20,13 @@ object TestRunWords {
    const val NONE = "-"
 
    // --------------------------------------------------------------------
-   // A distance as "1 m" or "1.5 m", dropping a needless ".0". Bad
-   // values (NaN, negative) print as NONE rather than a wrong number.
+   // A distance as "1 m" or "1.5 m", dropping a needless ".0". Rounds
+   // to the nearest metre first, so 0.98 reads "1 m" like the 1 m bar
+   // it counts towards. Bad values (NaN, negative) print as NONE.
    // --------------------------------------------------------------------
    fun metres(distanceM: Float): String {
       if (!distanceM.isFinite() || distanceM < 0f) return NONE
-      val whole = distanceM.toInt()
+      val whole = distanceM.roundToInt()
       return if (abs(distanceM - whole) < UiConstants.DISTANCE_MATCH_M) {
          "$whole m"
       } else {

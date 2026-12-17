@@ -22,6 +22,14 @@ object UiConstants {
    const val NORM_MIN = 0f
    const val NORM_MAX = 1f
 
+   // ----- A glint this many pixels past the frame edge is rounding, not
+   // ----- off-frame: it is clamped onto the edge instead of dropped.
+   const val EDGE_TOLERANCE_PX = 1f
+
+   // ----- Preview shape (width / height) until the controller reports
+   // ----- the real one: a 4:3 sensor frame turned upright.
+   const val DEFAULT_PREVIEW_ASPECT = 3f / 4f
+
    // ----- Splits a 0..1 axis into thirds for spoken positions.
    const val THIRD_LOW = 1f / 3f
    const val THIRD_HIGH = 2f / 3f

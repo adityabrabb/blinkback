@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import com.blinkback.app.core.CheckStatus
+import com.blinkback.app.core.LockLevel
 import com.blinkback.app.core.StepOutcome
 import com.blinkback.app.ui.components.RingStyle
 import com.blinkback.app.ui.components.RuledPanel
@@ -57,13 +58,16 @@ fun CheckRow(line: CheckLine) {
 }
 
 // -----------------------------------------------------------------------
-// One spot row: the place and what happened there.
+// One spot row: the place and what happened there. A find and a
+// lens-like spot use their lock level's stamp (stampFor), so they look
+// the same as on the rings; a clear spot is haldi good news.
 // -----------------------------------------------------------------------
 @Composable
 fun SpotRow(line: SpotLine) {
    val kind = when (line.outcome) {
       StepOutcome.FOUND -> StampKind.SINDOOR
-      StepOutcome.LENS_LIKE, StepOutcome.CLEAR -> StampKind.HALDI
+      StepOutcome.LENS_LIKE -> stampFor(LockLevel.LENS_LIKE)
+      StepOutcome.CLEAR -> StampKind.HALDI
       StepOutcome.SKIPPED, StepOutcome.PENDING -> StampKind.OUTLINE
    }
    StatusRow(line.label, line.outcomeText, kind, line.note)

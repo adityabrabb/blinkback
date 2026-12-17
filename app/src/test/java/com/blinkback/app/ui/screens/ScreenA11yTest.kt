@@ -2,11 +2,15 @@
 // ScreenA11yTest.kt
 // Screens on a real Compose tree: every tap target is at least
 // Space.TOUCH_MIN tall, rings are described in words, the verdict never
-// says "safe", and taps reach the controller's callbacks.
+// says "safe", a lens-like glint never offers the danger button, and
+// taps reach the controller's callbacks.
 // =======================================================================
 package com.blinkback.app.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.hasClickAction
@@ -32,6 +36,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+private const val WHAT_NEXT = "WHAT TO DO NOW"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -106,6 +112,23 @@ class ScreenA11yTest {
       rule.onAllNodesWithText("safe", substring = true, ignoreCase = true)
          .assertCountEquals(0)
       rule.onNodeWithText("No camera found in the 5 spots you swept")
+         .assertExists()
+   }
+
+   // --------------------------------------------------------------------
+   // A camera find offers the danger "What to do now" button; a sweep
+   // whose only find is lens-like does not, since a lens-like glint is
+   // not a camera and must not send the user to police or helplines.
+   // --------------------------------------------------------------------
+   @Test
+   fun dangerButtonOnlyForCamera() {
+      var state by mutableStateOf(FakeScreens.verdictFound())
+      rule.setContent { VerdictScreen(state, VerdictActions()) }
+      rule.onAllNodesWithText(WHAT_NEXT).assertCountEquals(1)
+      state = FakeScreens.verdictLensLike()
+      rule.waitForIdle()
+      rule.onAllNodesWithText(WHAT_NEXT).assertCountEquals(0)
+      rule.onNodeWithText("slid when you stepped aside", substring = true)
          .assertExists()
    }
 

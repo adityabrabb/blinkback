@@ -10,12 +10,17 @@ package com.blinkback.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,16 +32,20 @@ import com.blinkback.app.ui.components.PosterButton
 import com.blinkback.app.ui.components.RingOverlay
 import com.blinkback.app.ui.components.StampKind
 import com.blinkback.app.ui.components.StampTag
+import com.blinkback.app.ui.state.OverlayMapper
 import com.blinkback.app.ui.state.SweepActions
 import com.blinkback.app.ui.state.SweepState
 import com.blinkback.app.ui.state.SweepWords
+import com.blinkback.app.ui.theme.Dims
 import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// The sweep screen.
-//   preview   the live camera view, drawn edge to edge under the rings
+// The sweep screen. The bottom panel is capped at a share of the screen
+// so large font sizes can never squeeze the preview away.
+//   preview   the live camera view; it should fill its slot, which has
+//             the frame's own shape (state.previewAspect)
 // -----------------------------------------------------------------------
 @Composable
 fun SweepScreen(
@@ -44,16 +53,54 @@ fun SweepScreen(
    actions: SweepActions,
    preview: @Composable () -> Unit,
 ) {
-   val stepLabel = SweepWords.stepLabel(state.stepIndex, state.stepCount)
-   Column(Modifier.fillMaxSize().background(Palette.KAJAL)) {
-      Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+   BoxWithConstraints(Modifier.fillMaxSize().background(Palette.KAJAL)) {
+      val panelMax = maxHeight * Dims.SWEEP_PANEL_MAX
+      Column(Modifier.fillMaxSize()) {
+         PreviewArea(state, preview, Modifier.weight(1f).fillMaxWidth())
+         Panel(state, actions, Modifier.heightIn(max = panelMax))
+      }
+   }
+}
+
+// -----------------------------------------------------------------------
+// The preview and its rings share one box of the frame's exact shape,
+// centred in the space left over, so a ring's 0..1 point is the same
+// point of the drawn picture however the screen is shaped.
+// -----------------------------------------------------------------------
+@Composable
+private fun PreviewArea(
+   state: SweepState,
+   preview: @Composable () -> Unit,
+   modifier: Modifier,
+) {
+   val aspect = OverlayMapper.safeAspect(state.previewAspect)
+   Box(modifier.clipToBounds()) {
+      Box(Modifier.align(Alignment.Center).aspectRatio(aspect)) {
          preview()
          RingOverlay(state.overlays, Modifier.fillMaxSize())
-         TopStrip(state, Modifier.align(Alignment.TopStart))
       }
+      TopStrip(state, Modifier.align(Alignment.TopStart))
+   }
+}
+
+// -----------------------------------------------------------------------
+// Guide card, meter and progress scroll inside the panel; the Skip and
+// Finish buttons sit below the scroll so they are always on screen.
+// -----------------------------------------------------------------------
+@Composable
+private fun Panel(
+   state: SweepState,
+   actions: SweepActions,
+   modifier: Modifier,
+) {
+   val stepLabel = SweepWords.stepLabel(state.stepIndex, state.stepCount)
+   val gap = Arrangement.spacedBy(Space.S)
+   Column(modifier.padding(Space.M), verticalArrangement = gap) {
       Column(
-         Modifier.padding(Space.M),
-         verticalArrangement = Arrangement.spacedBy(Space.S),
+         Modifier
+            .weight(1f, fill = false)
+            .verticalScroll(rememberScrollState()),
+         verticalArrangement = gap,
       ) {
          GuideCard(
             stepLabel, state.spot.label, state.instruction, state.lighting,
@@ -62,8 +109,8 @@ fun SweepScreen(
             state.coverage, "This spot covered", Modifier.fillMaxWidth(),
          )
          BasicText(state.progress.text(), style = TextStyles.BODY_DIM)
-         Controls(actions)
       }
+      Controls(actions)
    }
 }
 

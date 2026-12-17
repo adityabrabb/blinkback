@@ -26,5 +26,6 @@ object Dims {
    const val STAMP_TILT_DEG = -3f  // rubber-stamp tilt
    const val RING_FILL_ALPHA = 0.28f // confirmed ring's sindoor fill
    const val BACKDROP_TILT_DEG = -8f // tilt of the backdrop word
+   const val SWEEP_PANEL_MAX = 0.55f // sweep panel's most screen share
 }
 // ===== end Dims =====

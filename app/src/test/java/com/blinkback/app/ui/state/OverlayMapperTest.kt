@@ -1,7 +1,7 @@
 // =======================================================================
 // OverlayMapperTest.kt
-// Frame pixels to preview 0..1: rotation, mirroring, clamping, filtering
-// and bad frame sizes.
+// Frame pixels to preview 0..1: rotation, mirroring, dropping off-frame
+// points, filtering, preview shape and bad frame sizes.
 // =======================================================================
 package com.blinkback.app.ui.state
 
@@ -62,20 +62,43 @@ class OverlayMapperTest {
    }
 
    // --------------------------------------------------------------------
-   // Mirroring flips across; off-frame and NaN points are clamped.
+   // Mirroring flips across. NaN, infinite and off-frame points are
+   // dropped, not pinned to an edge; a point within the 1 px edge
+   // tolerance is kept and clamped onto the edge.
    // --------------------------------------------------------------------
    @Test
-   fun mirrorAndClamp() {
+   fun mirrorAndDropOffFrame() {
       val out = OverlayMapper.map(
          listOf(
             result(1, 160f, 240f, LockLevel.LOCKED),
-            result(2, 9999f, Float.NaN, LockLevel.LOCKED),
+            result(2, 9999f, 10f, LockLevel.CONFIRMED),
+            result(3, 10f, Float.NaN, LockLevel.LOCKED),
+            result(4, -5f, 10f, LockLevel.LOCKED),
+            result(5, Float.POSITIVE_INFINITY, 10f, LockLevel.LOCKED),
+            result(6, 640.5f, 480f, LockLevel.LOCKED),
          ),
          640, 480, 0, true,
       )
+      assertEquals(listOf(1, 6), out.map { it.id })
       assertEquals(0.75f, out[0].x, eps)
       assertEquals(0f, out[1].x, eps)
-      assertEquals(0f, out[1].y, eps)
+      assertEquals(1f, out[1].y, eps)
+   }
+
+   // --------------------------------------------------------------------
+   // The preview shape swaps sides for a sideways sensor, and a bad
+   // frame or aspect falls back to the default upright 4:3 shape.
+   // --------------------------------------------------------------------
+   @Test
+   fun previewAspectFollowsRotation() {
+      assertEquals(0.75f, OverlayMapper.previewAspect(640, 480, 90), eps)
+      assertEquals(4f / 3f, OverlayMapper.previewAspect(640, 480, 180), eps)
+      assertEquals(9f / 16f, OverlayMapper.previewAspect(1920, 1080, 270),
+         eps)
+      assertEquals(0.75f, OverlayMapper.previewAspect(0, 480, 90), eps)
+      assertEquals(0.75f, OverlayMapper.safeAspect(Float.NaN), eps)
+      assertEquals(0.75f, OverlayMapper.safeAspect(-1f), eps)
+      assertEquals(0.5f, OverlayMapper.safeAspect(0.5f), eps)
    }
 
    // --------------------------------------------------------------------

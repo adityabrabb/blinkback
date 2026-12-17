@@ -104,5 +104,19 @@ class TestTableSummaryTest {
       val seventh = falseLock.copy(number = 7)
       assertEquals("#07  Empty room", TestRunWords.title(seventh))
    }
+
+   // --------------------------------------------------------------------
+   // Distances just under or over a whole metre round to it, so a run
+   // counted towards the 1 m bar also reads "1 m"; halves keep a digit.
+   // --------------------------------------------------------------------
+   @Test
+   fun metresRoundToNearestWhole() {
+      assertEquals("1 m", TestRunWords.metres(0.98f))
+      assertEquals("2 m", TestRunWords.metres(1.97f))
+      assertEquals("1 m", TestRunWords.metres(1.03f))
+      assertEquals("0 m", TestRunWords.metres(0f))
+      assertEquals("0.9 m", TestRunWords.metres(0.9f))
+      assertEquals("-", TestRunWords.metres(-0.5f))
+   }
 }
 // ===== end TestTableSummaryTest =====
