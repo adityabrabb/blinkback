@@ -1,0 +1,148 @@
+// =======================================================================
+// FrameGrabber.kt
+// Owns the YUV ImageReader. For each image it copies the Y plane into a
+// LumaFrame, tags it with whether its request asked for the torch
+// (matched by SENSOR_TIMESTAMP), and hands it to the vision sink on a
+// background thread, dropping frames while the sink is busy. It also
+// keeps the latest frame as NV21 so a colour JPEG can be saved as
+// evidence. Thin Android wrapper over the pure helpers.
+// =======================================================================
+package com.blinkback.app.camera
+
+import android.graphics.ImageFormat
+import android.media.Image
+import android.media.ImageReader
+import android.os.Handler
+import android.view.Surface
+import com.blinkback.app.core.FrameSink
+import com.blinkback.app.core.LumaFrame
+import java.util.concurrent.Executor
+
+// -----------------------------------------------------------------------
+// Use create(); the constructor assumes a working ImageReader.
+// -----------------------------------------------------------------------
+class FrameGrabber private constructor(
+   val size: FrameSize,
+   private val reader: ImageReader,
+   frameExecutor: Executor,
+) {
+   private val matcher = TorchTagMatcher<ByteArray>()
+   private val dispatcher = FrameDispatcher(frameExecutor)
+   private val meter = FrameRateMeter()
+   private val nv21 = ByteArray(nv21Size(size.width, size.height))
+   private val nv21Lock = Any()
+   private var nv21Ready = false
+
+   // The surface capture requests must target.
+   val surface: Surface get() = reader.surface
+
+   // Where frames go; null drops them.
+   var sink: FrameSink?
+      get() = dispatcher.sink
+      set(value) { dispatcher.sink = value }
+
+   // --------------------------------------------------------------------
+   // Side effect: starts reading images on handler's thread.
+   // --------------------------------------------------------------------
+   fun start(handler: Handler) {
+      reader.setOnImageAvailableListener({ onImage() }, handler)
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: records a capture result's timestamp and torch flag;
+   // delivers the frame if its image already arrived.
+   // --------------------------------------------------------------------
+   fun onCaptureCompleted(timestampNs: Long, torchRequested: Boolean) {
+      meter.record(timestampNs)
+      matcher.onTag(timestampNs, torchRequested)?.let { deliver(it) }
+   }
+
+   // --------------------------------------------------------------------
+   // A colour JPEG of the latest frame, or null before the first frame.
+   // Encodes a copy, so the camera keeps writing meanwhile.
+   // --------------------------------------------------------------------
+   fun snapshotJpeg(): ByteArray? {
+      val copy = synchronized(nv21Lock) {
+         if (nv21Ready) nv21.copyOf() else null
+      } ?: return null
+      return JpegSnapshot.encode(copy, size.width, size.height)
+   }
+
+   // --------------------------------------------------------------------
+   // Measured fps and delivery counters.
+   // --------------------------------------------------------------------
+   fun stats(): FrameStats {
+      val d = dispatcher.stats()
+      return FrameStats(meter.fps(), d.delivered, d.dropped)
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: stops listening and frees the reader. Safe to repeat.
+   // --------------------------------------------------------------------
+   fun close() {
+      reader.setOnImageAvailableListener(null, null)
+      reader.close()
+      matcher.clear()
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: takes the newest image (older ones are skipped when we
+   // fall behind), reads it, and always closes it.
+   // --------------------------------------------------------------------
+   private fun onImage() {
+      val image = try {
+         reader.acquireLatestImage()
+      } catch (e: IllegalStateException) {
+         null
+      } ?: return
+      image.use { read(it) }
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: copies luma, refreshes the NV21 copy, and delivers the
+   // frame once its torch tag is known. Odd images are skipped.
+   // --------------------------------------------------------------------
+   private fun read(image: Image) {
+      val planes = image.planes
+      if (planes.size < CameraConstants.YUV_PLANES) return
+      if (image.width != size.width || image.height != size.height) return
+      val p = planes.map {
+         PlaneBytes(it.buffer, it.rowStride, it.pixelStride)
+      }
+      val luma = copyLuma(p[0], size.width, size.height) ?: return
+      synchronized(nv21Lock) {
+         nv21Ready = packNv21(p[0], p[1], p[2], size.width, size.height, nv21)
+      }
+      matcher.onFrame(image.timestamp, luma)?.let { deliver(it) }
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: wraps a matched frame and offers it to the sink.
+   // --------------------------------------------------------------------
+   private fun deliver(t: TaggedFrame<ByteArray>) {
+      val frame = LumaFrame(
+         size.width, size.height, t.payload, t.timestampNs, t.torchRequested,
+      )
+      dispatcher.offer(frame)
+   }
+
+   companion object {
+      // -----------------------------------------------------------------
+      // A grabber for size, or null when the size is unusable or the
+      // ImageReader cannot be made.
+      // -----------------------------------------------------------------
+      fun create(size: FrameSize, frameExecutor: Executor): FrameGrabber? {
+         if (nv21Size(size.width, size.height) == 0) return null
+         return try {
+            val reader = ImageReader.newInstance(
+               size.width, size.height, ImageFormat.YUV_420_888,
+               CameraConstants.IMAGE_READER_MAX_IMAGES,
+            )
+            FrameGrabber(size, reader, frameExecutor)
+         } catch (e: IllegalArgumentException) {
+            null
+         }
+      }
+   }
+}
+// ===== end FrameGrabber =====
