@@ -20,6 +20,8 @@ object Palette {
    val PAPER = Color(0xFFF2EADB)     // body text on dark
    val DIM = Color(0xFF9A9088)       // secondary text
    val PANEL = Color(0xFF1E1A1C)     // raised panels on kajal
+   val SINDOOR_DEEP = Color(0xFFC4280F) // fill behind paper text, 4.5:1
+   val HALDI_GHOST = Color(0x1FFFC21A)  // backdrop; text over it stays 3:1
 }
 
 // -----------------------------------------------------------------------
