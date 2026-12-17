@@ -27,6 +27,7 @@ object RunCsv {
    private enum class Col {
       RUN_ID, TIME, TARGET, DISTANCE_M, LIGHTING, RESULT, CHECKS_PASSED,
       FPS, BATTERY_START, BATTERY_END, TEMP_START_C, TEMP_END_C, NOTES,
+      SECONDS_TO_LOCK,
    }
 
    val HEADER: List<String> =
@@ -60,6 +61,8 @@ object RunCsv {
             tempStartC = at(Col.TEMP_START_C).ifEmpty { null }?.toFloat(),
             tempEndC = at(Col.TEMP_END_C).ifEmpty { null }?.toFloat(),
             notes = at(Col.NOTES),
+            secondsToLock =
+               at(Col.SECONDS_TO_LOCK).ifEmpty { null }?.toFloat(),
          )
       } catch (e: IllegalArgumentException) {
          null   // NumberFormatException and bad enum names land here
@@ -87,6 +90,7 @@ object RunCsv {
       Col.TEMP_START_C -> num(TEMP_FORMAT, r.tempStartC)
       Col.TEMP_END_C -> num(TEMP_FORMAT, r.tempEndC)
       Col.NOTES -> r.notes
+      Col.SECONDS_TO_LOCK -> num(FPS_FORMAT, r.secondsToLock)
    }
 
    // --------------------------------------------------------------------

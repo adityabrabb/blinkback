@@ -29,6 +29,8 @@ enum class Lighting { DARK, DIMMED, LIGHTS_ON }
 //   batteryStart   battery percent at start / end; null if unknown
 //   tempStartC     battery temperature at start / end; null if unknown
 //   notes          free text
+//   secondsToLock  run start to the first lock; null if it never
+//                  locked
 // -----------------------------------------------------------------------
 data class RunRecord(
    val runId: String,
@@ -44,5 +46,6 @@ data class RunRecord(
    val tempStartC: Float?,
    val tempEndC: Float?,
    val notes: String,
+   val secondsToLock: Float? = null,
 )
 // ===== end RunRecord =====

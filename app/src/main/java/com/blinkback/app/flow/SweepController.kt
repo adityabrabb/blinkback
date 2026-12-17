@@ -67,6 +67,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    internal var setup = SetupState()
       set(value) { field = value; _screen.value = AppScreen.Setup(value) }
    internal var ir: IrCapability? = null
+   var label = TestLabel.NONE   // kill-test ground truth, set over adb
    private var run: SweepRun? = null
    private var job: Job? = null
    private var verdict: Verdict? = null
@@ -145,13 +146,12 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       } else {
          null
       }
-      val light = VerdictMaker.lighting(r.light)
       val endPerf = perf.snapshot()
       withContext(Dispatchers.IO) {
-         val id = runs.nextRunId()
-         val fps = perf.meanFps()
-         val rec = VerdictMaker.record(id, v, light, r.perfStart, endPerf, fps)
-         runs.append(rec)
+         runs.append(VerdictMaker.record(
+            runs.nextRunId(), v, label, VerdictMaker.lighting(r.light),
+            r.perfStart to endPerf, perf.meanFps(), r.lockAtMs,
+         ))
       }
       verdict = v
       run = null

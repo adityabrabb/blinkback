@@ -27,6 +27,7 @@ class SweepRun(
    var light = LightingAdvice.FINE
    var photos: List<ByteArray> = emptyList()
    var blink: List<ByteArray> = emptyList()
+   var lockAtMs: Long? = null
 
    // -----------------------------------------------------------------
    // True when the start-of-sweep radio scan saw a camera-like signal;

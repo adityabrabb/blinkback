@@ -11,7 +11,6 @@ import com.blinkback.app.capability.LightingAdvice
 import com.blinkback.app.core.Check
 import com.blinkback.app.core.CheckReport
 import com.blinkback.app.core.CheckStatus
-import com.blinkback.app.core.LockLevel
 import com.blinkback.app.core.StepOutcome
 import com.blinkback.app.core.Verdict
 import com.blinkback.app.evidence.SafetySteps
@@ -73,28 +72,33 @@ object VerdictMaker {
       }
 
    // -----------------------------------------------------------------
-   // One CSV row for the public test table.
+   // One CSV row for the public test table. The tester's label wins
+   // over the measured light; time to lock counts from sweep start.
    fun record(
       runId: String,
       verdict: Verdict,
-      lighting: Lighting,
-      start: PerfSnapshot,
-      end: PerfSnapshot,
+      label: TestLabel,
+      measured: Lighting,
+      perf: Pair<PerfSnapshot, PerfSnapshot>,
       fps: Double?,
+      lockAtMs: Long?,
    ): RunRecord = RunRecord(
       runId = runId,
       timeMs = verdict.endedAtMs,
-      target = FlowConstants.RUN_TARGET,
-      distanceM = null,
-      lighting = lighting,
+      target = label.target,
+      distanceM = label.distanceM,
+      lighting = label.lighting ?: measured,
       result = verdict.topLevel(),
       checksPassed = verdict.finds.flatMap { it.passed }.toSet(),
       fps = fps,
-      batteryStart = start.power.batteryPct,
-      batteryEnd = end.power.batteryPct,
-      tempStartC = start.power.tempC,
-      tempEndC = end.power.tempC,
+      batteryStart = perf.first.power.batteryPct,
+      batteryEnd = perf.second.power.batteryPct,
+      tempStartC = perf.first.power.tempC,
+      tempEndC = perf.second.power.tempC,
       notes = "",
+      secondsToLock = lockAtMs?.let {
+         (it - verdict.startedAtMs) / FlowConstants.MS_PER_S
+      },
    )
 
    // -----------------------------------------------------------------
@@ -122,18 +126,20 @@ object VerdictMaker {
    }
 
    // -----------------------------------------------------------------
-   // Logged runs as test-table rows, newest last.
+   // Labelled test runs as table rows, newest last. Ordinary sweeps
+   // have no ground truth, so they are left out.
    fun testRuns(records: List<RunRecord>): List<TestRun> =
-      records.mapIndexed { i, r ->
-         TestRun(
-            number = i + 1,
-            hasCamera = r.result >= LockLevel.LOCKED,
-            setup = r.target,
-            distanceM = r.distanceM ?: 0f,
-            lightsOn = r.lighting == Lighting.LIGHTS_ON,
-            result = r.result,
-            secondsToLock = null,
-         )
-      }
+      records.filter { it.target != FlowConstants.RUN_TARGET }
+         .mapIndexed { i, r ->
+            TestRun(
+               number = i + 1,
+               hasCamera = r.target != TestLabel.EMPTY_ROOM,
+               setup = r.target,
+               distanceM = r.distanceM ?: 0f,
+               lightsOn = r.lighting == Lighting.LIGHTS_ON,
+               result = r.result,
+               secondsToLock = r.secondsToLock,
+            )
+         }
 }
 // ===== end VerdictMaker =====

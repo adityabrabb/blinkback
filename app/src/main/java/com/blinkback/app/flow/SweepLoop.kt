@@ -100,6 +100,7 @@ class SweepLoop(
          }
          LockLevel.LOCKED, LockLevel.CONFIRMED -> {
             run.finds += r
+            if (run.lockAtMs == null) run.lockAtMs = nowMs
             val on = camera.snapshotJpeg(true)?.payload
             val off = camera.snapshotJpeg(false)?.payload
             run.photos = listOfNotNull(on)

@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkback.app.camera.CameraConstants
 import com.blinkback.app.flow.FlowConstants
 import com.blinkback.app.flow.SweepController
+import com.blinkback.app.flow.TestLabel
 import com.blinkback.app.ui.screens.ScreenHost
 import com.blinkback.app.ui.state.AfterFindActions
 import com.blinkback.app.ui.state.SetupActions
@@ -49,6 +50,11 @@ class MainActivity : ComponentActivity() {
    override fun onCreate(savedInstanceState: Bundle?) {
       super.onCreate(savedInstanceState)
       flow = SweepController(this, lifecycleScope)
+      flow.label = TestLabel.parse(
+         intent.getStringExtra(TestLabel.EXTRA_TARGET),
+         intent.getStringExtra(TestLabel.EXTRA_DISTANCE),
+         intent.getStringExtra(TestLabel.EXTRA_LIGHT),
+      )
       val actions = actions()
       setContent {
          val screen by flow.screen.collectAsState()
