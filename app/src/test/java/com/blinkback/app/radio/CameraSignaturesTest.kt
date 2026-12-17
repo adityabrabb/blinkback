@@ -65,6 +65,7 @@ class CameraSignaturesTest {
          "MV123", "MV28604495X", "zhimi-airpurifier-m1_miapddd8",
          "Campus_WiFi", "WiFiCampus", "Tapo_C200", "JioFiber-5G",
          "Airtel_Rahul", "EZVIZ", "Cameras4Less", "GWALIOR_HOME",
+         "QuboPlug", "Qubotic_Lab",
       )
       for (name in names) {
          val score = sigs.scoreWifi(name, unlisted)
@@ -84,6 +85,10 @@ class CameraSignaturesTest {
       assertEquals(WEAK_NAME_POINTS, tuya.points)
       assertFalse(tuya.isHit)
       assertFalse(sigs.scoreWifi("CP12345678", unlisted)!!.isHit)
+      val qubo = sigs.scoreWifi("Qubo_Cam_1234", unlisted)!!
+      assertEquals(MEDIUM_NAME_POINTS, qubo.points)
+      assertTrue(qubo.reason.contains("Qubo"))
+      assertFalse(qubo.isHit)
    }
 
    // --------------------------------------------------------------------

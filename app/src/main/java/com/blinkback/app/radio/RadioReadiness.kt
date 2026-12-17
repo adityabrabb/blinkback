@@ -47,8 +47,7 @@ object RadioReadiness {
             Manifest.permission.ACCESS_FINE_LOCATION
          }
       val stop = when {
-         !granted(context, permission) ->
-            RadioPart.skipped("skipped, permission denied")
+         !granted(context, permission) -> wifiDenied(context)
          needsLocationSwitch() && !locationOn(context) ->
             RadioPart.skipped("skipped, location is off")
          !wifi.isWifiEnabled -> RadioPart.skipped("skipped, Wi-Fi off")
@@ -86,6 +85,21 @@ object RadioReadiness {
       }
       return stop?.let { Readiness.Blocked(it) }
          ?: Readiness.Ready(adapter)
+   }
+
+   // --------------------------------------------------------------------
+   // Why Wi-Fi was refused. On Android 12 the dialog offers
+   // "Approximate", which grants only coarse location; scan results
+   // need precise, so the reason names the setting that fixes it.
+   // --------------------------------------------------------------------
+   private fun wifiDenied(context: Context): RadioPart {
+      val coarseOnly = needsLocationSwitch() &&
+         granted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+      return if (coarseOnly) {
+         RadioPart.skipped("skipped, precise location needed")
+      } else {
+         RadioPart.skipped("skipped, permission denied")
+      }
    }
 
    // --------------------------------------------------------------------

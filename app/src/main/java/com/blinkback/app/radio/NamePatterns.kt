@@ -128,7 +128,16 @@ object NamePatterns {
          MEDIUM_NAME_POINTS, "camera word in the broadcast name",
          upperCase = true,
       ),
-      // Tuya / Smart Life: "SmartLife-xxxx", "Smart Life_xxx", "SL-xxxx".
+      // Qubo (Hero Electronix) sells Wi-Fi cameras in India, but also
+      // smart plugs and locks under the same name, so medium. No setup
+      // hotspot format is published; this matches the brand word only.
+      // Source: quboworld.com product range (cameras, plugs, locks).
+      NamePattern(
+         Regex("QUBO(?![A-Z])"), MEDIUM_NAME_POINTS,
+         "Qubo brand name (cameras, also plugs and locks)",
+         upperCase = true,
+      ),
+      // Tuya / Smart Life:"SmartLife-xxxx", "Smart Life_xxx", "SL-xxxx".
       // Every Tuya gadget (plugs, bulbs) uses it, so weak. Sources: Tuya
       // support FAQ (support.tuya.com K9hrwh6lnycrm); Tuya Wi-Fi Camera
       // Quick Operation Manual (manuals.plus).

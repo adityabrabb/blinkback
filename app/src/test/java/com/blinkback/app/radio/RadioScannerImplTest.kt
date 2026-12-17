@@ -46,7 +46,8 @@ class RadioScannerImplTest {
    }
 
    // --------------------------------------------------------------------
-   // A half that throws becomes UNAVAILABLE; the other still counts.
+   // A half that throws becomes UNAVAILABLE; the other's hits are still
+   // kept. Wi-Fi failing makes the whole check UNAVAILABLE.
    // --------------------------------------------------------------------
    @Test
    fun failingHalfDoesNotSinkTheOther() = runTest {
@@ -54,7 +55,7 @@ class RadioScannerImplTest {
          { throw IllegalStateException("radio died") },
          { RadioPart.ran(listOf(bleHit), "3 devices") },
       ).snapshot()
-      assertEquals(CheckStatus.RAN, snap.report.status)
+      assertEquals(CheckStatus.UNAVAILABLE, snap.report.status)
       assertTrue(snap.report.reason.contains("IllegalStateException"))
       assertEquals(1, snap.hits.size)
    }

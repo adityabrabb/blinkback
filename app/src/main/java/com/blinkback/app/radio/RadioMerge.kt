@@ -9,6 +9,7 @@ import com.blinkback.app.core.Check
 import com.blinkback.app.core.CheckReport
 import com.blinkback.app.core.CheckStatus
 import com.blinkback.app.core.RadioSnapshot
+import com.blinkback.app.radio.RadioConstants.BLUETOOTH_ONLY_NOTE
 import com.blinkback.app.radio.RadioConstants.LIMIT_NOTE
 
 // -----------------------------------------------------------------------
@@ -18,31 +19,32 @@ object RadioMerge {
 
    // --------------------------------------------------------------------
    // Hits from both halves, strongest signal first, one per address.
-   // The report RAN if either half ran; the reason always names both
-   // halves and the radio's blind spots, so a quiet radio is never
-   // read as "room safe".
+   // Wi-Fi decides the status: setup hotspots are the main channel and
+   // most cheap cameras never advertise over Bluetooth, so a Bluetooth-
+   // only scan must not report the check as RAN. Bluetooth hits are
+   // kept either way. The reason always names both halves and the
+   // radio's blind spots, so a quiet radio is never read as "room safe".
    // --------------------------------------------------------------------
    fun merge(wifi: RadioPart, bluetooth: RadioPart): RadioSnapshot {
       val hits = (wifi.hits + bluetooth.hits)
          .sortedByDescending { it.rssiDbm }
          .distinctBy { it.source to it.address.ifEmpty { it.name } }
-      val reason = "Wi-Fi: ${wifi.detail}. Bluetooth: ${bluetooth.detail}. " +
-         LIMIT_NOTE
       val report = CheckReport(
-         Check.RADIO, overallStatus(wifi.status, bluetooth.status), reason,
+         Check.RADIO, wifi.status, reason(wifi, bluetooth),
       )
       return RadioSnapshot(hits, report)
    }
 
    // --------------------------------------------------------------------
-   // RAN beats SKIPPED beats UNAVAILABLE: the check counts as run if
-   // any half ran, and as fixable by the user if any half was skipped.
+   // The words shown on the verdict screen. When only Bluetooth ran it
+   // leads with "Bluetooth only" so the user sees the main half is off.
    // --------------------------------------------------------------------
-   fun overallStatus(a: CheckStatus, b: CheckStatus): CheckStatus = when {
-      a == CheckStatus.RAN || b == CheckStatus.RAN -> CheckStatus.RAN
-      a == CheckStatus.SKIPPED || b == CheckStatus.SKIPPED ->
-         CheckStatus.SKIPPED
-      else -> CheckStatus.UNAVAILABLE
+   fun reason(wifi: RadioPart, bluetooth: RadioPart): String {
+      val bluetoothOnly = wifi.status != CheckStatus.RAN &&
+         bluetooth.status == CheckStatus.RAN
+      val lead = if (bluetoothOnly) BLUETOOTH_ONLY_NOTE else ""
+      return lead + "Wi-Fi: ${wifi.detail}. " +
+         "Bluetooth: ${bluetooth.detail}. " + LIMIT_NOTE
    }
 }
 // ===== end RadioMerge =====

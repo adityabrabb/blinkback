@@ -51,6 +51,14 @@ object RadioConstants {
    const val OUI_FIELD_COUNT = 3
    const val OUI_COMMENT = '#'
 
+   // ----- A hit this strong or stronger is roughly in the same room;
+   // ----- through a wall or two a phone hears setup hotspots and BLE
+   // ----- adverts at about -75 to -90 dBm. Only near hits back a lock.
+   const val NEARBY_RSSI_DBM = -70
+
+   // ----- Leads the reason when Wi-Fi could not scan but Bluetooth did
+   const val BLUETOOTH_ONLY_NOTE = "Bluetooth only. "
+
    // ----- Shown on every radio result so no one reads it as "safe"
    const val LIMIT_NOTE =
       "Radio can't see a camera already on the hotel Wi-Fi or a 4G " +
