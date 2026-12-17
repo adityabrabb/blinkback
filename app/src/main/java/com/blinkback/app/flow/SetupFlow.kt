@@ -66,10 +66,12 @@ class SetupFlow internal constructor(private val c: SweepController) {
       }
    }
 
+   // The user read the flashing-light warning.
    fun onFlashWarningAck(ok: Boolean) {
       c.setup = c.setup.copy(flashWarningAcked = ok)
    }
 
+   // Slow-flash switch on the setup screen.
    fun onSlowFlashChange(slow: Boolean) {
       c.setup = c.setup.copy(slowFlash = slow)
    }

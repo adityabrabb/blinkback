@@ -42,6 +42,8 @@ data class FrameSize(val width: Int, val height: Int) {
 //                         0 (infinity) and minFocusDiopters mean
 //                         anything, so a fixed 1 m focus is not possible
 //   aeFpsRanges           frame-rate ranges auto exposure accepts
+//   sensorDegrees         sensor rotation from the phone's natural
+//                         orientation (0, 90, 180 or 270)
 // Defaults are the safe "not offered" values.
 // -----------------------------------------------------------------------
 data class CameraInfo(
@@ -59,5 +61,8 @@ data class CameraInfo(
    val yuvSizes: List<FrameSize>,
    val focusCalibrated: Boolean = false,
    val aeFpsRanges: List<IntRange> = emptyList(),
+   val sensorDegrees: Int = DEFAULT_SENSOR_DEGREES,
 )
+
+const val DEFAULT_SENSOR_DEGREES = 90   // back camera on most phones
 // ===== end CameraInfo =====

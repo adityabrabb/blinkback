@@ -46,6 +46,7 @@ class AppIntents(private val activity: Activity) {
       start(Intent.createChooser(open, null))
    }
 
+   // A content:// link other apps may read, via the FileProvider.
    private fun uriOf(file: File): Uri = FileProvider.getUriForFile(
       activity, activity.packageName + FlowConstants.AUTHORITY_SUFFIX, file,
    )

@@ -18,6 +18,8 @@ import com.blinkback.app.core.Spot
 import com.blinkback.app.core.StepOutcome
 import com.blinkback.app.core.SweepStep
 import com.blinkback.app.core.Verdict
+import java.io.File
+import org.junit.Assert.assertTrue
 import java.time.ZoneId
 
 // -----------------------------------------------------------------------
@@ -79,5 +81,25 @@ object EvidenceFixtures {
       EvidenceItem("complaint-en.txt", EvidenceKind.COMPLAINT, HASH_B, 3L),
       EvidenceItem("photo-001.jpg", EvidenceKind.PHOTO, HASH_A, 1L),
    )
+
+   val SIGNER = SoftwareSigner()
+   val JPEG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 1, 2, 3)
+
+   // --------------------------------------------------------------------
+   // A store over the given root with a frozen phone clock.
+   // --------------------------------------------------------------------
+   fun store(root: File, sign: Signer = SIGNER) =
+      EvidenceStore(root, sign, "0.1.0", { FOUND_AT_MS }, IST)
+
+   // --------------------------------------------------------------------
+   // Saves the fixture find and returns the Saved result.
+   // --------------------------------------------------------------------
+   fun saveOk(root: File): StoreResult.Saved {
+      val result = store(root).save(
+         find(), listOf(JPEG, JPEG), listOf(JPEG), verdict(), "Room 304",
+      )
+      assertTrue(result.toString(), result is StoreResult.Saved)
+      return result as StoreResult.Saved
+   }
 }
 // ===== end EvidenceFixtures =====

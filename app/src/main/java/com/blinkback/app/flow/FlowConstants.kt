@@ -15,7 +15,6 @@ object FlowConstants {
    const val TORCH_TEST_MS = 3_000L        // torch self-test length
    const val CAMERA_READY_WAIT_MS = 4_000L // give up opening after this
    const val PREVIEW_WAIT_MS = 2_000L      // wait for the preview surface
-   const val DEFAULT_SENSOR_DEG = 90       // back camera on most phones
    const val MS_PER_S = 1_000f
    const val EMERGENCY_NUMBER = "112"
    const val WOMEN_HELPLINE = "181"

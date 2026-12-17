@@ -11,8 +11,10 @@ import com.blinkback.app.core.Spot
 import com.blinkback.app.evidence.EvidenceConstants.MANIFEST_FILE
 import com.blinkback.app.evidence.EvidenceConstants.MAX_FILE_BYTES
 import com.blinkback.app.evidence.EvidenceConstants.SIGNATURE_FILE
-import com.blinkback.app.evidence.EvidenceFixtures.FOUND_AT_MS
-import com.blinkback.app.evidence.EvidenceFixtures.IST
+import com.blinkback.app.evidence.EvidenceFixtures.JPEG
+import com.blinkback.app.evidence.EvidenceFixtures.SIGNER
+import com.blinkback.app.evidence.EvidenceFixtures.saveOk
+import com.blinkback.app.evidence.EvidenceFixtures.store
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,27 +27,6 @@ class EvidenceStoreTest {
 
    @get:Rule
    val temp = TemporaryFolder()
-
-   private val signer = SoftwareSigner()
-   private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 1, 2, 3)
-
-   // --------------------------------------------------------------------
-   // A store over the given root with a frozen phone clock.
-   // --------------------------------------------------------------------
-   private fun store(root: File, sign: Signer = signer) =
-      EvidenceStore(root, sign, "0.1.0", { FOUND_AT_MS }, IST)
-
-   // --------------------------------------------------------------------
-   // Saves the fixture find and returns the Saved result.
-   // --------------------------------------------------------------------
-   private fun saveOk(root: File): StoreResult.Saved {
-      val result = store(root).save(
-         EvidenceFixtures.find(), listOf(jpeg, jpeg), listOf(jpeg),
-         EvidenceFixtures.verdict(), "Room 304",
-      )
-      assertTrue(result.toString(), result is StoreResult.Saved)
-      return result as StoreResult.Saved
-   }
 
    // --------------------------------------------------------------------
    // Every expected file exists and every listed hash matches the disk.
@@ -81,7 +62,7 @@ class EvidenceStoreTest {
       val dir = File(root, saved.pack.folderName)
       val manifest = File(dir, MANIFEST_FILE).readBytes()
       assertTrue(saved.signed)
-      assertTrue(signer.verify(manifest, saved.pack.signatureB64))
+      assertTrue(SIGNER.verify(manifest, saved.pack.signatureB64))
       assertEquals(
          saved.pack.signatureB64,
          File(dir, SIGNATURE_FILE).readText().trim(),
@@ -121,7 +102,7 @@ class EvidenceStoreTest {
       val root = temp.newFolder("evidence")
       val huge = ByteArray(MAX_FILE_BYTES + 1)
       val result = store(root).save(
-         EvidenceFixtures.find(), listOf(ByteArray(0), huge, jpeg),
+         EvidenceFixtures.find(), listOf(ByteArray(0), huge, JPEG),
          emptyList(), EvidenceFixtures.verdict(),
       ) as StoreResult.Saved
       val photos = result.pack.items.filter { it.kind == EvidenceKind.PHOTO }
@@ -137,12 +118,12 @@ class EvidenceStoreTest {
       val root = temp.newFile("not-a-folder")
       val s = store(root)
       val result = s.save(
-         EvidenceFixtures.find(), listOf(jpeg), emptyList(),
+         EvidenceFixtures.find(), listOf(JPEG), emptyList(),
          EvidenceFixtures.verdict(),
       )
       assertTrue(result is StoreResult.Failed)
       val pack = s.write(
-         EvidenceFixtures.find(), listOf(jpeg), emptyList(),
+         EvidenceFixtures.find(), listOf(JPEG), emptyList(),
          EvidenceFixtures.verdict(),
       )
       assertTrue(pack.items.isEmpty())
@@ -159,10 +140,10 @@ class EvidenceStoreTest {
       val blocking = Signer { data, challenge ->
          val packDir = root.listFiles()?.single()
          assertTrue(File(packDir, SIGNATURE_FILE).mkdir())
-         signer.sign(data, challenge)
+         SIGNER.sign(data, challenge)
       }
       val result = store(root, blocking).save(
-         EvidenceFixtures.find(), listOf(jpeg), listOf(jpeg),
+         EvidenceFixtures.find(), listOf(JPEG), listOf(JPEG),
          EvidenceFixtures.verdict(),
       )
       assertTrue(result.toString(), result is StoreResult.Failed)
@@ -177,7 +158,7 @@ class EvidenceStoreTest {
    fun callerSpotReachesComplaint() {
       val root = temp.newFolder("evidence")
       val result = store(root).save(
-         EvidenceFixtures.find(), listOf(jpeg), emptyList(),
+         EvidenceFixtures.find(), listOf(JPEG), emptyList(),
          EvidenceFixtures.verdict(), "Room 304", Spot.SMOKE_DETECTOR,
       ) as StoreResult.Saved
       val dir = File(root, result.pack.folderName)
@@ -194,7 +175,7 @@ class EvidenceStoreTest {
       val root = temp.newFolder("evidence")
       val failing = Signer { _, _ -> SignOutcome.Failed("no key") }
       val result = store(root, failing).save(
-         EvidenceFixtures.find(), listOf(jpeg), emptyList(),
+         EvidenceFixtures.find(), listOf(JPEG), emptyList(),
          EvidenceFixtures.verdict(),
       ) as StoreResult.Saved
       assertFalse(result.signed)

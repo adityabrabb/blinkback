@@ -192,8 +192,7 @@ object SpotPlanner {
    }
 
    // --------------------------------------------------------------------
-   // A copy of the step list with one step swapped in by its index.
-   // Out-of-range indexes leave the list unchanged.
+   // The steps with one swapped in by its index; out of range: unchanged.
    // --------------------------------------------------------------------
    private fun replaced(steps: List<SweepStep>, step: SweepStep) =
       steps.mapIndexed { i, old -> if (i == step.index) step else old }

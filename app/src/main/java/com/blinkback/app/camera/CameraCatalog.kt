@@ -81,6 +81,8 @@ class CameraCatalog(private val manager: CameraManager) {
          aeFpsRanges = c.get(
             CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES,
          )?.map { it.lower..it.upper } ?: emptyList(),
+         sensorDegrees = c.get(CameraCharacteristics.SENSOR_ORIENTATION)
+            ?: DEFAULT_SENSOR_DEGREES,
       )
    }
 

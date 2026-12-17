@@ -29,7 +29,8 @@ class LockFlowTest {
 
    private val judge = LockJudge { c, step, ir, _, _ ->
       seenIr = ir
-      val level = if (step?.pinned == true) LockLevel.LOCKED else LockLevel.NONE
+      val level =
+         if (step?.pinned == true) LockLevel.LOCKED else LockLevel.NONE
       LockResult(c, level, setOf(Check.BLINK), emptySet(), emptySet(), "")
    }
    private val pinned = object : StepAsideJudge {

@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
       }
    }
 
+   // Leaving the screen stops the camera and the torch.
    override fun onStop() {
       super.onStop()
       flow.stop()

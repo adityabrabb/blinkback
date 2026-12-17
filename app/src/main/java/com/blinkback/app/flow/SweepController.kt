@@ -7,10 +7,9 @@
 package com.blinkback.app.flow
 
 import android.content.Context
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
 import android.view.Surface
 import com.blinkback.app.camera.CameraSession
+import com.blinkback.app.camera.DEFAULT_SENSOR_DEGREES
 import com.blinkback.app.capability.IrCapability
 import com.blinkback.app.core.LockLevel
 import com.blinkback.app.core.Verdict
@@ -56,7 +55,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    private val runs = RunLogger(app.filesDir)
    private val coverage = CoverageTracker()
    private val lens = LiteRtLens(app)
-   private var sensorDeg = FlowConstants.DEFAULT_SENSOR_DEG
+   private var sensorDeg = DEFAULT_SENSOR_DEGREES
    private val loop = SweepLoop(camera, hub, coverage) { sensorDeg }
    private val rotation = RotationSource(app, coverage) { loop.latest = it }
    private val preview = MutableStateFlow<Surface?>(null)
@@ -75,7 +74,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    private var saved: StoreResult? = null
 
    init { camera.setSink(hub) }
-   internal fun checks(): SetupChecks = checks
+   internal fun checks(): SetupChecks = checks   // shares camera + hub
    // -----------------------------------------------------------------
    // The preview surface came or went (SurfaceView callbacks).
    fun setPreview(surface: Surface?) { preview.value = surface }
@@ -105,7 +104,9 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
          }
          camera.close()
          if (camera.open(null, surface) && SetupChecks.waitReady(camera)) {
-            sensorDeg = sensorDegrees(camera.status.value.cameraId)
+            val id = camera.status.value.cameraId
+            sensorDeg = camera.cameras().firstOrNull { it.id == id }
+               ?.sensorDegrees ?: DEFAULT_SENSOR_DEGREES
             hub.clear()
             hub.detecting = true
             while (loop.tick(r, System.currentTimeMillis(), setup.slowFlash)) {
@@ -117,16 +118,19 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       }
    }
 
+   // Draws the sweep screen for the current tick.
    private fun showSweep(r: SweepRun) {
       val state = loop.state(r, setup.slowFlash) ?: return
       _screen.value = AppScreen.Sweep(state)
    }
 
+   // Skip button: move on to the next spot.
    fun skipSpot() {
       val r = run ?: return
       loop.advance(r, PlanEvent.USER_SKIPPED, System.currentTimeMillis())
    }
 
+   // Finish button: end the sweep after this tick.
    fun finishEarly() { run?.stopAsked = true }
 
    // -----------------------------------------------------------------
@@ -158,6 +162,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       _screen.value = AppScreen.Verdict(VerdictStateBuilder.build(v))
    }
 
+   // Navigation between the result screens.
    fun showAfterFind() {
       val v = verdict ?: return
       _screen.value = AppScreen.AfterFind(VerdictMaker.afterFind(v, saved))
@@ -180,8 +185,10 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    fun evidenceFiles(): List<File> =
       EvidenceFiles.of(app.filesDir, saved as? StoreResult.Saved)
 
+   // The English complaint draft inside the evidence folder.
    fun complaintFile(): File? = EvidenceFiles.complaint(evidenceFiles())
 
+   // App left the screen: stop the sweep, torch, camera and sensor.
    fun stop() {
       job?.cancel()
       camera.stopStrobe()
@@ -189,12 +196,5 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       rotation.stop()
    }
 
-   // -----------------------------------------------------------------
-   // Sensor rotation of the open camera, for mapping rings to screen.
-   private fun sensorDegrees(id: String): Int = runCatching {
-      val cm = app.getSystemService(CameraManager::class.java)
-      cm.getCameraCharacteristics(id)
-         .get(CameraCharacteristics.SENSOR_ORIENTATION)
-   }.getOrNull() ?: FlowConstants.DEFAULT_SENSOR_DEG
 }
 // ===== end SweepController =====

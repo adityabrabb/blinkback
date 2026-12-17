@@ -115,6 +115,7 @@ class BleScan(
          failure.set(errorCode)
       }
 
+      // Keeps one entry per device address, its name and strongest RSSI.
       private fun record(result: ScanResult) {
          val address = result.device?.address ?: return
          val name = result.scanRecord?.deviceName.orEmpty()
