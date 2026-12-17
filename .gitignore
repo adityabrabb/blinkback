@@ -28,3 +28,4 @@ build-log.txt
 
 # ----- Agent worktrees -----
 .claude/
+test-log.txt
