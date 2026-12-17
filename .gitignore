@@ -25,3 +25,6 @@ deck/*.pptx
 # ----- Field data from test sweeps (kept locally, summarised in docs) -----
 field-data/
 build-log.txt
+
+# ----- Agent worktrees -----
+.claude/
