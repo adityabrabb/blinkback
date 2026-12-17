@@ -28,8 +28,10 @@ object CameraConstants {
    const val MANUAL_ISO = 200
 
    // ----- Auto path (no MANUAL_SENSOR): converge, then lock. Biasing
-   // ----- auto exposure down keeps the torch glint from saturating.
-   const val AE_COMPENSATION_EV = -1.0f
+   // ----- auto exposure down (clamped to what the camera offers) keeps
+   // ----- the lock near the short-exposure intent, so torch-on frames
+   // ----- at 0.5 m do not saturate and hide the glint contrast.
+   const val AE_COMPENSATION_EV = -2.0f
 
    // ----- Focus: fixed near distance when the lens allows it, so the
    // ----- autofocus never hunts on a strobing scene.
@@ -58,6 +60,7 @@ object CameraConstants {
    const val JPEG_QUALITY_MAX = 100
    const val YUV_PLANES = 3              // Y, U, V
    const val NS_PER_SECOND = 1_000_000_000.0
+   const val RELEASE_TIMEOUT_MS = 3_000L // backstop for a lost onClosed
    const val CAMERA_THREAD_NAME = "BlinkBackCamera"
    const val FRAME_THREAD_NAME = "BlinkBackFrames"
 }

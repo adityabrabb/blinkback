@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 // How focus is held.
 //   FIXED_LENS            the lens cannot focus; nothing to set
 //   FIXED_DISTANCE        manual focus at FOCUS_DISTANCE_M, no hunting
+//                         (only on a lens with calibrated distances)
 //   CONTINUOUS_THEN_LOCK  autofocus settles, then a trigger locks it
 // -----------------------------------------------------------------------
 enum class FocusMode { FIXED_LENS, FIXED_DISTANCE, CONTINUOUS_THEN_LOCK }
@@ -25,6 +26,7 @@ enum class FocusMode { FIXED_LENS, FIXED_DISTANCE, CONTINUOUS_THEN_LOCK }
 //   aeCompensationSteps  auto path bias, in the camera's own steps
 //   focusMode            how focus is held
 //   focusDiopters        manual focus distance as 1 / metres
+//   aeFpsRange           auto path frame-rate range, null = camera default
 // -----------------------------------------------------------------------
 data class ExposureSettings(
    val manual: Boolean,
@@ -34,6 +36,7 @@ data class ExposureSettings(
    val aeCompensationSteps: Int,
    val focusMode: FocusMode,
    val focusDiopters: Float,
+   val aeFpsRange: IntRange? = null,
 )
 
 object ExposurePlanner {
@@ -66,16 +69,19 @@ object ExposurePlanner {
          focusDiopters = if (focus == FocusMode.FIXED_DISTANCE) {
             focusDiopters(CameraConstants.FOCUS_DISTANCE_M, info)
          } else 0f,
+         aeFpsRange = aeFpsRange(info.aeFpsRanges),
       )
    }
 
    // --------------------------------------------------------------------
-   // Fixed distance needs manual lens control; otherwise autofocus if
-   // the lens has it; otherwise the lens is fixed-focus.
+   // Fixed distance needs manual lens control and real diopters (on an
+   // uncalibrated lens 1.0 is an arbitrary position and a pinhole glint
+   // would blur); otherwise autofocus if the lens has it; otherwise the
+   // lens is treated as fixed-focus.
    // --------------------------------------------------------------------
    fun focusMode(info: CameraInfo): FocusMode = when {
       info.minFocusDiopters <= 0f -> FocusMode.FIXED_LENS
-      info.manualSensor -> FocusMode.FIXED_DISTANCE
+      info.manualSensor && info.focusCalibrated -> FocusMode.FIXED_DISTANCE
       info.hasAutoFocus -> FocusMode.CONTINUOUS_THEN_LOCK
       else -> FocusMode.FIXED_LENS
    }
@@ -88,6 +94,26 @@ object ExposurePlanner {
       if (distanceM <= 0f || distanceM.isNaN()) return 0f
       val wanted = CameraConstants.METRES_TO_DIOPTERS / distanceM
       return wanted.coerceIn(0f, maxOf(0f, info.minFocusDiopters))
+   }
+
+   // --------------------------------------------------------------------
+   // Auto exposure frame-rate range that keeps frames short and steady.
+   // A variable default like [7,30] lets AE lock long, blurry exposures
+   // in a dim room. Prefers exactly [target,target], then the fastest
+   // fixed range not above target, then the range with the highest
+   // floor. Null when the camera lists no valid range.
+   // --------------------------------------------------------------------
+   fun aeFpsRange(
+      ranges: List<IntRange>,
+      targetFps: Int = CameraConstants.TARGET_FPS,
+   ): IntRange? {
+      val valid = ranges.filter { !it.isEmpty() && it.first > 0 }
+      valid.firstOrNull { it.first == targetFps && it.last == targetFps }
+         ?.let { return it }
+      valid.filter { it.first == it.last && it.last <= targetFps }
+         .maxByOrNull { it.last }
+         ?.let { return it }
+      return valid.sortedBy { it.last }.maxByOrNull { it.first }
    }
 
    // --------------------------------------------------------------------

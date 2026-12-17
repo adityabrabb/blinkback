@@ -38,7 +38,8 @@ enum class StrobeStart {
 // -----------------------------------------------------------------------
 // Burst controller. Methods are synchronized because the controller
 // calls in from the UI thread and the stop timer fires on the camera
-// thread.
+// thread. onDone always runs after the lock is let go, so a callback
+// that takes the caller's own lock cannot deadlock against start().
 //   nowMs   clock in milliseconds (injected so tests control time)
 // -----------------------------------------------------------------------
 class TorchStrobe(
@@ -49,7 +50,7 @@ class TorchStrobe(
    private val cooldownMs: Long = CameraConstants.COOLDOWN_MS,
 ) {
    private var cancelTimer: (() -> Unit)? = null
-   private var onDone: (() -> Unit)? = null
+   private var onDone: () -> Unit = {}
    private var lastStopMs: Long? = null
 
    // True while a burst is playing.
@@ -59,7 +60,7 @@ class TorchStrobe(
    // --------------------------------------------------------------------
    // Side effect: starts a burst of mode at fps on the camera and arms
    // the stop timer. onDone runs once when the burst ends, whether by
-   // timer or stop(), on the thread that ended it.
+   // timer or stop(), on the thread that ended it, outside the lock.
    // --------------------------------------------------------------------
    @Synchronized
    fun start(
@@ -76,7 +77,7 @@ class TorchStrobe(
          return StrobeStart.CAMERA_REFUSED
       }
       this.onDone = onDone
-      cancelTimer = delayer.runAfter(burstMs) { finish(fromTimer = true) }
+      cancelTimer = delayer.runAfter(burstMs) { end(fromTimer = true) }
       return StrobeStart.STARTED
    }
 
@@ -84,8 +85,7 @@ class TorchStrobe(
    // Side effect: ends the burst early and turns the torch off. Returns
    // false when no burst was running.
    // --------------------------------------------------------------------
-   @Synchronized
-   fun stop(): Boolean = finish(fromTimer = false)
+   fun stop(): Boolean = end(fromTimer = false)
 
    // --------------------------------------------------------------------
    // Milliseconds until a new burst may start; 0 when it may start now.
@@ -97,20 +97,30 @@ class TorchStrobe(
    }
 
    // --------------------------------------------------------------------
-   // Side effect: returns the camera to idle, records the stop time and
-   // calls onDone. The timer is only cancelled when stop() ended early.
+   // Side effect: finishes the burst under the lock, then calls its
+   // onDone with the lock let go. False when no burst was running.
+   // --------------------------------------------------------------------
+   private fun end(fromTimer: Boolean): Boolean {
+      val done = finish(fromTimer) ?: return false
+      done()
+      return true
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: returns the camera to idle and records the stop time.
+   // The timer is only cancelled when stop() ended early. Returns the
+   // burst's onDone for the caller to run, or null if none was running.
    // --------------------------------------------------------------------
    @Synchronized
-   private fun finish(fromTimer: Boolean): Boolean {
-      val cancel = cancelTimer ?: return false
+   private fun finish(fromTimer: Boolean): (() -> Unit)? {
+      val cancel = cancelTimer ?: return null
       if (!fromTimer) cancel()
       cancelTimer = null
       lastStopMs = nowMs()
       target.repeatIdle()
       val done = onDone
-      onDone = null
-      done?.invoke()
-      return true
+      onDone = {}
+      return done
    }
 
    // --------------------------------------------------------------------

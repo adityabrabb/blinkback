@@ -77,7 +77,23 @@ class CameraCatalog(private val manager: CameraManager) {
          aeCompensationRange = comp?.let { it.lower..it.upper } ?: 0..0,
          aeCompensationStepEv = step?.toFloat() ?: 0f,
          yuvSizes = yuvSizes(c),
+         focusCalibrated = isFocusCalibrated(c),
+         aeFpsRanges = c.get(
+            CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES,
+         )?.map { it.lower..it.upper } ?: emptyList(),
       )
+   }
+
+   // --------------------------------------------------------------------
+   // True when focus distances are real diopters. Unknown counts as
+   // uncalibrated, so the planner falls back to autofocus.
+   // --------------------------------------------------------------------
+   private fun isFocusCalibrated(c: CameraCharacteristics): Boolean {
+      val cal = c.get(
+         CameraCharacteristics.LENS_INFO_FOCUS_DISTANCE_CALIBRATION,
+      ) ?: return false
+      return cal !=
+         CameraMetadata.LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED
    }
 
    // --------------------------------------------------------------------

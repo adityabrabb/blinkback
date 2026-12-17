@@ -11,6 +11,7 @@ import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
+import android.util.Range
 import android.view.Surface
 
 // -----------------------------------------------------------------------
@@ -25,31 +26,22 @@ class CaptureRequestFactory(
 ) {
 
    // --------------------------------------------------------------------
-   // One request, or null if the device is closed or rejects it.
-   //   locked        auto controls held (after settling)
-   //   torch         FLASH_MODE_TORCH for this frame, else OFF
-   //   triggerFocus  one-shot autofocus lock trigger (single capture
-   //                 only, never repeated)
-   // The preview is left out of torch-on frames unless
+   // The request for spec, or null if the device is closed or rejects
+   // it. The preview is left out of torch-on frames unless
    // PREVIEW_ON_TORCH_FRAMES, so the screen does not flash.
    // --------------------------------------------------------------------
-   fun build(
-      settings: ExposureSettings,
-      locked: Boolean,
-      torch: Boolean,
-      triggerFocus: Boolean = false,
-   ): CaptureRequest? = try {
+   fun build(spec: RequestSpec): CaptureRequest? = try {
       val b = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
       b.addTarget(reader)
-      val showPreview = !torch || CameraConstants.PREVIEW_ON_TORCH_FRAMES
+      val showPreview = !spec.torch || CameraConstants.PREVIEW_ON_TORCH_FRAMES
       if (preview != null && showPreview) {
          b.addTarget(preview)
       }
-      applyExposure(b, settings, locked)
-      applyFocus(b, settings, triggerFocus)
+      applyExposure(b, spec.settings, spec.locked)
+      applyFocus(b, spec.settings, spec.triggerFocus)
       b.set(
          CaptureRequest.FLASH_MODE,
-         if (torch) CameraMetadata.FLASH_MODE_TORCH
+         if (spec.torch) CameraMetadata.FLASH_MODE_TORCH
          else CameraMetadata.FLASH_MODE_OFF,
       )
       b.build()
@@ -64,7 +56,8 @@ class CaptureRequestFactory(
    // --------------------------------------------------------------------
    // Side effect on b: exposure and white balance. Manual: AE off with
    // the planned time and ISO. Auto: AE on (torch needs ON or OFF, not
-   // an auto-flash mode), biased down, 50 Hz antibanding, and locked
+   // an auto-flash mode), biased down, held to the planned fps range so
+   // it cannot lock long blurry exposures, 50 Hz antibanding, and locked
    // once settled. Stabilisation is off so on and off frames line up.
    // --------------------------------------------------------------------
    private fun applyExposure(
@@ -94,6 +87,12 @@ class CaptureRequestFactory(
             CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION,
             s.aeCompensationSteps,
          )
+         s.aeFpsRange?.let {
+            b.set(
+               CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE,
+               Range(it.first, it.last),
+            )
+         }
          b.set(
             CaptureRequest.CONTROL_AE_ANTIBANDING_MODE,
             CameraMetadata.CONTROL_AE_ANTIBANDING_MODE_50HZ,

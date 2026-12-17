@@ -17,12 +17,17 @@ import android.view.Surface
 
 // -----------------------------------------------------------------------
 // What the opener reports, always on the camera thread.
-//   onReady    device and session are up; the listener now owns both
-//   onFailed   plain-words reason; the device is already closed
+//   onOpened   the device is open; return false if it is no longer
+//              wanted and the opener closes it at once
+//   onReady    the capture session is up
+//   onFailed   plain-words reason; the device is already being closed
+//   onClosed   the device finished closing, for whatever reason
 // -----------------------------------------------------------------------
 interface DeviceListener {
-   fun onReady(device: CameraDevice, session: CameraCaptureSession)
+   fun onOpened(device: CameraDevice): Boolean
+   fun onReady(session: CameraCaptureSession)
    fun onFailed(reason: String)
+   fun onClosed()
 }
 
 class DeviceOpener(
@@ -54,15 +59,18 @@ class DeviceOpener(
       }
 
    // --------------------------------------------------------------------
-   // Device events: on open, build the session; on loss or error,
-   // close the device and report.
+   // Device events: on open, hand the device over (or close it if
+   // unwanted) and build the session; on loss or error, close the
+   // device and report; pass the final close on.
    // --------------------------------------------------------------------
    private fun deviceCallback(
       outputs: List<Surface>,
       listener: DeviceListener,
    ) = object : CameraDevice.StateCallback() {
       override fun onOpened(device: CameraDevice) {
-         if (!createSession(device, outputs, listener)) {
+         if (!listener.onOpened(device)) {
+            device.close()
+         } else if (!createSession(device, outputs, listener)) {
             device.close()
             listener.onFailed("Could not start the camera stream")
          }
@@ -76,6 +84,10 @@ class DeviceOpener(
       override fun onError(device: CameraDevice, error: Int) {
          device.close()
          listener.onFailed("Camera error $error")
+      }
+
+      override fun onClosed(device: CameraDevice) {
+         listener.onClosed()
       }
    }
 
@@ -114,7 +126,7 @@ class DeviceOpener(
       listener: DeviceListener,
    ) = object : CameraCaptureSession.StateCallback() {
       override fun onConfigured(session: CameraCaptureSession) {
-         listener.onReady(device, session)
+         listener.onReady(session)
       }
 
       override fun onConfigureFailed(session: CameraCaptureSession) {

@@ -1,32 +1,23 @@
 // =======================================================================
 // CaptureLoop.kt
-// Runs the repeating capture on an open session: torch off while auto
-// controls settle, then a lock, then either the steady idle request or
-// a strobe burst. Every capture result's timestamp and torch flag is
-// passed to the FrameGrabber so frames can be tagged.
+// Decides what the camera repeats: torch off while auto controls
+// settle, then a lock (with a one-shot focus trigger when autofocus is
+// used), then either the steady idle request or a strobe burst.
+// Pure logic: the session is reached through CaptureTarget.
 // =======================================================================
 package com.blinkback.app.camera
 
-import android.hardware.camera2.CameraAccessException
-import android.hardware.camera2.CameraCaptureSession
-import android.hardware.camera2.CameraMetadata
-import android.hardware.camera2.CaptureRequest
-import android.hardware.camera2.CaptureResult
-import android.hardware.camera2.TotalCaptureResult
-import android.os.Handler
-
 // -----------------------------------------------------------------------
-//   onLocked   called once on the camera thread when the controls lock;
-//              the flag says whether it was by timeout
+//   target     the capture session
+//   initial    exposure plan to start with
+//   onLocked   called once when the controls lock; the flag says
+//              whether it was by timeout
 // -----------------------------------------------------------------------
 class CaptureLoop(
-   private val session: CameraCaptureSession,
-   private val factory: CaptureRequestFactory,
-   private val grabber: FrameGrabber,
-   private val handler: Handler,
+   private val target: CaptureTarget,
    initial: ExposureSettings,
    private val onLocked: (timedOut: Boolean) -> Unit,
-) : StrobeTarget {
+) : StrobeTarget, AutoStateListener {
    private val tracker = SettleTracker()
 
    @Volatile
@@ -37,14 +28,6 @@ class CaptureLoop(
    var settings: ExposureSettings = initial
       private set
 
-   private val callback = object : CameraCaptureSession.CaptureCallback() {
-      override fun onCaptureCompleted(
-         s: CameraCaptureSession,
-         request: CaptureRequest,
-         result: TotalCaptureResult,
-      ) = onResult(request, result)
-   }
-
    // --------------------------------------------------------------------
    // Side effect: starts the torch-off settling request. False if the
    // session refused it.
@@ -52,16 +35,15 @@ class CaptureLoop(
    fun startSettling(): Boolean {
       locked = false
       tracker.reset()
-      val request = factory.build(settings, locked = false, torch = false)
-      if (request == null) return false
-      return safely {
-         session.setRepeatingRequest(request, callback, handler)
-      }
+      return target.repeat(
+         RequestSpec(settings, locked = false, torch = false),
+      )
    }
 
    // --------------------------------------------------------------------
-   // Side effect: switches to new settings. When idle the new request
-   // starts at once; during a burst it applies from the next one.
+   // Side effect: switches to new settings. When idle and locked the new
+   // request starts at once; during a burst it applies from the next
+   // one; while settling, from the lock.
    // --------------------------------------------------------------------
    fun apply(newSettings: ExposureSettings, strobing: Boolean): Boolean {
       settings = newSettings
@@ -70,42 +52,38 @@ class CaptureLoop(
 
    // --------------------------------------------------------------------
    // Side effect: repeats one request per pattern entry (torch on or off)
-   // with the locked controls.
+   // with the locked controls. Refused before the lock.
    // --------------------------------------------------------------------
    override fun repeatPattern(pattern: List<Boolean>): Boolean {
       if (!locked || pattern.isEmpty()) return false
-      val burst = pattern.map {
-         factory.build(settings, locked = true, torch = it) ?: return false
-      }
-      return safely { session.setRepeatingBurst(burst, callback, handler) }
+      val current = settings
+      return target.repeatBurst(
+         pattern.map { RequestSpec(current, locked = true, torch = it) },
+      )
    }
 
    // --------------------------------------------------------------------
    // Side effect: repeats the steady torch-off request.
    // --------------------------------------------------------------------
-   override fun repeatIdle(): Boolean {
-      val request = factory.build(settings, locked, torch = false)
-         ?: return false
-      return safely { session.setRepeatingRequest(request, callback, handler) }
-   }
+   override fun repeatIdle(): Boolean =
+      target.repeat(RequestSpec(settings, locked, torch = false))
 
    // --------------------------------------------------------------------
    // Side effect: stops repeating; used before closing.
    // --------------------------------------------------------------------
    fun stop() {
-      safely { session.stopRepeating() }
+      target.stopRepeating()
    }
 
    // --------------------------------------------------------------------
-   // Tags the frame, then feeds the settle tracker until it locks.
+   // Side effect: feeds one result to the settle tracker and locks when
+   // it says so. Manual exposure ignores the AE state. Ignored once
+   // locked, so onLocked runs only once.
    // --------------------------------------------------------------------
-   private fun onResult(request: CaptureRequest, result: TotalCaptureResult) {
-      val ts = result.get(CaptureResult.SENSOR_TIMESTAMP) ?: return
-      val torch = request.get(CaptureRequest.FLASH_MODE) ==
-         CameraMetadata.FLASH_MODE_TORCH
-      grabber.onCaptureCompleted(ts, torch)
+   override fun onAutoState(aeSettled: Boolean, awbSettled: Boolean) {
       if (locked) return
-      if (tracker.onResult(isSettled(result)) == SettleStep.LOCK_NOW) lock()
+      val settled = (settings.manual || aeSettled) && awbSettled
+      if (tracker.onResult(settled) == SettleStep.LOCK_NOW) lock()
    }
 
    // --------------------------------------------------------------------
@@ -115,48 +93,14 @@ class CaptureLoop(
    private fun lock() {
       locked = true
       if (settings.focusMode == FocusMode.CONTINUOUS_THEN_LOCK) {
-         val trigger = factory.build(
-            settings, locked = true, torch = false, triggerFocus = true,
+         target.captureOnce(
+            RequestSpec(
+               settings, locked = true, torch = false, triggerFocus = true,
+            ),
          )
-         if (trigger != null) {
-            safely { session.capture(trigger, callback, handler) }
-         }
       }
       repeatIdle()
       onLocked(tracker.timedOut)
-   }
-
-   // --------------------------------------------------------------------
-   // True when auto exposure (unless manual) and white balance report
-   // converged. A missing state counts as settled: LEGACY devices may
-   // not report it, and the timeout still bounds the wait.
-   // --------------------------------------------------------------------
-   private fun isSettled(r: CaptureResult): Boolean {
-      val ae = r.get(CaptureResult.CONTROL_AE_STATE)
-      val awb = r.get(CaptureResult.CONTROL_AWB_STATE)
-      val aeOk = settings.manual || ae == null ||
-         ae == CameraMetadata.CONTROL_AE_STATE_CONVERGED ||
-         ae == CameraMetadata.CONTROL_AE_STATE_FLASH_REQUIRED ||
-         ae == CameraMetadata.CONTROL_AE_STATE_LOCKED
-      val awbOk = awb == null ||
-         awb == CameraMetadata.CONTROL_AWB_STATE_CONVERGED ||
-         awb == CameraMetadata.CONTROL_AWB_STATE_LOCKED
-      return aeOk && awbOk
-   }
-
-   // --------------------------------------------------------------------
-   // Runs a session call; false instead of a crash if the session or
-   // device was closed under us.
-   // --------------------------------------------------------------------
-   private inline fun safely(call: () -> Unit): Boolean = try {
-      call()
-      true
-   } catch (e: CameraAccessException) {
-      false
-   } catch (e: IllegalStateException) {
-      false
-   } catch (e: IllegalArgumentException) {
-      false
    }
 }
 // ===== end CaptureLoop =====

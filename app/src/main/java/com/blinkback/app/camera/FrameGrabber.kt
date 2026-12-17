@@ -4,8 +4,9 @@
 // LumaFrame, tags it with whether its request asked for the torch
 // (matched by SENSOR_TIMESTAMP), and hands it to the vision sink on a
 // background thread, dropping frames while the sink is busy. It also
-// keeps the latest frame as NV21 so a colour JPEG can be saved as
-// evidence. Thin Android wrapper over the pure helpers.
+// keeps the newest torch-on and torch-off frames as NV21 so a colour
+// JPEG of either can be saved as evidence. Thin Android wrapper over
+// the pure helpers.
 // =======================================================================
 package com.blinkback.app.camera
 
@@ -29,9 +30,7 @@ class FrameGrabber private constructor(
    private val matcher = TorchTagMatcher<ByteArray>()
    private val dispatcher = FrameDispatcher(frameExecutor)
    private val meter = FrameRateMeter()
-   private val nv21 = ByteArray(nv21Size(size.width, size.height))
-   private val nv21Lock = Any()
-   private var nv21Ready = false
+   private val snapshots = SnapshotSlots(nv21Size(size.width, size.height))
 
    // The surface capture requests must target.
    val surface: Surface get() = reader.surface
@@ -58,14 +57,16 @@ class FrameGrabber private constructor(
    }
 
    // --------------------------------------------------------------------
-   // A colour JPEG of the latest frame, or null before the first frame.
-   // Encodes a copy, so the camera keeps writing meanwhile.
+   // A colour JPEG (the payload) of the newest torch-on (true), torch-off
+   // (false) or any (null) frame, with its timestamp and torch tag. Null
+   // when there is no such frame yet or encoding fails. Encodes a copy,
+   // so the camera keeps writing meanwhile.
    // --------------------------------------------------------------------
-   fun snapshotJpeg(): ByteArray? {
-      val copy = synchronized(nv21Lock) {
-         if (nv21Ready) nv21.copyOf() else null
-      } ?: return null
-      return JpegSnapshot.encode(copy, size.width, size.height)
+   fun snapshotJpeg(torchOn: Boolean? = null): TaggedFrame<ByteArray>? {
+      val shot = snapshots.latest(torchOn) ?: return null
+      val jpeg = JpegSnapshot.encode(shot.payload, size.width, size.height)
+         ?: return null
+      return shot.copy(payload = jpeg)
    }
 
    // --------------------------------------------------------------------
@@ -83,6 +84,7 @@ class FrameGrabber private constructor(
       reader.setOnImageAvailableListener(null, null)
       reader.close()
       matcher.clear()
+      snapshots.clear()
    }
 
    // --------------------------------------------------------------------
@@ -99,7 +101,7 @@ class FrameGrabber private constructor(
    }
 
    // --------------------------------------------------------------------
-   // Side effect: copies luma, refreshes the NV21 copy, and delivers the
+   // Side effect: copies luma, stages the NV21 copy, and delivers the
    // frame once its torch tag is known. Odd images are skipped.
    // --------------------------------------------------------------------
    private fun read(image: Image) {
@@ -110,16 +112,18 @@ class FrameGrabber private constructor(
          PlaneBytes(it.buffer, it.rowStride, it.pixelStride)
       }
       val luma = copyLuma(p[0], size.width, size.height) ?: return
-      synchronized(nv21Lock) {
-         nv21Ready = packNv21(p[0], p[1], p[2], size.width, size.height, nv21)
+      snapshots.stage(image.timestamp) {
+         packNv21(p[0], p[1], p[2], size.width, size.height, it)
       }
       matcher.onFrame(image.timestamp, luma)?.let { deliver(it) }
    }
 
    // --------------------------------------------------------------------
-   // Side effect: wraps a matched frame and offers it to the sink.
+   // Side effect: files the frame's snapshot under its torch tag, then
+   // wraps the luma and offers it to the sink.
    // --------------------------------------------------------------------
    private fun deliver(t: TaggedFrame<ByteArray>) {
+      snapshots.commit(t.timestampNs, t.torchRequested)
       val frame = LumaFrame(
          size.width, size.height, t.payload, t.timestampNs, t.torchRequested,
       )

@@ -1,7 +1,8 @@
 // =======================================================================
 // TorchStrobeTest.kt
 // Burst control with a fake camera, a fake timer and a fake clock:
-// auto stop, early stop, cooldown, and camera refusal.
+// auto stop, early stop, cooldown, camera refusal, and onDone running
+// outside the strobe's lock.
 // =======================================================================
 package com.blinkback.app.camera
 
@@ -128,6 +129,28 @@ class TorchStrobeTest {
       assertEquals(1, target.idleCalls)
       assertFalse(strobe.isRunning)
       assertEquals(null, delayer.task)
+   }
+
+   // --------------------------------------------------------------------
+   // onDone runs with the strobe's lock let go: another thread can use
+   // the strobe from inside it. If the lock were held, the helper thread
+   // would block and still be alive after the join timeout.
+   // --------------------------------------------------------------------
+   @Test
+   fun onDoneRunsOutsideLock() {
+      var helperFinished = false
+      strobe.start(StrobeMode.FAST, 30) {
+         val helper = Thread { strobe.cooldownLeftMs() }
+         helper.start()
+         helper.join(JOIN_TIMEOUT_MS)
+         helperFinished = !helper.isAlive
+      }
+      strobe.stop()
+      assertTrue(helperFinished)
+   }
+
+   private companion object {
+      const val JOIN_TIMEOUT_MS = 2_000L
    }
 }
 // ===== end TorchStrobeTest =====

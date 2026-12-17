@@ -37,6 +37,12 @@ data class FrameSize(val width: Int, val height: Int) {
 //   aeCompensationRange   exposure compensation steps allowed
 //   aeCompensationStepEv  EV per compensation step
 //   yuvSizes              sizes the YUV_420_888 output supports
+//   focusCalibrated       lens focus distances are real diopters
+//                         (APPROXIMATE or CALIBRATED). When false, only
+//                         0 (infinity) and minFocusDiopters mean
+//                         anything, so a fixed 1 m focus is not possible
+//   aeFpsRanges           frame-rate ranges auto exposure accepts
+// Defaults are the safe "not offered" values.
 // -----------------------------------------------------------------------
 data class CameraInfo(
    val id: String,
@@ -51,5 +57,7 @@ data class CameraInfo(
    val aeCompensationRange: IntRange,
    val aeCompensationStepEv: Float,
    val yuvSizes: List<FrameSize>,
+   val focusCalibrated: Boolean = false,
+   val aeFpsRanges: List<IntRange> = emptyList(),
 )
 // ===== end CameraInfo =====
