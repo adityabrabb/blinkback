@@ -33,3 +33,5 @@ ml/.venv/
 ml/data/
 ml/out/
 ml/pip-log.txt
+__pycache__/
+ml/crops.tar
