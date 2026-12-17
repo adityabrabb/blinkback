@@ -1,0 +1,11 @@
+Problem: Hidden cameras turn up in Indian hotel rooms, PGs, hostels, trial rooms and washrooms, in sockets, chargers and geysers (8 news reports, 2023–26). On 6 Dec 2026 the EFF tested 20 detector apps and recommended none.
+
+What it does: a 60-second offline sweep, three checks. Chamak: the torch strobes and torch-off frames are subtracted from torch-on ones, so room light cancels and a lens's bounce-back remains. Laal: lights off, the camera sees night-vision infrared LEDs. Signal: camera Wi-Fi/Bluetooth fingerprints and setup hotspots. An on-phone agent lists likely spots by room type (socket, charger, geyser, dustbin) and ticks each off.
+
+What's new: no single glint raises an alarm. The gyroscope re-checks each spot from a second angle (glare slides, a lens stays put), and infrared, radio or an on-phone lens model must agree before a ring locks on. The light checks need no network, so they catch SD-card cameras that OPPO's Wi-Fi-only detector misses. A 2-second on/off clip shows the lens blink. It never says "room safe", only "no camera found" with how much was covered (e.g. "82% of directions scanned") and what it skipped.
+
+Impact: one tap saves photos, clip and readings, each with a SHA-256 hash (what a BSA s63 evidence certificate records) signed by the phone's secure hardware, drafts a BNS s77 complaint and offers one-tap 112/181. Silent mode: vibration only. Free for travellers and students; hotels and PGs pay for logged staff sweeps and a signed door QR, now that Hyderabad police (She Netra, Apr 2026) tell venues to run regular checks.
+
+Why the phone: torch, camera, NPU, gyroscope and radios in one device. No internet permission, so Android itself blocks uploads. Runs on any Android; on the iQOO 16 the NPU checks every candidate live and a gyro-predicted ring redraws at 165Hz.
+
+Feasibility: 16 Dec kill-test, charger camera at 1-3 m, lights on/off, pass bar set in advance; 20 Dec public test table with misses, fps, battery, heat.

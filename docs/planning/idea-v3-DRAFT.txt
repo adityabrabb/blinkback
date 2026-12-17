@@ -1,0 +1,13 @@
+Insight: 8 Indian news reports (2023-26) of hidden cameras in hotels, PGs, hostels, trial rooms and washrooms. In 4+ the accused was an owner, staffer or co-resident, so the only check a woman can trust is her own. The EFF (6 Dec 2026) backed none of 20 detector apps; all 3 lens-scan apps missed its power-strip camera.
+
+How: a lens shines back only where it points, so NazarBattu sweeps from where you'd be filmed. It walks you to bed, shower and mirror for a slow turn each (gyro maps coverage), then sockets and chargers at 0.5-1.5 m.
+Chamak: exposure locked, the torch pulses in short bursts; torch-off frames, sorted by the light they caught, are subtracted from torch-on. Best dimmed; the light sensor says when to dim or move closer.
+Laal: a timed lights-off pass if a TV-remote test shows the phone sees IR.
+
+What's new: a glint locks only if it blinks with the torch, is point-sized and stays pinned to its object when you shift a hand's width (glare slides). IR or radio upgrade it to "confirmed"; a partial pass reads "lens-like: check by hand", so a card-only camera is still flagged. Never "room safe": it lists what ran, what didn't and why.
+
+Impact: on a find: don't touch it or tell staff, step out, call 112. Photos, blink clip and readings are SHA-256 hashed (for a BSA s63 certificate) and signed by a hardware key; BNS s77 complaint drafted. Free for guests, students, wardens, police.
+
+Why the phone: torch beside the lens, gyro, light sensor, secure key and NPU in one hand. No internet permission: nothing uploads.
+
+Feasibility: 16 Dec kill-test: 0.5-3 m, plus an empty room. Bar: 8/10 locks at 1 m, 6/10 at 2 m, max 1 false lock in 10 empty sweeps. 20 Dec, any Android: Chamak, step-aside, Laal, spot guide, signed evidence; EFF power-strip test vs the 3 apps, misses public. iQOO 16 final: lens model, GPU vs NPU (fps, battery, heat); Signal (setup hotspots, Bluetooth; blind to hotel-Wi-Fi cameras); logged step planner.

@@ -1,0 +1,831 @@
+{
+  "summary": "Red-team NazarBattu as expert judges, verify each weakness and fix, then rewrite the idea text and deck edits",
+  "agentCount": 14,
+  "logs": [
+    "53 issues raised",
+    "48 fixes accepted",
+    "judge 1: new {\"innovation\":20,\"mobile\":16,\"feasibility\":18,\"impact\":20} vs old {\"innovation\":17,\"mobile\":17,\"feasibility\":12,\"impact\":17}, 1951 chars",
+    "judge 2: new {\"innovation\":20,\"mobile\":18,\"feasibility\":18,\"impact\":20} vs old {\"innovation\":16,\"mobile\":17,\"feasibility\":11,\"impact\":16}, 1947 chars"
+  ],
+  "result": {
+    "final_text": "Insight: 8 Indian news reports (2023-26) of hidden cameras in hotels, PGs, hostels, trial rooms and washrooms. In 4+ the accused was an owner, staffer or co-resident, so the only check a woman can trust is her own. The EFF (6 Dec 2026) backed none of 20 detector apps; all 3 lens-scan apps missed its power-strip camera.\n\nHow: a lens shines back only where it points, so NazarBattu sweeps from where you'd be filmed. It walks you to bed, shower and mirror for a slow turn each (gyro maps coverage), then sockets and chargers at 0.5-1.5 m.\nChamak: exposure locked, the torch pulses in short bursts; torch-off frames, sorted by the light they caught, are subtracted from torch-on. Best dimmed; the light sensor says when to dim or move closer.\nLaal: a timed lights-off pass if a TV-remote test shows the phone sees IR.\n\nWhat's new: a glint locks only if it blinks with the torch, is point-sized and stays pinned to its object when you shift a hand's width (glare slides). IR or radio upgrade it to \"confirmed\"; a partial pass reads \"lens-like: check by hand\", so a card-only camera is still flagged. Never \"room safe\": it lists what ran, what didn't and why.\n\nImpact: on a find: don't touch it or tell staff, step out, call 112. Photos, blink clip and readings are SHA-256 hashed (for a BSA s63 certificate) and signed by a hardware key; BNS s77 complaint drafted. Free for guests, students, wardens, police.\n\nWhy the phone: torch beside the lens, gyro, light sensor, secure key and NPU in one hand. No internet permission: nothing uploads.\n\nFeasibility: 16 Dec kill-test: 0.5-3 m, plus an empty room. Bar: 8/10 locks at 1 m, 6/10 at 2 m, max 1 false lock in 10 empty sweeps. 20 Dec, any Android: Chamak, step-aside, Laal, spot guide, signed evidence; EFF power-strip test vs the 3 apps, misses public. iQOO 16 final: lens model, GPU vs NPU (fps, battery, heat); Signal (setup hotspots, Bluetooth; blind to hotel-Wi-Fi cameras); logged step planner.",
+    "length": 1947,
+    "pitch": "NazarBattu: an offline phone sweep that starts where a hidden camera would film you. It locks a lens only when the glint blinks with the torch and stays pinned when you step aside, and it says what it checked and what it skipped, never \"room safe\".",
+    "deck_edits": [
+      {
+        "slide": 1,
+        "old_text": "<p class=\"line\">The charm that wards off the evil eye now <b>finds it</b>: point your phone around any room, and in 60 seconds it locks onto the hidden camera. <b>No gadget. Fully offline.</b></p>\n  <div class=\"meta\">iQOO Builders Cup 2026 · Track: Smart Living<br>Team of 3 · Idea deck · 15 Dec 2026</div>",
+        "new_text": "<p class=\"line\">The charm that wards off the evil eye now <b>finds it</b>: sweep from where you'd be filmed, and your torch makes a hidden lens shine back. <b>No gadget. Fully offline.</b></p>\n  <div class=\"meta\">iQOO Builders Cup 2026 · Track: Smart Living<br>Idea deck · 15 Dec 2026</div>",
+        "why": "The cover no longer promises a 60-second lock from anywhere in any room. It leads with sweeping from where you'd be filmed, and drops the team-size claim."
+      },
+      {
+        "slide": 4,
+        "old_text": "<tr class=\"us\"><td>NazarBattu</td><td>Phone only. Two of three signals must agree; works with lights on; catches SD-card cameras that never go online. Never says \"room safe\".</td></tr>",
+        "new_text": "<tr class=\"us\"><td>NazarBattu</td><td>Phone only. A lens must blink with the torch and stay pinned when you step aside; IR or radio confirm. Flags SD-card cameras. Never says \"room safe\".</td></tr>",
+        "why": "Removes 'works with lights on' and the two-of-three rule, which could never lock an SD-card camera."
+      },
+      {
+        "slide": 5,
+        "old_text": "<h2>One sweep. The phone checks every lens three ways at once.</h2>",
+        "new_text": "<h2>Sweep from where you'd be filmed. Three ways to catch a lens.</h2>",
+        "why": "'Three ways at once' was wrong because Laal is a separate lights-off pass. The headline now carries the line-of-sight insight."
+      },
+      {
+        "slide": 5,
+        "old_text": "<p class=\"how\">The torch strobes; the camera frames are compared on and off. A real lens throws the light straight back (the cat's-eye effect) and blinks with the strobe. Shiny things don't.</p>\n      <p class=\"sci\">Basis: lens retro-reflection (LAPD, SenSys 2021; UW-Madison, Optics Express 2024).</p>\n    </div>\n    <div class=\"c\">\n      <svg viewBox=\"0 0 220 120\"><g fill=\"#e8341c\"><circle cx=\"70\" cy=\"40\" r=\"9\"/><circle cx=\"100\" cy=\"40\" r=\"9\"/><circle cx=\"130\" cy=\"40\" r=\"9\"/><circle cx=\"70\" cy=\"80\" r=\"9\"/><circle cx=\"100\" cy=\"80\" r=\"9\"/><circle cx=\"130\" cy=\"80\" r=\"9\"/></g><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"5\"><circle cx=\"100\" cy=\"60\" r=\"52\"/></g></svg>\n      <div class=\"w\">Laal</div><div class=\"dv\"><i class=\"d\">लाल</i> · the red glow</div>\n      <p class=\"how\">Lights off. Night-vision cameras ring their lens with 850 nm infrared LEDs: invisible to you, a faint red glow to a phone sensor. The app boosts and finds them.</p>\n      <p class=\"sci\">Basis: 850 nm IR shows a visible red glow (Reolink); phone sensors pick up some near-IR.</p>\n    </div>\n    <div class=\"c\">\n      <svg viewBox=\"0 0 220 120\"><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M70 90a42 42 0 0 1 80 0\"/><path d=\"M50 70a70 70 0 0 1 120 0\"/><path d=\"M30 50a98 98 0 0 1 160 0\"/></g><circle cx=\"110\" cy=\"96\" r=\"10\" fill=\"#ffc21a\"/></svg>\n      <div class=\"w\">Signal</div><div class=\"dv\"><i class=\"d\">सिग्नल</i> · the radio</div>\n      <p class=\"how\">Many spy cameras stream over Wi-Fi. The app reads nearby Wi-Fi and Bluetooth for known camera fingerprints and setup hotspots, and estimates distance as you walk.</p>\n      <p class=\"sci\">Basis: Lumos (USENIX Security 2022), SCamF (ACSAC 2022), DeWiCam (ZJU), shipped in OPPO ColorOS.</p>",
+        "new_text": "<p class=\"how\">The torch blinks; torch-off frames are subtracted from torch-on. A lens throws light straight back (the cat's-eye effect). So does glare, so the step-aside test sorts them. Best dimmed.</p>\n      <p class=\"sci\">Basis: lens retro-reflection (LAPD, SenSys 2021; UW-Madison, Optics Express 2024).</p>\n    </div>\n    <div class=\"c\">\n      <svg viewBox=\"0 0 220 120\"><g fill=\"#e8341c\"><circle cx=\"70\" cy=\"40\" r=\"9\"/><circle cx=\"100\" cy=\"40\" r=\"9\"/><circle cx=\"130\" cy=\"40\" r=\"9\"/><circle cx=\"70\" cy=\"80\" r=\"9\"/><circle cx=\"100\" cy=\"80\" r=\"9\"/><circle cx=\"130\" cy=\"80\" r=\"9\"/></g><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"5\"><circle cx=\"100\" cy=\"60\" r=\"52\"/></g></svg>\n      <div class=\"w\">Laal</div><div class=\"dv\"><i class=\"d\">लाल</i> · the red glow</div>\n      <p class=\"how\">A brief, timed lights-off pass for night-vision LEDs, using whichever camera a TV-remote test shows can see infrared. If neither can, the result says IR was skipped.</p>\n      <p class=\"sci\">Bonus evidence only: many cameras have no IR, and 940 nm &ldquo;no-glow&rdquo; LEDs are dim to phones.</p>\n    </div>\n    <div class=\"c\">\n      <svg viewBox=\"0 0 220 120\"><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M70 90a42 42 0 0 1 80 0\"/><path d=\"M50 70a70 70 0 0 1 120 0\"/><path d=\"M30 50a98 98 0 0 1 160 0\"/></g><circle cx=\"110\" cy=\"96\" r=\"10\" fill=\"#ffc21a\"/></svg>\n      <div class=\"w\">Signal</div><div class=\"dv\"><i class=\"d\">सिग्नल</i> · the radio</div>\n      <p class=\"how\">Reads camera setup hotspots and Bluetooth names without joining any network. It can't see a camera on the hotel Wi-Fi or a SIM camera, and every result says so.</p>\n      <p class=\"sci\">Reading camera traffic (Lumos, USENIX Sec 2022; DeWiCam in OPPO ColorOS) needs OS access: our ask to iQOO.</p>",
+        "why": "Chamak no longer claims shiny things don't blink. Laal becomes a self-tested bonus check. Signal drops traffic fingerprinting and distance-as-you-walk, which a normal app can't do."
+      },
+      {
+        "slide": 5,
+        "old_text": "<p class=\"fuse\"><b>Fusion:</b> the gyroscope re-checks each candidate from a second angle; a lens stays put in the room, a reflection slides. Only a spot that passes two senses gets a lock. Chamak and Laal need no network, so they also catch SD-card cameras that never go online.</p>",
+        "new_text": "<p class=\"fuse\"><b>Lock rule:</b> a glint locks only if it blinks with the torch, is point-sized and stays pinned to its object when you step a hand's width aside (glare slides). IR or radio make it \"confirmed\"; a partial pass shows \"lens-like: check by hand\", so an SD-card camera is still flagged.</p>",
+        "why": "A gyroscope gives no parallax; the step-aside test does. The new rule can still lock a card-only camera with no IR or radio."
+      },
+      {
+        "slide": 6,
+        "old_text": "<div class=\"ui-bot\"><div class=\"big\">Lights off. Sweep slowly.</div><div class=\"meter\"><i style=\"width:38%\"></i></div><div class=\"row\"><span>Torch strobe 15 Hz</span><span>NPU 41 fps</span></div></div>\n      </div></div>\n      <p class=\"cap\"><span class=\"t\">0–8 s</span><b>Sweep</b>Torch strobes; camera and radios scan.</p>\n    </div>\n    <div class=\"step\">\n      <div class=\"phone\"><div class=\"scr\"><img class=\"feed\" src=\"parts/charger.svg\" alt=\"\"><i class=\"cam\"></i>\n        <div class=\"ui-top\"><span>● CHAMAK</span><span>LOCKED</span></div>\n        <div class=\"pin\" style=\"left:222px;top:347px\"><svg width=\"110\" height=\"110\" viewBox=\"0 0 100 100\" style=\"margin:-55px 0 0 -55px\"><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"4\"><circle cx=\"50\" cy=\"50\" r=\"30\" stroke-dasharray=\"6 5\"/><path d=\"M2 20V2H20M80 2H98V20M98 80V98H80M20 98H2V80\"/></g></svg></div>\n        <div class=\"ui-bot\"><div class=\"big\">Lens 94%</div><div class=\"row\"><span>Glint blinks with strobe</span><span>1.8 m</span></div><div class=\"row\"><span>2nd angle</span><span>✓ held</span></div></div>",
+        "new_text": "<div class=\"ui-bot\"><div class=\"big\">Lights dimmed. Turn slowly.</div><div class=\"meter\"><i style=\"width:38%\"></i></div><div class=\"row\"><span>From the bed · 2 of 4</span><span>slow turn</span></div></div>\n      </div></div>\n      <p class=\"cap\"><span class=\"t\">0–8 s</span><b>Sweep</b>Slow turn from the bed; torch blinks.</p>\n    </div>\n    <div class=\"step\">\n      <div class=\"phone\"><div class=\"scr\"><img class=\"feed\" src=\"parts/charger.svg\" alt=\"\"><i class=\"cam\"></i>\n        <div class=\"ui-top\"><span>● CHAMAK</span><span>LOCKED</span></div>\n        <div class=\"pin\" style=\"left:222px;top:347px\"><svg width=\"110\" height=\"110\" viewBox=\"0 0 100 100\" style=\"margin:-55px 0 0 -55px\"><g fill=\"none\" stroke=\"#ffc21a\" stroke-width=\"4\"><circle cx=\"50\" cy=\"50\" r=\"30\" stroke-dasharray=\"6 5\"/><path d=\"M2 20V2H20M80 2H98V20M98 80V98H80M20 98H2V80\"/></g></svg></div>\n        <div class=\"ui-bot\"><div class=\"big\">Lens found</div><div class=\"row\"><span>Blinks with torch</span><span>1 m</span></div><div class=\"row\"><span>Step aside</span><span>✓ pinned</span></div></div>",
+        "why": "Removes mock numbers that look measured (15 Hz, 41 fps, 94%) and shows the bed-first sweep and the step-aside check."
+      },
+      {
+        "slide": 6,
+        "old_text": "<div style=\"font-size:15px;line-height:1.5;margin-top:14px\">Wall socket, left of bed · 1.8 m<br>Chamak 94% · Laal ✓ · Signal: hotspot \"IPC-7f3a\"<br>Covered 82% of directions</div>\n          <div style=\"margin-top:22px;display:grid;gap:10px\">\n            <div style=\"background:var(--haldi);color:var(--kajal);font:800 16px/1 var(--mono);padding:14px;border-radius:12px\">SAVE EVIDENCE (signed)</div>\n            <div style=\"border:2px solid var(--haldi);color:var(--haldi);font:800 16px/1 var(--mono);padding:13px;border-radius:12px\">ALERT FRONT DESK</div>\n            <div style=\"border:2px solid var(--sindoor);color:var(--sindoor);font:800 16px/1 var(--mono);padding:13px;border-radius:12px\">CALL 112 · 181</div>\n          </div>\n          <div style=\"font-size:13px;line-height:1.45;margin-top:18px;color:var(--dim)\">Don't touch it. Evidence stays on this phone until you choose to share it.</div>",
+        "new_text": "<div style=\"font-size:15px;line-height:1.5;margin-top:14px\">Wall socket, left of bed · 1 m<br>Blink ✓ · Step-aside ✓ · Laal ✓<br>Signal: none (SD-card)<br>4 of 4 places you'd be seen from</div>\n          <div style=\"margin-top:22px;display:grid;gap:10px\">\n            <div style=\"background:var(--haldi);color:var(--kajal);font:800 16px/1 var(--mono);padding:14px;border-radius:12px\">SAVE EVIDENCE (signed)</div>\n            <div style=\"border:2px solid var(--haldi);color:var(--haldi);font:800 16px/1 var(--mono);padding:13px;border-radius:12px\">SHARE WITH SOMEONE</div>\n            <div style=\"border:2px solid var(--sindoor);color:var(--sindoor);font:800 16px/1 var(--mono);padding:13px;border-radius:12px\">CALL 112 · 181</div>\n          </div>\n          <div style=\"font-size:13px;line-height:1.45;margin-top:18px;color:var(--dim)\">Don't touch it or tell staff yet. Step out of its view. Evidence stays on this phone.</div>",
+        "why": "Staff may be the planter, so the front-desk button goes. Coverage now counts the places you'd be filmed from, not directions."
+      },
+      {
+        "slide": 7,
+        "old_text": "<div class=\"b\"><div class=\"k\">01 · Sense</div><div class=\"h\">Camera + torch</div><p class=\"d\">Camera2 locks exposure and white balance, then strobes the torch; frames go in as raw brightness.</p></div>\n    <div class=\"b\"><div class=\"k\">02 · Find</div><div class=\"h\">Strobe diff</div><p class=\"d\">On-minus-off frames leave only things that blink with the light: candidate glints.</p></div>\n    <div class=\"b npu\"><div class=\"k\">03 · Judge</div><div class=\"h\">Tiny vision model on the NPU</div><p class=\"d\">A small int8 detector (YOLO-nano class) runs on candidate crops only: lens or not, live at screen speed.</p></div>\n    <div class=\"b\"><div class=\"k\">04 · Agree</div><div class=\"h\">Gyro + IR + radio</div><p class=\"d\">Fixed rules fuse the second angle, the IR pass and Wi-Fi/Bluetooth fingerprints into one score.</p></div>\n    <div class=\"b\"><div class=\"k\">05 · Act</div><div class=\"h\">Guide + evidence</div><p class=\"d\">An on-device agent guides the sweep by room type, then writes the evidence: each file SHA-256 hashed and signed by the phone's secure hardware.</p></div>",
+        "new_text": "<div class=\"b\"><div class=\"k\">01 · Sense</div><div class=\"h\">Camera + torch</div><p class=\"d\">Camera2 locks exposure and white balance; the torch blinks; each frame is sorted on or off by the light it caught.</p></div>\n    <div class=\"b\"><div class=\"k\">02 · Find</div><div class=\"h\">Strobe diff</div><p class=\"d\">On-minus-off frames leave only things that blink with the light: candidate glints.</p></div>\n    <div class=\"b npu\"><div class=\"k\">03 · Judge</div><div class=\"h\">Step-aside check</div><p class=\"d\">A point-sized glint must stay pinned to its object when you shift a hand's width; glare slides. Every crop is saved to train the lens model.</p></div>\n    <div class=\"b\"><div class=\"k\">04 · Agree</div><div class=\"h\">Lock rules</div><p class=\"d\">Blink + pinned = lens found. IR glow or a camera hotspot at the same spot = confirmed.</p></div>\n    <div class=\"b\"><div class=\"k\">05 · Act</div><div class=\"h\">Guide + evidence</div><p class=\"d\">A spot guide walks you bed, shower, mirror, then sockets, logs each step, and writes evidence: SHA-256 hashed, signed with a hardware-backed key.</p></div>",
+        "why": "The pipeline now matches how Camera2 actually handles the torch, swaps the gyro second angle for the step-aside test, and makes the 20 Dec judge rule-based instead of an NPU model trained in one day."
+      },
+      {
+        "slide": 7,
+        "old_text": "<div><b>Built for the iQOO 16</b>Its NPU runs the model live; its 165 Hz screen keeps the lock-ring glued to the lens as you move.</div>\n    <div><b>Honest output</b>Per-signal confidence and % of the room covered. \"No camera found\", never \"room safe\".</div>",
+        "new_text": "<div><b>Built for the iQOO 16</b>Final: a lens model trained on our saved crops moves from GPU to its NPU, with speed, battery and heat logged.</div>\n    <div><b>Honest output</b>Lists spots swept and checks skipped, and why. \"No camera found\", never \"room safe\".</div>",
+        "why": "Drops the 165 Hz name-drop and the unbacked live-NPU claim. Honest output now lists skipped checks."
+      },
+      {
+        "slide": 8,
+        "old_text": "<div class=\"d kill\"><div class=\"dt\">16 Dec</div><p class=\"tx\"><b>Kill-test.</b> A store-bought charger camera at 1, 2 and 3 m, lights on and off. Pass bar set in advance. The best sense leads; all three still ship.</p></div>\n    <div class=\"d\"><div class=\"dt\">17 Dec</div><p class=\"tx\">Strobe-diff pipeline and IR pass running live on any Android phone.</p></div>\n    <div class=\"d\"><div class=\"dt\">18 Dec</div><p class=\"tx\">Wi-Fi + Bluetooth fingerprint scan; train the lens model on our own labelled sweeps.</p></div>\n    <div class=\"d\"><div class=\"dt\">19 Dec</div><p class=\"tx\">Fusion rules, lock-ring UI, coverage map, silent mode, signed evidence, complaint draft.</p></div>\n    <div class=\"d\"><div class=\"dt\">20 Dec</div><p class=\"tx\">Our own test table: cameras × distances × lighting, misses, fps, battery, heat. Video + submit.</p></div>",
+        "new_text": "<div class=\"d kill\"><div class=\"dt\">16 Dec</div><p class=\"tx\"><b>Kill-test.</b> Charger camera at 0.5–3 m, lights dim and on, plus a camera-free room. Bar: 8/10 locks at 1&nbsp;m, ≤1 false lock in 10.</p></div>\n    <div class=\"d\"><div class=\"dt\">17 Dec</div><p class=\"tx\">Torch-diff pipeline plus torch-timing and TV-remote IR self-tests, on any Android.</p></div>\n    <div class=\"d\"><div class=\"dt\">18 Dec</div><p class=\"tx\">Step-aside check and lock rules; hotspot + Bluetooth snapshot; every crop saved.</p></div>\n    <div class=\"d\"><div class=\"dt\">19 Dec</div><p class=\"tx\">Spot guide (bed, shower, mirror, sockets), lock-ring UI, signed evidence, complaint draft.</p></div>\n    <div class=\"d\"><div class=\"dt\">20 Dec</div><p class=\"tx\">Public test table: distance × lighting × decoys, misses, false locks, battery, heat. Video + submit.</p></div>",
+        "why": "States the kill-test bar and adds a camera-free control room. Moves the NPU model and coverage map out of the 5-day plan."
+      },
+      {
+        "slide": 8,
+        "old_text": "<div class=\"p\"><b>Eyes</b>Camera, torch strobe, lens model on the NPU.</div>\n    <div class=\"p\"><b>Ears</b>Wi-Fi/Bluetooth scan, gyro re-check, fusion rules.</div>\n    <div class=\"p\"><b>Face</b>App, lock-ring UI, evidence report, test table, video.</div>",
+        "new_text": "<div class=\"p\"><b>20 Dec MVP</b>Chamak, step-aside, Laal, Signal, spot guide, signed evidence, test table.</div>\n    <div class=\"p\"><b>Final · iQOO 16</b>NPU lens model, live coverage map, on-phone agent.</div>\n    <div class=\"p\"><b>If a day slips</b>Chamak, step-aside, evidence first; Laal, Signal next.</div>",
+        "why": "Replaces the team split with the MVP line, the final's scope and a fallback order."
+      },
+      {
+        "slide": 9,
+        "old_text": "<h2 style=\"max-width:1060px;font-size:70px\">Free for every guest. Hotels and hostels pay to prove their rooms are clean.</h2>\n  <div class=\"who\">\n    <div class=\"r\"><b>Travellers, students</b><span>Free sweep, any time: hotel, PG, homestay, trial room. The habit, like hanging nimbu-mirchi at the door.</span></div>\n    <div class=\"r\"><b>Hotels, PGs, hostels</b><span>Logged staff sweeps plus a signed door QR guests verify. Hyderabad police (She Netra, Apr 2026) now tell venues to check regularly.</span></div>\n    <div class=\"r\"><b>Colleges, workplaces</b><span>Safety committees sweep washrooms and hostels on a schedule, with a log they can show.</span></div>\n    <div class=\"r\"><b>iQOO</b><span>A launch-ready safety feature. OPPO already ships network-only camera detection (DeWiCam); this adds the lens.</span></div>",
+        "new_text": "<h2 style=\"max-width:1060px;font-size:70px\">Free for every guest. Venues get a sweep log, never a &ldquo;clean room&rdquo; badge.</h2>\n  <div class=\"who\">\n    <div class=\"r\"><b>Travellers, students</b><span>Full sweep the first night; quick close check in a trial room. The habit, like hanging nimbu-mirchi.</span></div>\n    <div class=\"r\"><b>Hotels, PGs, hostels</b><span>Signed sweep logs; the door QR shows the last staff sweep and opens the guest's own. Hyderabad police (She Netra, Apr 2026) tell venues to check.</span></div>\n    <div class=\"r\"><b>Colleges, workplaces</b><span>Wardens hand out a room list; residents sweep their own and share logs by QR, offline. Free.</span></div>\n    <div class=\"r\"><b>iQOO</b><span>A lens finder for the phone. OPPO already ships network-only camera detection (DeWiCam) at system level; this adds the lens.</span></div>",
+        "why": "A venue certifying its own rooms proves nothing when staff can be the planter. Whether hotels will pay is now a hypothesis, not a claim."
+      },
+      {
+        "slide": 9,
+        "old_text": "<div class=\"top\">Room 304 · door seal</div>\n    <div class=\"nm\">NazarBattu Checked</div>\n    <div class=\"rows\">\n      <div><span>Last sweep</span><b>14 Dec, 11:02</b></div>\n      <div><span>Chamak · Laal · Signal</span><b>0 · 0 · 0</b></div>\n      <div><span>Swept by</span><b>Housekeeping</b></div>\n      <div><span>Verify</span><b>scan with your phone</b></div>\n    </div>\n    <svg class=\"qr\" viewBox=\"0 0 21 21\" shape-rendering=\"crispEdges\"><rect width=\"21\" height=\"21\" fill=\"#f2eadb\"/><g fill=\"#121012\"><path d=\"M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z\"/></g><g fill=\"#f2eadb\"><path d=\"M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z\"/></g><g fill=\"#121012\"><path d=\"M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 0h2v1h-2zM9 4h2v2H9zM12 3h1v3h-1zM8 8h3v1H8zM13 8h2v2h-2zM16 9h3v1h-3zM0 9h2v2H0zM3 8h2v3H3zM9 10h1v3H9zM11 11h3v1h-3zM18 11h3v2h-3zM15 13h2v2h-2zM8 14h2v2H8zM11 15h3v1h-3zM10 17h1v3h-1zM12 18h3v2h-3zM16 16h2v1h-2zM19 15h2v3h-2zM16 19h1v2h-1zM6 9h1v1H6zM14 11h1v1h-1z\"/></g></svg>\n    <div class=\"stamp\">0 FOUND</div>\n  </div>\n  <div class=\"sweep\"><span class=\"n\">09 / 10</span><span class=\"bar\"><i style=\"width:90%\"></i></span><span>Room sealed</span></div>",
+        "new_text": "<div class=\"top\">Room 304 · door QR</div>\n    <div class=\"nm\">NazarBattu Sweep log</div>\n    <div class=\"rows\">\n      <div><span>Last sweep</span><b>14 Dec, 11:02</b></div>\n      <div><span>Checks run</span><b>Chamak · Laal · Signal</b></div>\n      <div><span>Swept by</span><b>Housekeeping</b></div>\n      <div><span>Guests</span><b>run your own sweep</b></div>\n    </div>\n    <svg class=\"qr\" viewBox=\"0 0 21 21\" shape-rendering=\"crispEdges\"><rect width=\"21\" height=\"21\" fill=\"#f2eadb\"/><g fill=\"#121012\"><path d=\"M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z\"/></g><g fill=\"#f2eadb\"><path d=\"M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z\"/></g><g fill=\"#121012\"><path d=\"M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 0h2v1h-2zM9 4h2v2H9zM12 3h1v3h-1zM8 8h3v1H8zM13 8h2v2h-2zM16 9h3v1h-3zM0 9h2v2H0zM3 8h2v3H3zM9 10h1v3H9zM11 11h3v1h-3zM18 11h3v2h-3zM15 13h2v2h-2zM8 14h2v2H8zM11 15h3v1h-3zM10 17h1v3h-1zM12 18h3v2h-3zM16 16h2v1h-2zM19 15h2v3h-2zM16 19h1v2h-1zM6 9h1v1H6zM14 11h1v1h-1z\"/></g></svg>\n    <div class=\"stamp\">NOT A SEAL</div>\n  </div>\n  <div class=\"sweep\"><span class=\"n\">09 / 10</span><span class=\"bar\"><i style=\"width:90%\"></i></span><span>Log, not a seal</span></div>",
+        "why": "The door QR no longer reads as a '0 FOUND, room safe' certificate, which matches the never-say-safe rule."
+      },
+      {
+        "slide": 10,
+        "old_text": "<div class=\"r\"><b>Innovation</b><span>Glint, IR and radio must agree; works with lights on; catches SD-card cameras offline.</span></div>\n    <div class=\"r\"><b>Mobile relevance</b><span>Torch, camera, NPU, gyro, radios: only a phone has all five</span></div>\n    <div class=\"r\"><b>Feasibility</b><span>Day-one kill-test, three senses, a public test table</span></div>\n    <div class=\"r\"><b>Real-world impact</b><span>Signed evidence + BNS §77 complaint draft, in every hotel, PG, hostel, trial room</span></div>",
+        "new_text": "<div class=\"r\"><b>Innovation</b><span>Blink + step-aside lock, IR or radio confirm; sweeps from where you'd be filmed.</span></div>\n    <div class=\"r\"><b>Mobile relevance</b><span>Torch by the camera, gyro, radios, hardware key, NPU: one hand</span></div>\n    <div class=\"r\"><b>Feasibility</b><span>Day-one kill-test, a lean MVP, a public table of misses</span></div>\n    <div class=\"r\"><b>Real-world impact</b><span>A check she runs herself; safe next steps, signed evidence, BNS §77 draft</span></div>",
+        "why": "The closing scorecard repeats the corrected claims instead of the ones the evidence contradicted."
+      }
+    ],
+    "changes": [
+      "Portal text is 1,943 characters (1,955 if line breaks count as CRLF). It now leads with the insight that in at least 4 of the 8 cases the accused was an insider, so only a check she runs herself is independent. The team should confirm that 4-of-8 count against the 8 sources before submitting.",
+      "Three gaps the judges could catch are fixed. Lights: the app works best dimmed, and the light sensor tells her to dim the lights or move closer. Gyroscope second angle: replaced by a step-aside parallax test. Signal: now only setup hotspots and Bluetooth names, and every result says it can't see a camera on the hotel Wi-Fi.",
+      "New lock rule: the glint must blink with the torch, be point-sized and stay pinned when she steps aside. IR or radio upgrades it to 'confirmed', and a partial pass shows 'lens-like: check by hand'. Under the old two-of-three rule an SD-card camera with no IR or radio could never lock; now it can.",
+      "The sweep starts where she'd be filmed (bed, shower, mirror), then checks sockets and chargers up close. Coverage now reads as the number of places swept, not '82% of directions'.",
+      "After a find, the app no longer offers to alert the front desk, because staff may be the planter: don't touch it, don't tell staff, step out, share it, call 112/181. Venues get a sweep log, never a 'clean room' badge, and whether hotels will pay is now a hypothesis.",
+      "Scope: the 20 Dec MVP is rule-based (Chamak, step-aside, Laal, Signal, spot guide, signed evidence, public test table). The NPU lens model, live coverage map and on-phone agent move to the iQOO 16 final. Slide 8 adds a fallback order if a day slips.",
+      "Mock numbers that looked measured (15 Hz, NPU 41 fps, Lens 94%, 82%) and the 165 Hz name-drop are removed from slides 6, 7 and 10. The cover's 'LENS · 94%' label is still there.",
+      "Needs team sign-off: the slide 8 kill-test bar (8/10 locks at 1 m, at most 1 false lock in 10) is a proposed target, not a measurement. 'Team of 3' is removed from the cover.",
+      "Checked: all 14 edits match exactly once and each stays within +25% of the old length (largest +22%). I rendered the edited deck and looked at every changed slide up close: nothing overflows and nothing hits the sweep bar. Preview: C:/Users/adity/AppData/Local/Temp/claude/s/905996710785/scratchpad/deck-v3.html, screenshots in C:/Users/adity/AppData/Local/Temp/claude/s/905996710785/scratchpad/shots/",
+      "File change: deck.html had CRLF line endings, so I converted it to LF so the multi-line old_text strings match exactly; the content is unchanged. Backup of the original: C:/Users/adity/zeus/nazarbattu/deck/deck.v2.html. Edits are not applied yet; the deck PDF and PPTX need re-rendering with render.py after they are.",
+      "Existing problem, not changed: on slide 6 the small rows on the first two phone screens are hidden by existing CSS (.s6 .row), before and after these edits."
+    ],
+    "judge": [
+      {
+        "scores": {
+          "innovation": 20,
+          "mobile": 16,
+          "feasibility": 18,
+          "impact": 20
+        },
+        "old": {
+          "innovation": 17,
+          "mobile": 17,
+          "feasibility": 12,
+          "impact": 17
+        },
+        "problems": [
+          "Feasibility says 'pass bar set first' but never gives the bar, so an evaluator has nothing to check. The revision states one: 8/10 locks at 1 m, 6/10 at 2 m, at most 1 false lock in 10 sweeps of a camera-free room. The team must confirm these numbers before submitting.",
+          "The EFF is cited only to show a gap. The EFF also said lens scans only work in the dark, so a judge who opens the link can turn it against us. The revision commits to re-running the EFF test against 3 store apps and publishing every miss.",
+          "Chamak still sounds frame-perfect. It does not say how torch-on and torch-off frames are labelled (Camera2 latency, rolling shutter) or that the flashing is limited (photosensitive-seizure band). The revision adds short bursts and frames sorted by measured light.",
+          "'Signed by hardware' with no attestation proves nothing. Anyone can sign a file with their own key. The revision says 'attested hardware key'.",
+          "'In at least 4 the accused was an owner, employer, staffer or co-resident': 'employer' is not clearly backed by the 8 listed cases (the workplace case may have been a colleague). The revision uses the safer 'insider (owner, staff, co-resident)'.",
+          "Mobile relevance is the weakest section. 'Why the phone' is a list of parts, the NPU only appears in the final, and nothing ties the work to the iQOO 16 or the HackTracker. The revision says the final logs NPU fps, battery and heat. This is still the lowest score; the deck has to carry the 165Hz and NPU-vs-GPU story.",
+          "The 'on-phone agent' in the final is never defined (LLM or rules?). The revision calls it a step-logging agent, but the deck should say what it plans and when it runs.",
+          "Clunky English: 'an offline sweep from where you'd be filmed; a lens shines back only where it points' reads backwards (the effect comes before its cause). 'Best dimmed' has no subject. 'Free for guests, students, wardens, police; venues get sweep logs' does not say who pays.",
+          "'Lens-like: check by hand' doesn't say what the user should actually do. It needs to be spelled out in the deck (cover it, look closely with the torch, don't touch the device).",
+          "Decoys are not addressed. Small curved shiny things (screw heads, toy eyes, sensor domes) can pass the point-sized and pinned tests. The 16 Dec test should include a decoy set.",
+          "Small gaps for space: 181 is not available in every state; Zero FIR and 1930 / cybercrime.gov.in are left out after a find; the Hindi/English voice guide was cut; and the heat/torch-cutout case ('area marked not checked') is missing. Cover these in the deck.",
+          "The 20 Dec MVP (Chamak, step-aside, Laal, Signal, spot guide, signed evidence, EFF re-run) is still a lot for 3 people in 5 days, and it has no fallback order if a day slips."
+        ]
+      },
+      {
+        "scores": {
+          "innovation": 20,
+          "mobile": 18,
+          "feasibility": 18,
+          "impact": 20
+        },
+        "old": {
+          "innovation": 16,
+          "mobile": 17,
+          "feasibility": 11,
+          "impact": 16
+        },
+        "problems": [
+          "The EFF line ('tested 20 apps, recommended none') still reads as evidence against lens scanning. Name the exact gap instead: all 3 EFF lens-scan apps missed the power-strip camera. The 20 Dec re-run then targets that gap directly.",
+          "The 20 Dec scope is still too big for 3 people in 5 days: Chamak, step-aside, Laal, Signal, spot guide, signed evidence and the EFF re-run. Signal adds a location-permission prompt and Wi-Fi scan throttling for weak value. It belongs in the final, not the prototype.",
+          "Signal's limit ('blind to cameras on hotel Wi-Fi') sits as a fragment in How, and the line never says Signal is a support signal only. The revision moves it to the final and keeps the limit.",
+          "'step-logging agent' is undefined, and HackTracker logs agent steps. Calling it a planner that logs each step is more honest; an LLM claim would be a buzzword.",
+          "'as BSA s63 certificates need' overclaims. The s63 certificate records hash values; SHA-256 is not a legal requirement. Reworded to 'for a BSA s63 certificate'.",
+          "'No internet permission, so Android blocks uploads' is slightly misleading, because the user can still share evidence through the share sheet. Reworded to 'nothing uploads' (the app itself cannot).",
+          "The kill-test bar (8/10 at 1 m, 6/10 at 2 m, at most 1 false lock in 10) came from the improvement list, not the team. The team must confirm it before 16 Dec or the line is unverified.",
+          "'8 news reports' is a small, self-collected sample, and '4+' is vague. Keep it only if the team's case list really shows 4 insider cases.",
+          "Mobile relevance is thinner than in the old text. The 165Hz and NPU spec lines were rightly cut, but only one generic sensor list replaced them. The real mobile hooks (gyro coverage, light sensor gate, GPU vs NPU numbers on the iQOO 16) need to be explicit.",
+          "The English is clunky in places: 'Best dimmed;', 'a slow turn each', the semicolon chains in Signal, and 'Impact: on a find: ...' with two colons.",
+          "The candidate drops the business model completely ('free for all'). That is honest, but Real-world impact has no sustainability path. Room was too tight to add the warden many-rooms mode; flag it for the deck instead.",
+          "The 181 helpline is not available in every state (West Bengal). The revision uses 112 only."
+        ]
+      }
+    ],
+    "accepted": [
+      {
+        "lens": "optics-cv",
+        "criterion": "Feasibility",
+        "priority": 9,
+        "weakness": "The 'works with lights on' claim (S4, S10, and implied in the idea text) contradicts the evidence and the deck's own demo. Slide 6's demo HUD says 'Lights off. Sweep slowly.' Subtracting torch-off frames removes the average room light but not its photon noise, so a weak torch glint 1-2 m away gets buried. Under Indian 50 Hz mains, lights flicker at 100 Hz, and with a rolling shutter that leaves bands that change from frame to frame and survive on-minus-off subtraction as stripes.",
+        "fix": "Chamak works best with the lights dimmed. With lights on it works only at close range. The app reads room brightness from the light sensor and asks you to dim the lights or move closer when it is too bright to see."
+      },
+      {
+        "lens": "android",
+        "criterion": "Feasibility",
+        "priority": 9,
+        "weakness": "'Signal' promises more than a normal app can do. Lumos, SCamF and DeWiCam spot cameras by sniffing their encrypted video traffic. That needs monitor mode, custom firmware or root, which only an OEM like OPPO gets at system level. An ordinary app with no INTERNET permission sees only access-point beacons (SSID, BSSID, RSSI, security flags) and BLE advertisements. A camera already joined to the hotel's Wi-Fi as a client does not show up at all. Fresh Wi-Fi scans are limited to 4 per 2 minutes, so a 60-second sweep cannot follow Wi-Fi RSSI 'as you walk'. MAC addresses can be randomised, which breaks OUI lookup, and BLE addresses are mostly random.",
+        "fix": "Signal reads only what any phone can pick up without joining a network: camera setup hotspots and Bluetooth broadcasts. It only adds weight to a light-based lock. It cannot see a camera already on the hotel Wi-Fi or a 4G SIM camera, and every result says so. Reading camera traffic needs system-level access, so we pitch it to iQOO as an OS feature."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Innovation",
+        "priority": 9,
+        "weakness": "The fusion rule ('infrared, radio or an on-phone lens model must agree before a ring locks on') leaves no way to confirm the exact threat the deck says it catches. An SD-card charger camera with no IR LEDs, or with 940 nm LEDs, and no radio has only Chamak plus a lens model trained in one day (18 Dec) on the team's own sweeps. That camera either never locks or locks on a weak model. Common decoys meanwhile pass a simple glint test: retroreflective tape on bags, shoes or safety signs (true retroreflectors), domed screw heads, plastic toy eyes, smoke-detector and motion-sensor domes, IR receiver windows on TVs and ACs, spectacle lenses, and real cameras such as laptop webcams and smart displays.",
+        "fix": "A glint locks only if it blinks with the torch, is lens-sized (a point, not a streak), and stays fixed to its object after a small step sideways. IR or radio upgrade the lock. A glint that passes only some checks is shown as 'Lens-like: check by hand', so a card-only camera with no lights or radio is still flagged."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Real-world impact",
+        "priority": 9,
+        "weakness": "The sweep starts from the wrong place. 'Point your phone around any room' and an agent that lists objects (socket, charger, geyser) both assume a glint is visible from anywhere. A lens only throws the torch back toward the phone when the phone sits roughly in the hidden camera's line of sight. A camera aimed at the bed or shower can return nothing to someone sweeping from the doorway, and the user then gets 'no camera found' because she stood in the wrong spot. The UI also never says how to hold the phone or how fast to turn.",
+        "fix": "A hidden camera points at you, so NazarBattu sweeps from where you'd be filmed. It walks you to the bed, shower and mirror, and you turn one slow circle at each while the gyroscope marks what's covered and buzzes if you turn too fast."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Feasibility",
+        "priority": 9,
+        "weakness": "'The gyroscope re-checks each spot from a second angle' is physically wrong as written. A gyroscope measures rotation, and rotating the phone in place gives no parallax: every point in the image shifts together, so a sliding glare and a fixed lens look the same. Telling them apart needs the phone to move sideways. Small curved surfaces (screw heads, toy eyes, domes) also produce highlights that barely move, so a naive 'stays put' test passes them.",
+        "fix": "To confirm a spot, the app asks you to take one step sideways. A lens keeps shining back from the same point on the object, while a reflection slides across it or disappears."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Real-world impact",
+        "priority": 9,
+        "weakness": "The range and coverage claims don't match retro-reflection geometry. The kill-test is set at 1-3 m and the demo locks at 1.8 m, but published systems with better illumination work at shorter range. A lens reflects light back only when the phone is inside the hidden camera's narrow view cone, so '82% of directions scanned' measures the wrong thing. You can scan every direction from the doorway and still miss a camera aimed at the bed or toilet.",
+        "fix": "A hidden lens only shines back toward where it points (LAPD: about ±10° around its axis), so NazarBattu sweeps from where you would be seen (bed, shower, toilet, mirror), then checks each likely hiding spot up close at 0.5-1.5 m. Coverage reads '4 of 4 places you'd be seen from, 9 of 11 hiding spots checked'. The 16 Dec test measures at 0.5, 1, 1.5, 2 and 3 m and publishes where detection stops."
+      },
+      {
+        "lens": "android",
+        "criterion": "Innovation",
+        "priority": 9,
+        "weakness": "The 'second angle' check that the innovation claim rests on cannot be done with a gyroscope. A gyroscope measures only rotation. When the phone only rotates there is no parallax: a torch glint on a shiny surface and a real lens both stay fixed in the room, so 'glare slides, a lens stays put' never shows up. Telling them apart needs the phone to move sideways, and the gyro does not measure that. Turning accelerometer readings into position drifts too fast to use. The idea text, slide 5 and slide 7 all say 'gyroscope re-checks each spot from a second angle', and an Android engineer judging the idea will catch this.",
+        "fix": "Each glint gets a step-aside test. You shift the phone about a hand's width and it tracks the spot against its surroundings. A lens stays pinned to the object and keeps blinking with the strobe, while glare on a flat shiny surface slides across it. The gyroscope keeps two jobs: logging where each frame pointed, and keeping the ring on target between frames."
+      },
+      {
+        "lens": "security",
+        "criterion": "Innovation",
+        "priority": 9,
+        "weakness": "The 'two senses must agree' rule breaks on the most common Indian case. A charger, socket or power-bank camera in a lit washroom or trial room usually has no IR to show and no radio (it records to an SD card or uses a SIM). Only Chamak fires. The lens model and the gyro second angle use the same torch and camera, so they are not independent senses. Either the app never locks on these cameras, or the deck's line 'two of three signals must agree; catches SD-card cameras' is false. A sharp judge will see the contradiction between S4/S5 and the SD-card claim.",
+        "fix": "A glint becomes 'lens found' only if it passes two separate optical tests: it blinks in step with the strobe, and it stays pinned to the object when you shift a hand's width (flat glare slides). IR or a camera radio on the same spot upgrades it to 'confirmed'."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Innovation",
+        "priority": 9,
+        "weakness": "The pitch uses the EFF report as proof that there's a gap. But the EFF report specifically says to skip the two methods NazarBattu relies on, lens scans and IR. A judge who opens the EFF link will read it as evidence against the idea.",
+        "fix": "The EFF's three Android lens-scan apps all caught its alarm-clock camera and all missed its power-strip camera, in a dark room. By 20 Dec we repeat that setup with the same three apps beside NazarBattu, with lights on and off, and publish every miss."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Innovation",
+        "priority": 8,
+        "weakness": "The lock rule contradicts the main use case. The deck says 'two of three signals must agree' (slide 4) and 'only a spot that passes two senses gets a lock' (slide 5). For an SD-card camera in a lit room, IR is off and there's no radio, so only Chamak fires and the camera that the pitch says it catches can never lock.",
+        "fix": "A spot locks only if it blinks with the torch, stays fixed in place from a second angle, and the on-phone lens model agrees. That works with no network. Infrared or a radio signal at the same spot upgrades it to 'confirmed'."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Real-world impact",
+        "priority": 8,
+        "weakness": "The demo's first post-find button is 'ALERT FRONT DESK', but in many Indian cases the venue's own staff or owner installed the camera. A lone woman telling the desk at night can tip off the person responsible, who may remove the camera or wipe the card before police arrive, or it can put her at risk. Some of these cameras stream live, so the person may be watching her search. 'Silent mode: vibration only' doesn't hide the torch strobe.",
+        "fix": "If it finds one: don't touch it and don't tell staff yet. Evidence is saved and signed. Step out of the camera's view, share with someone you trust, and call 112/181 with one tap. Tell the front desk last, because staff are sometimes the ones who planted it."
+      },
+      {
+        "lens": "security",
+        "criterion": "Feasibility",
+        "priority": 8,
+        "weakness": "The range and coverage claims are unproven, and the coverage measure is wrong. The demo shows a lock at 1.8 m and the kill-test plans 1-3 m with a phone torch on a pinhole lens. Retro-reflection only comes back inside a narrow cone around the hidden lens's own axis. So '82% of directions scanned' from the middle of the room says little about whether the phone was ever inside that cone.",
+        "fix": "A camera that films you has to face where you stand, and a lens shines back most strongly along its own line of sight. So the sweep runs from the bed, shower and changing spot, and the result says which spots were swept and which were skipped."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Innovation",
+        "priority": 8,
+        "weakness": "Slide 5 states physics that isn't true: 'A real lens ... blinks with the strobe. Shiny things don't.' Any glossy surface brightens when the torch fires. Subtracting torch-off frames removes room light, not glare. An evaluator who knows optics or the SweepLED paper will catch this and stop trusting the rest of the deck.",
+        "fix": "Subtracting torch-off frames from torch-on frames cancels room light, so the scan works with the lights on. Every shiny thing still lights up. Moving the phone separates them: glare on flat or large shiny surfaces slides or vanishes, while a lens keeps shining straight back. Small round shiny objects can still fool this, so we test a decoy set (screws, taps, switch plates, mirrors, toy eyes) on 16 Dec."
+      },
+      {
+        "lens": "security",
+        "criterion": "Real-world impact",
+        "priority": 8,
+        "weakness": "The door QR ('Room sealed', '0 found', 'Checked by Housekeeping') contradicts the deck's own promise to never say 'room safe'. It also gives a ready-made clean certificate to the most likely planter: the owner or staff who control the room. A camera can also be planted after the sweep. Separately, 'logged staff sweeps' implies syncing, but the app has no internet permission.",
+        "fix": "Hotels and PGs pay for a signed sweep log for their regular checks. The door QR shows who swept and when, never 'safe', and asks every guest to run their own sweep."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 8,
+        "weakness": "No MVP line. S8 promises all three senses, an NPU model, fusion, a coverage map, silent mode, signed evidence, a complaint draft and the test table in 5 days. 19 Dec alone holds six features, and 20 Dec holds the test table, the video and the submission. There is no fallback if a day slips. An evaluator reads 'all three still ship' as a plan with no risk control.",
+        "fix": "Prototype (20 Dec): Chamak strobe, Laal IR pass, side-step check, guided spot checklist and signed evidence, scored on a public test table. Final (26 Dec, iQOO 16): NPU lens model, live coverage map and on-phone agent."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "Laal is overstated. Main phone cameras have IR-cut filters, and the visible 'red glow' of an 850 nm LED is mostly the LED's own deep-red tail, not the phone seeing infrared. Many spy chargers use 940 nm 'no glow' LEDs, which neither eyes nor IR-filtered cameras see well. Whether front cameras see IR varies by model. Camera IR LEDs usually switch on only in darkness, and many pinhole cameras have no IR at all. The S5 phrasing 'phone sensors pick up some near-IR' does not support a confirm signal for fusion.",
+        "fix": "On first use the app checks with any TV remote whether your phone's cameras can see infrared. It uses Laal only if they can. Laal is a bonus check with the lights off; no lock depends on it."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Mobile relevance",
+        "priority": 7,
+        "weakness": "The 'on-phone agent that lists likely spots by room type' sounds like a buzzword checklist. At the final, HackTracker logs AI-agent steps, so a static list will show almost nothing there.",
+        "fix": "An on-phone agent runs the sweep. It tracks which directions you have covered and which spots look suspicious, then tells you what to do next, such as 're-check the socket from the left' or 'lights off now'. It logs every step."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "The kill-test says 'pass bar set in advance' but never states it. There is one camera type and no camera-free control room, so false alarms, the main reason the EFF said the apps don't work, go unmeasured. An evaluator can't check a bar that isn't written down.",
+        "fix": "Kill-test bar, fixed before testing: a lock in at least 8 of 10 sweeps at 1 m and 6 of 10 at 2 m with lights dimmed, and no more than 1 false lock in 10 sweeps of a room with no camera. We post the result on the deck either way. (The team must confirm these numbers.)"
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Innovation",
+        "priority": 7,
+        "weakness": "Fusion uses the gyroscope to re-check 'from a second angle' (glare slides, a lens stays put). A gyroscope measures rotation only. When the phone only rotates, both a glare spot and a lens stay at the same direction, so no parallax appears. The test needs the phone to move sideways, which a gyro cannot measure. Retro-reflection also only shows within a narrow angle of the hidden lens's axis.",
+        "fix": "Each glint is re-checked after a small step sideways. A lens stays fixed to its object, while glare on flat or large shiny surfaces slides or vanishes. The gyroscope only steadies the ring on screen."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Real-world impact",
+        "priority": 7,
+        "weakness": "The buyer claim stretches the She Netra source. 'Hyderabad police tell venues to run regular checks' becomes 'so hotels will pay'. Reports disagree on whether the instruction is a mandate or a suggestion, it covers one city, and the cited rule tells venues to buy detection equipment, which today means RF detectors. No source says venues will pay for an app. 'iQOO: launch-ready feature' also leans on 'OPPO already ships…', but that feature was limited to China-variant Find X5 phones at launch.",
+        "fix": "When one camera turns up, every room has to be checked fast, and police kits are few. Many-rooms mode lets a warden hand out a room list; residents sweep their own rooms and share each log by QR, offline, into one table. It's free for police teams, wardens and campus committees. Whether hotels will pay is a hypothesis we will test."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "The dark (Laal) pass fails in two quiet ways. First, it asks a scared woman to switch off the lights in a strange room, at the moment a night-vision camera films her best, with no time limit or guidance. Second, many phones' rear cameras have an infrared-cut filter, so on her phone Laal may see nothing at all, and that empty result becomes 'no camera found'.",
+        "fix": "First, a 5-second test with the room's TV remote checks that your phone can see infrared and picks the camera that sees it best. The lights-off pass is short, timed and last. If your phone can't see infrared, the result says that check was skipped and never counts it as clear."
+      },
+      {
+        "lens": "android",
+        "criterion": "Mobile relevance",
+        "priority": 7,
+        "weakness": "The NPU claim is not backed by a working toolchain for this chip. NNAPI is deprecated (Android 15). Google's LiteRT Qualcomm NPU path (CompiledModel + QNN/HTP) lists SoCs up to SM8850 (8 Elite Gen 5), not the 8 Elite Extreme Gen 6 in the iQOO 16. So 'the NPU checks every candidate live' cannot be checked before 26 Dec. Separately, a 'YOLO-nano class detector on candidate crops' is the wrong model: the crops are already located, so the job is classification. A detector trained on one day of the team's own sweeps (18 Dec) will overfit or not be ready in time.",
+        "fix": "A small on-phone model judges each blinking spot as lens or not. It runs on any phone's GPU. On the iQOO 16 we port it to the NPU and publish the GPU-versus-NPU speed and battery numbers."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "Signal overclaims what a normal Android app can do. 'Camera Wi-Fi fingerprints', 'estimates distance as you walk' and the cited basis (Lumos, DeWiCam/OPPO) all depend on capturing Wi-Fi packets over the air, which a stock Android app can't do. It is also the method the EFF found failed most often.",
+        "fix": "Signal checks for camera setup hotspots and Bluetooth camera names, and only backs up a lens the light checks have already found. Android shows apps which hotspots are nearby, not which devices are hidden on someone else's network."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Mobile relevance",
+        "priority": 7,
+        "weakness": "The mobile relevance argument relies on spec name-drops ('a gyro-predicted ring redraws at 165Hz') and mock numbers that look measured but aren't ('NPU 41 fps', 'Lens 94%', '82% of directions', 'Torch strobe 15 Hz'). The 94% also matches SweepLED's published accuracy, which could look borrowed. Android doesn't guarantee frame-accurate torch toggling.",
+        "fix": "Only a phone puts a light about a centimetre from a lens, logs where every frame pointed, runs a lens check on its NPU and signs evidence with a hardware-backed key, all in one hand. Each 60-second sweep reports battery, heat and fps."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "The torch strobe is treated as solved. The deck mock shows 'Torch strobe 15 Hz', but toggling the torch while Camera2 is streaming is device-specific. Torch frames may not line up cleanly with camera frames, and the whole Chamak sense depends on that on/off subtraction.",
+        "fix": "Frames are sorted into torch-on and torch-off by their measured brightness, so the subtraction works at whatever strobe rate a phone allows. If a phone can't strobe smoothly, a hold-still mode blinks the torch for one second per spot."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 7,
+        "weakness": "The plan trains an NPU lens model in one day (18 Dec) on the team's own sweeps, and also claims it runs on any Android. One day gives too few labelled crops to beat simple rules. NPU access is vendor-specific: NNAPI is deprecated, and LiteRT's NPU path covers Qualcomm. If the model is the gate for a lock, the whole demo depends on the riskiest piece.",
+        "fix": "The prototype locks with clear rules: the glint blinks with the torch, is small and round, and stays pinned when you shift (IR or radio upgrades it to confirmed). Every candidate crop is saved with a label, and a small lens model trained on them runs on the iQOO 16's NPU in the final."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Real-world impact",
+        "priority": 7,
+        "weakness": "The 'after a find' flow is thin and partly unsafe. 'ALERT FRONT DESK' sits beside 'CALL 112' as a main button, but front-desk staff may be the suspect, and telling them lets the device or its card vanish before police arrive. 181 is presented as national, but it is not available everywhere. Leaked footage, which is what victims fear most, has no next step at all.",
+        "fix": "After a find, the app walks you through four offline steps: don't touch it or tell staff, and step out; call 112 (or 181, in every state except West Bengal); file the ready BNS s77 + IT Act s66E complaint at any police station as a Zero FIR, recorded by a woman officer; and if you fear footage is online, report on 1930 / cybercrime.gov.in."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Real-world impact",
+        "priority": 7,
+        "weakness": "The meaning of 'No camera found' is still ambiguous. '82% of directions scanned' is measured from wherever the phone was held, so it is not 82% of the room. It says nothing about cameras inside objects, behind fabric or a two-way mirror, or pointed away from the user, or about senses that never ran (dark pass skipped, Wi-Fi permission denied). A tired user reads any green result plus a percentage as 'safe', which is the exact failure the EFF warned about.",
+        "fix": "It never says 'room safe'. The result lists which spots and checks ran, which were skipped and why (for example 'IR skipped: room couldn't be darkened'), notes that phones can't see inside objects or cameras pointing away, and gives three things to do by hand."
+      },
+      {
+        "lens": "android",
+        "criterion": "Feasibility",
+        "priority": 6,
+        "weakness": "The torch strobe as described ('15 Hz', with on/off frames neatly alternating) does not match how Camera2 works. With the camera open, CameraManager.setTorchMode fails because the camera is in use. The torch has to be switched with FLASH_MODE_TORCH in each capture request, and only while AE mode is ON or OFF. On many phones a request takes several frames to apply (SYNC_MAX_LATENCY is UNKNOWN or above 0, and per-frame control is not guaranteed below FULL hardware level). With a rolling shutter, a frame where the torch changes mid-exposure comes out half lit. Labelling frames as on or off by which request was sent will produce false diffs. Auto-exposure also chases the torch unless it is locked. 'Runs on any Android' is not true for LEGACY camera devices.",
+        "fix": "The camera locks exposure while the torch blinks, and each frame is sorted by the light it actually caught, so a half-lit frame is thrown away instead of raising a false alarm. A 3-second self-test measures your phone's torch timing before the first sweep."
+      },
+      {
+        "lens": "android",
+        "criterion": "Feasibility",
+        "priority": 6,
+        "weakness": "Laal (the IR glow check) is presented as reliable, but phone rear cameras have IR-cut filters, and 940 nm 'no-glow' LEDs, common in covert cameras, are close to invisible to them. Many charger and socket cameras have no IR LEDs at all. The demo script ('IR pass shows its night-vision LEDs', '6 IR LEDs') assumes the planted camera has visible 850 nm LEDs.",
+        "fix": "With the lights off, the phone looks for the faint glow of night-vision LEDs around a lens. It can only add evidence, never clear a room, because 'no-glow' 940 nm LEDs are much dimmer to phone cameras and many cameras have no IR at all."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 6,
+        "weakness": "'An on-phone agent lists likely spots' is undefined: it could be an LLM or a checklist. Door QR, staff sweep logs and the complaint draft are extra products. In 5 days they compete with detection quality. The final's HackTracker logs AI-agent steps, so the agent belongs in the 26-27 Dec plan, not the 20 Dec one. A signed door QR also certifies only one moment in time, and judges may question that trust claim.",
+        "fix": "For 20 Dec the agent is a rule-based planner: it walks you from spot to spot (bed, shower, changing spot, then sockets and chargers nearby) and logs every step. On the iQOO 16, a small on-device model reads that log to reorder the spots and draft the complaint. Hotel door QR is a later paid tier."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Real-world impact",
+        "priority": 6,
+        "weakness": "The venue product (S9 'Room 304 · door seal · Checked · 0 FOUND', 'hotels and hostels pay to prove their rooms are clean', 'signed door QR guests verify') lets the hotel certify itself. In our own case list the person who planted the camera is often an insider or another resident, so a seal from the venue proves nothing to a guest. It also breaks our own 'never says room safe' rule: a green '0 FOUND' badge on the door gives the same false assurance the EFF criticised.",
+        "fix": "Hotels and PGs get a signed sweep log for their own compliance, never a 'clean room' badge. The door QR shows when staff last swept and opens the guest's own sweep, because in several reported cases the camera was planted by staff or another resident."
+      },
+      {
+        "lens": "android",
+        "criterion": "Mobile relevance",
+        "priority": 6,
+        "weakness": "The 'on-phone agent' is not defined. HackTracker logs AI-agent steps in the final, and if an on-device LLM is meant to run during the sweep, it will compete with the camera pipeline for heat and memory. If it isn't an LLM, judges may see 'agent' as a buzzword. Either way, a 5-day team cannot get an on-device LLM running and integrated alongside everything else.",
+        "fix": "A sweep guide plans the spots for the room type, runs each check as a logged step, and in the final a small offline Gemma model on the iQOO 16 plans from a photo of the room and drafts the complaint. It runs only between scans, so the camera never slows."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 6,
+        "weakness": "Laal assumes the phone camera sees 850 nm night-vision LEDs. Most rear cameras have IR-cut filters, so the IR pass may only work on the front camera. That camera faces the user, and many phones can't stream front and rear cameras together. The 'checks every lens three ways at once' claim on S5 is then wrong. 940 nm 'no-glow' LEDs are dimmer still.",
+        "fix": "Two passes: lights on for the glint and radio checks, then lights off for infrared, using whichever of the phone's cameras sees IR best (often the front one). If neither does, the verdict says IR was not checked."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Clarity",
+        "priority": 6,
+        "weakness": "Impact numbers are weak or shaky and the framing is fear-led ('Rooms at risk: everywhere'). 1,513 voyeurism cases (2021) comes from one secondary blog, and another blog gives 1,403 disposed cases. '2,509 million tourist visits' and '~40% of students in PGs' (2020 estimate) measure exposure, not need. The sharper true insight is missing: in many reported cases the venue or a co-resident is the threat, so only a check the woman runs herself is independent.",
+        "fix": "In at least 4 of these 8 cases the accused was the shop owner, an employer, a staffer or a co-resident, so the only check a woman can trust is one she runs herself. NazarBattu makes that check take a minute, says honestly what it covered, and turns a find into a ready complaint."
+      },
+      {
+        "lens": "judge-feasibility",
+        "criterion": "Feasibility",
+        "priority": 5,
+        "weakness": "The Wi-Fi/Bluetooth 'Signal' sense cites research that an ordinary app cannot run. Lumos and DeWiCam capture or analyse 802.11 traffic, which a normal Android app cannot do. A camera that joins the hotel Wi-Fi as a client never appears in a Wi-Fi scan. The no-INTERNET-permission design also rules out discovering devices over the local network. 'Estimates distance as you walk' clashes with scan throttling.",
+        "fix": "Duplicate of item 8. Use item 8's wording."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Mobile relevance",
+        "priority": 5,
+        "weakness": "The usage story ('every night, millions…', 'the habit, like hanging nimbu-mirchi') assumes a 60-second full sweep with lights off everywhere. Trial rooms and shared washrooms, both on our list, give the user about 30 seconds and a light switch she can't control. Laal (lights off) is often impossible there. The two-way mirror, the main trial-room fear, is not mentioned. A sharp judge will ask when she actually opens the app.",
+        "fix": "Three modes for three real moments: a full check on the first night in a hotel or PG, a quick close-range check in a trial room or washroom, and a slow sweep when moving in. Each mode says what it could not check."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Feasibility",
+        "priority": 5,
+        "weakness": "Language and low-end phones are ignored. The UI, verdicts and complaint draft are English-only, yet the people in our own cases include factory hostel workers from other states living in Tamil Nadu. 'Runs on any Android' is unverified: cheap phones differ in torch-toggle speed, front versus rear IR sensitivity and Camera2 support, so Chamak at 15 Hz or Laal may silently fail and the app would report 'no camera found' on a phone that cannot see one.",
+        "fix": "A 30-second first-run check finds out what your phone can sense (IR camera, torch speed), and the verdict never claims a check the phone couldn't run. Voice-guided in Hindi and English, with Telugu and Tamil next."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Feasibility",
+        "priority": 5,
+        "weakness": "The demo screen shows 'Torch strobe 15 Hz' running continuously in a dark room. That rate sits inside the range most likely to trigger photosensitive seizures, flashing light is unpleasant for anyone, and a judge who knows accessibility will flag it. A continuous strobe also adds heat and battery drain, which the final's HackTracker logs.",
+        "fix": "The torch flickers only in short bursts while the phone is held still, after a warning, and a slow-flash mode keeps it safe for anyone sensitive to flashing light."
+      },
+      {
+        "lens": "security",
+        "criterion": "Feasibility",
+        "priority": 5,
+        "weakness": "Laal assumes the phone can see 850 nm IR. Many phones' rear cameras have IR-cut filters that block most near-IR, and covert cameras often use 940 nm 'no-glow' IR, which is dimmer. In lit washrooms and trial rooms the IR is off anyway. A Laal miss could be read as reassurance.",
+        "fix": "On first run you press a TV or AC remote at the phone, so the app learns which camera (often the selfie camera) can see infrared. If neither can, the IR check is switched off and every result says so."
+      },
+      {
+        "lens": "android",
+        "criterion": "Mobile relevance",
+        "priority": 4,
+        "weakness": "Running the torch, camera, a model, radio scans and a 165Hz overlay together is the most heat-heavy load a phone can carry, and the final's HackTracker logs exactly that (battery, temperature, CPU/GPU, fps). Several OEMs cut the torch when the phone gets hot, which would silently kill Chamak in the middle of a sweep. Redrawing at 165Hz when nothing is moving costs power and gains nothing.",
+        "fix": "The torch runs only during a sweep, and 165Hz turns on only while a ring is locked or the phone is moving. If the phone gets too hot and the torch cuts out, the app marks that area as not checked instead of calling it clear."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Feasibility",
+        "priority": 4,
+        "weakness": "The torch strobe is described as if it were precise ('Torch strobe 15 Hz' on S6; 'frames go in as raw brightness'). Neither Android nor any public source documents a torch toggle rate. Flash mode changes per capture request take effect after pipeline latency, and with a rolling shutter a toggle mid-readout lights only part of the frame. Hand motion between on and off frames leaves an edge everywhere in the difference image. A bright 15 Hz flash on the room, and on the screen if the raw preview is shown, also falls in the photosensitive-seizure band.",
+        "fix": "The torch pulses on and off, and each frame is sorted by how bright it actually came out, so timing glitches and hand shake don't make false glints. The screen stays steady and only the glints are drawn on it."
+      },
+      {
+        "lens": "judge-innovation-mobile",
+        "criterion": "Innovation",
+        "priority": 4,
+        "weakness": "Laal (finding the red glow of IR LEDs) is presented as a reliable second sense, but whether it works depends on the phone and the camera. Many spy cameras' IR LEDs only switch on in the dark, some use 940 nm 'no-glow' LEDs that phones barely see, and some phones' cameras filter out IR. The EFF saw nothing in any IR frame.",
+        "fix": "Before the first scan, you point the room's TV or AC remote at the phone and press a button. NazarBattu picks whichever of its cameras sees the infrared best, or tells you this phone can't do the infrared check."
+      },
+      {
+        "lens": "optics-cv",
+        "criterion": "Mobile relevance",
+        "priority": 4,
+        "weakness": "Signal promises more than an Android app can do. Apps can only read Wi-Fi beacons (SSIDs and BSSID vendor prefixes) and BLE adverts. A camera joined as a client to the hotel's Wi-Fi does not show up as a hotspot, and standard apps cannot capture other devices' traffic. 'Estimates distance as you walk' over Wi-Fi is not possible under Android's scan throttle.",
+        "fix": "Signal flags camera setup hotspots and Bluetooth camera names nearby. It can't see cameras that only record to a card or are hidden on the hotel's Wi-Fi, which is why the light checks come first."
+      },
+      {
+        "lens": "android",
+        "criterion": "Real-world impact",
+        "priority": 4,
+        "weakness": "'Signed by the phone's secure hardware' proves nothing to a police officer, a hotel or a guest without more. A bare signature only shows that some key signed the file. Anyone can make a key and sign a fake sweep, so the 'signed door QR' that guests verify can be forged unless the verifier knows which keys to trust. StrongBox is not on every phone. Timestamps come from a device clock the user can change, and with no internet permission there is no trusted time.",
+        "fix": "Each file is hashed and signed with a hardware-backed key, and Android's key-attestation chain is attached, so a verifier can check offline that the genuine NazarBattu app made it and that nothing has changed since. Times come from the phone's own clock and are labelled that way."
+      },
+      {
+        "lens": "user-ux",
+        "criterion": "Feasibility",
+        "priority": 4,
+        "weakness": "The Signal check runs into a permission and trust problem. The pitch says 'No internet permission, so Android itself blocks uploads', yet reading nearby Wi-Fi triggers Android's precise-location prompt, and a privacy-anxious user may deny it or distrust the app. The deck also promises a distance estimate 'as you walk', but foreground Wi-Fi scans are limited to 4 per 2 minutes, so a 60-second sweep gets only one or two Wi-Fi readings.",
+        "fix": "Wi-Fi scanning needs Android's location permission, so the app first explains why and shows it has no internet access. The radio check is a quick Wi-Fi snapshot at the start and end of a sweep; if permission is denied, the result says 'radio check skipped'."
+      },
+      {
+        "lens": "impact-business",
+        "criterion": "Real-world impact",
+        "priority": 3,
+        "weakness": "The booking platforms where the stay is bought (OYO, Airbnb, MakeMyTrip) are absent, so the finder has no route to platform enforcement and the pitch misses its cheapest distribution path. It also must not imply partnerships we don't have.",
+        "fix": "Evidence can also go to the booking app as a ready-made report, for example under Airbnb's worldwide ban on indoor cameras, so a find can get a listing removed as well as lead to a police complaint."
+      },
+      {
+        "lens": "security",
+        "criterion": "Feasibility",
+        "priority": 3,
+        "weakness": "A '15 Hz torch strobe' synced to camera frames is stated as fact. Android gives no guaranteed torch on/off latency, and torch behaviour has device-specific quirks, so on-frame/off-frame alignment may drift or blur. If the 'any Android' prototype on 20 Dec cannot hold 15 Hz, the test table will contradict the deck.",
+        "fix": "The torch blinks several times a second, and each frame is labelled on or off by what the camera actually saw, not by a timer."
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Red team"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Rewrite"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 4,
+      "title": "Judge"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "red:optics-cv",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "a35c5c16b3bcfe7fd",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726449,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344979859,
+      "tokens": 86488,
+      "toolCalls": 19,
+      "durationMs": 253408,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The 'works with lights on' claim (S4, S10, and implied in the idea text) contradicts the evidence and the deck's own demo. Slide 6's demo HUD says 'Lights off. Sweep slowly.' Subtracting torch-off frames removes the average room light but not its photon noise, so a weak torch glint 1-2 m away gets buried. Under Indian 50 Hz mains, lights flicker at 100 Hz, and with a rollin…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "red:android",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "a03406e106f8cbd74",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726449,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344995207,
+      "tokens": 94353,
+      "toolCalls": 21,
+      "durationMs": 267535,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The 'second angle' check that the innovation claim rests on cannot be done with a gyroscope. A gyroscope measures only rotation. When the phone only rotates there is no parallax: a torch glint on a shiny surface and a real lens both stay fixed in the room, so 'glare slides, a lens stays put' never shows up. Telling them apart needs the phone to move sideways, and the gyro d…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "red:security",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "a2f209ad523b8ba6e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726449,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344945153,
+      "tokens": 92406,
+      "toolCalls": 22,
+      "durationMs": 217479,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The 'two senses must agree' rule breaks on the most common Indian case. A charger, socket or power-bank camera in a lit washroom or trial room usually has no IR to show and no radio (it records to an SD card or uses a SIM). Only Chamak fires. The lens model and the gyro second angle use the same torch and camera, so they are not independent senses. Either the app never lock…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "red:judge-innovation-mobile",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "a373834705d5de41e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726450,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344975174,
+      "tokens": 88450,
+      "toolCalls": 20,
+      "durationMs": 247499,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The headline innovation is the combination of lens, infrared and radio checks plus a torch strobe, and that already ships in store apps. The pitch has no single memorable insight. It opens with a pun and a claim ('locks on in 60 seconds'), not with something judges haven't heard before.\",\"severity\":9,\"criterion\":\"Innovation\",\"evidence\":\"The Play Store app 'Glint: Hidden Cam…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "red:judge-feasibility",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "ac1cf4872161cc649",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726450,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344891333,
+      "tokens": 79871,
+      "toolCalls": 14,
+      "durationMs": 163656,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"No MVP line. S8 promises all three senses, an NPU model, fusion, a coverage map, silent mode, signed evidence, a complaint draft and the test table in 5 days. 19 Dec alone holds six features, and 20 Dec holds the test table, the video and the submission. There is no fallback if a day slips. An evaluator reads 'all three still ship' as a plan with no risk control.\",\"severity…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "red:impact-business",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "af3e717ebbff96c08",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726450,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344973059,
+      "tokens": 105834,
+      "toolCalls": 28,
+      "durationMs": 245382,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The venue product (S9 'Room 304 · door seal · Checked · 0 FOUND', 'hotels and hostels pay to prove their rooms are clean', 'signed door QR guests verify') lets the hotel certify itself. In our own case list the person who planted the camera is often an insider or another resident, so a seal from the venue proves nothing to a guest. It also breaks our own 'never says room sa…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "red:user-ux",
+      "phaseIndex": 1,
+      "phaseTitle": "Red team",
+      "agentId": "aea27795d2953a37a",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344726450,
+      "queuedAt": 1797344726436,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797344946689,
+      "tokens": 81800,
+      "toolCalls": 14,
+      "durationMs": 219012,
+      "resultPreview": "{\"issues\":[{\"weakness\":\"The sweep starts from the wrong place. 'Point your phone around any room' and an agent that lists objects (socket, charger, geyser) both assume a glint is visible from anywhere. A lens only throws the torch back toward the phone when the phone sits roughly in the hidden camera's line of sight. A camera aimed at the bed or shower can return nothing to someone sweeping from t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "verify:1",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a5598bbcc68f1644a",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344995220,
+      "queuedAt": 1797344995213,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345114092,
+      "tokens": 77214,
+      "toolCalls": 6,
+      "durationMs": 118869,
+      "resultPreview": "{\"verdicts\":[{\"index\":0,\"weakness_real\":true,\"fix_sound\":true,\"corrected_fix_wording\":\"Chamak works best with the lights dimmed. With lights on it works only at close range. The app reads room brightness from the light sensor and asks you to dim the lights or move closer when it is too bright to see.\",\"priority\":9,\"note\":\"Real. The deck says 'works with lights on' (S4, S10), but its own S6 HUD say…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 9,
+      "label": "verify:2",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a0016aae3a0d64cc1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344995220,
+      "queuedAt": 1797344995213,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345118618,
+      "tokens": 79185,
+      "toolCalls": 8,
+      "durationMs": 121694,
+      "resultPreview": "{\"verdicts\":[{\"index\":1,\"weakness_real\":true,\"fix_sound\":true,\"corrected_fix_wording\":\"A glint locks only if it blinks with the torch, is lens-sized (a point, not a streak), and stays fixed to its object after a small step sideways. IR or radio upgrade the lock. A glint that passes only some checks is shown as 'Lens-like: check by hand', so a card-only camera with no lights or radio is still flagg…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 10,
+      "label": "verify:3",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "ad0f184c8a6918729",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344995220,
+      "queuedAt": 1797344995214,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345146086,
+      "tokens": 82139,
+      "toolCalls": 9,
+      "durationMs": 149161,
+      "resultPreview": "{\"verdicts\":[{\"index\":2,\"weakness_real\":true,\"fix_sound\":true,\"corrected_fix_wording\":\"To confirm a spot, the app asks you to take one step sideways. A lens keeps shining back from the same point on the object, while a reflection slides across it or disappears.\",\"priority\":9,\"note\":\"The weakness is real. A gyroscope measures only rotation, and rotating the phone in place changes neither the parall…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 11,
+      "label": "verify:4",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a603d5645431f218e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797344995222,
+      "queuedAt": 1797344995214,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345209956,
+      "tokens": 91623,
+      "toolCalls": 18,
+      "durationMs": 213030,
+      "resultPreview": "{\"verdicts\":[{\"index\":3,\"weakness_real\":true,\"fix_sound\":true,\"corrected_fix_wording\":\"A hidden lens only shines back toward where it points (LAPD: about ±10° around its axis), so NazarBattu sweeps from where you would be seen (bed, shower, toilet, mirror), then checks each likely hiding spot up close at 0.5-1.5 m. Coverage reads '4 of 4 places you'd be seen from, 9 of 11 hiding spots checked'. Th…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 12,
+      "label": "rewrite",
+      "phaseIndex": 3,
+      "phaseTitle": "Rewrite",
+      "agentId": "a3e9a7f2d56425af0",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797345209963,
+      "queuedAt": 1797345209961,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "NazarBattu: an offline phone sweep that starts where a hidd…",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345675306,
+      "tokens": 166163,
+      "toolCalls": 31,
+      "durationMs": 465343,
+      "resultPreview": "{\"one_line_pitch\":\"NazarBattu: an offline phone sweep that starts where a hidden camera would film you. It locks a lens only when the glint blinks with the torch and stays pinned when you step aside, and it says what it checked and what it skipped, never \\\"room safe\\\".\",\"text\":\"Insight: 8 Indian news reports (2023-26): hidden cameras in hotels, PGs, hostels, trial rooms and washrooms. In at least …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 13,
+      "label": "judge:1",
+      "phaseIndex": 4,
+      "phaseTitle": "Judge",
+      "agentId": "a6a591568d00a257b",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797345675313,
+      "queuedAt": 1797345675310,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Insight: 8 Indian news reports (2023-26) of hidden cameras …",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345802263,
+      "tokens": 83418,
+      "toolCalls": 10,
+      "durationMs": 126950,
+      "resultPreview": "{\"old_scores\":{\"innovation\":17,\"mobile\":17,\"feasibility\":12,\"impact\":17},\"scores\":{\"innovation\":20,\"mobile\":16,\"feasibility\":18,\"impact\":20},\"problems\":[\"Feasibility says 'pass bar set first' but never gives the bar, so an evaluator has nothing to check. The revision states one: 8/10 locks at 1 m, 6/10 at 2 m, at most 1 false lock in 10 sweeps of a camera-free room. The team must confirm these num…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 14,
+      "label": "judge:2",
+      "phaseIndex": 4,
+      "phaseTitle": "Judge",
+      "agentId": "a1732089a0bfebe6c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1797345802268,
+      "queuedAt": 1797345802266,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Insight: 8 Indian news reports (2023-26) of hidden cameras …",
+      "promptPreview": "We entered the iQOO Builders Cup (India, Dec 2026), a phone-first AI hackathon run by Reskilll. Round 1 (idea only, shortlist of ~100 teams on 16 Dec) is scored /100: Innovation 25, Mobile relevance 25, Feasibility 25, Real-world impact 25; two evaluators read each idea (2000-char text + deck link). Then a working prototype on any Android phone by 20 Dec (team of 3, 5 days), the top 15 on 22 Dec, …",
+      "promptFramed": true,
+      "lastProgressAt": 1797345889550,
+      "tokens": 74902,
+      "toolCalls": 6,
+      "durationMs": 87281,
+      "resultPreview": "{\"old_scores\":{\"innovation\":16,\"mobile\":17,\"feasibility\":11,\"impact\":16},\"scores\":{\"innovation\":20,\"mobile\":18,\"feasibility\":18,\"impact\":20},\"problems\":[\"The EFF line ('tested 20 apps, recommended none') still reads as evidence against lens scanning. Name the exact gap instead: all 3 EFF lens-scan apps missed the power-strip camera. The 20 Dec re-run then targets that gap directly.\",\"The 20 Dec sc…"
+    }
+  ],
+  "totalTokens": 1283846,
+  "totalToolCalls": 226
+}

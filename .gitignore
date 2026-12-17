@@ -1,0 +1,27 @@
+# ----- Build output -----
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+.kotlin/
+
+# ----- IDE -----
+.idea/
+*.iml
+.DS_Store
+
+# ----- Secrets: never commit -----
+keystore.properties
+*.jks
+*.keystore
+
+# ----- Large generated deck files (the deck source is kept) -----
+deck/out/
+deck/*.pdf
+deck/*.pptx
+
+# ----- Field data from test sweeps (kept locally, summarised in docs) -----
+field-data/
+build-log.txt
