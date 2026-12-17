@@ -13,7 +13,6 @@ object CapabilityConstants {
    // ----- Frame statistics
    const val LUMA_MAX = 255
    const val MEAN_SAMPLE_STEP = 4     // every 4th pixel is plenty for a mean
-   const val NS_PER_SECOND = 1_000_000_000.0
    const val DEFAULT_FPS = 30         // assumed when timestamps are unusable
 
    // ----- IR remote test. The frame is cut into square cells and each
@@ -31,19 +30,28 @@ object CapabilityConstants {
    const val HALF = 2                 // integer midpoint divisor
    const val CELL_MIDDLE = 0.5f       // cell centre, in cells
 
+   // ----- Hand-shake rejection. A steady light whose edge slides
+   // ----- between cells makes one cell brighten as its neighbour
+   // ----- darkens; an LED flash brightens its cells together. A long
+   // ----- edge sliding lights a line of cells, wider than any LED.
+   const val IR_MOTION_CORR = -0.5f   // neighbour this anti-correlated
+   const val IR_MAX_SPOT_SPAN_CELLS = 6 // widest LED cluster, in cells
+   const val IR_NEIGHBOUR_REACH = 1   // compare with the 8 cells around
+
    // ----- Torch self-test pattern: a long off/on/off lead pins the lag
    // ----- without the 2-frame ambiguity of pure alternation, then fast
    // ----- [on, off] pairs and medium [on, on, off, off] quads. 18 + 36
-   // ----- + 36 = 90 frames, 3 s at 30 fps.
+   // ----- + 36 = 90 frames, 3 s at 30 fps. The fast run length and the
+   // ----- longest run come from CameraConstants, so they cannot drift.
    const val TEST_LEAD_FRAMES = 6
    const val TEST_FAST_PAIRS = 18
    const val TEST_MEDIUM_QUADS = 9
-   const val FAST_RUN_FRAMES = 1
    const val MEDIUM_RUN_FRAMES = 2
 
    // ----- Torch self-test analysis
    const val TORCH_MIN_SAMPLES = 24
-   const val TORCH_MAX_LAG_FRAMES = 4 // longer lag: hold-still mode
+   const val TORCH_MAX_LAG_FRAMES = 4 // longest lag searched; a longer
+                                      // one reads as a shorter lag
    const val TORCH_MIN_CONTRAST = 6f  // on vs off mean swing; less = none
    const val TORCH_LOW_PERCENTILE = 0.1f
    const val TORCH_HIGH_PERCENTILE = 0.9f
@@ -51,18 +59,22 @@ object CapabilityConstants {
    const val TORCH_CLEAN_AGREEMENT = 0.9f // settled frames that must match
    const val TORCH_MIN_RUNS = 4       // runs needed to judge a speed
    const val HOLD_ON_SECONDS = 1.0    // hold-still: 1 s on, 1 s off
-   const val MAX_RUN_FRAMES = 30      // camera module's longest run
 
-   // ----- Lighting. Exposure is locked short for the strobe, so a room
-   // ----- whose torch-off frames still average this bright drowns a
-   // ----- distant glint in photon noise. The gap stops the advice
-   // ----- flickering when the room sits near the line.
-   const val TOO_BRIGHT_MEAN = 90f
-   const val BRIGHT_HYSTERESIS = 8f
+   // ----- Lighting. The torch's share of the frame light, (on - off) /
+   // ----- off, is the same at any locked exposure, so it works on both
+   // ----- the manual path and the auto-exposure path (where auto
+   // ----- exposure makes every room's torch-off mean look alike).
+   // ----- Below this share the room's photon noise drowns a distant
+   // ----- glint. The gap stops the advice flickering near the line.
+   const val MIN_TORCH_TO_ROOM_RATIO = 0.25f
+   const val RATIO_HYSTERESIS = 0.05f
+   const val ROOM_MEAN_FLOOR = 1f     // a black room: avoid divide by ~0
 
    // ----- Words shown to the user
    const val IR_CANT_SEE =
       "IR skipped: this phone's cameras can't see infrared"
+   const val IR_INCONCLUSIVE = "IR skipped: the remote test was " +
+      "unclear; hold the phone still and try again"
    const val IR_NO_CAMERA = "IR skipped: no camera to test"
    const val IR_CAMERA_FAILED =
       "IR skipped: the cameras couldn't be opened for the remote test"

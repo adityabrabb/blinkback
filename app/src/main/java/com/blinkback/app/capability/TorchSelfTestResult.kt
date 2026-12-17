@@ -5,6 +5,8 @@
 // =======================================================================
 package com.blinkback.app.capability
 
+import com.blinkback.app.camera.CameraConstants
+import com.blinkback.app.camera.StrobePattern
 import com.blinkback.app.core.Check
 import com.blinkback.app.core.CheckReport
 import com.blinkback.app.core.CheckStatus
@@ -32,6 +34,7 @@ enum class StrobeSpeed { FAST, MEDIUM, HOLD_STILL }
 //   fastAgreement     share of [on, off] frames that came out clean
 //   mediumAgreement   share of settled 2-frame runs that came out clean
 //   contrast          torch-on minus torch-off mean brightness
+//   roomLevel         torch-off mean brightness, for LightingAdvisor
 //   runFrames         frames per on (and per off) run of the strobe
 // -----------------------------------------------------------------------
 data class TorchSelfTestResult(
@@ -41,6 +44,7 @@ data class TorchSelfTestResult(
    val fastAgreement: Float,
    val mediumAgreement: Float,
    val contrast: Float,
+   val roomLevel: Float,
    val runFrames: Int,
 ) {
    // True when frame-by-frame on/off alternation works on this phone.
@@ -48,11 +52,13 @@ data class TorchSelfTestResult(
       get() = status == TorchStatus.OK && speed != StrobeSpeed.HOLD_STILL
 
    // --------------------------------------------------------------------
-   // The recommended strobe as one on/off cycle, true = torch on.
+   // The recommended strobe as one on/off cycle, true = torch on. Built
+   // by the camera module so its run limits apply; runFrames is clamped
+   // first so a bad value still gives a playable pattern.
    // --------------------------------------------------------------------
    fun pattern(): List<Boolean> {
-      val run = runFrames.coerceIn(1, CapabilityConstants.MAX_RUN_FRAMES)
-      return List(run) { true } + List(run) { false }
+      val run = runFrames.coerceIn(1, CameraConstants.MAX_RUN_FRAMES)
+      return StrobePattern.build(run, run)
    }
 
    // --------------------------------------------------------------------
@@ -77,6 +83,7 @@ data class TorchSelfTestResult(
          status: TorchStatus,
          holdRunFrames: Int,
          contrast: Float = 0f,
+         roomLevel: Float = 0f,
       ): TorchSelfTestResult =
          TorchSelfTestResult(
             status = status,
@@ -85,6 +92,7 @@ data class TorchSelfTestResult(
             fastAgreement = 0f,
             mediumAgreement = 0f,
             contrast = contrast,
+            roomLevel = roomLevel,
             runFrames = holdRunFrames,
          )
    }

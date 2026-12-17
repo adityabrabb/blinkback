@@ -5,6 +5,7 @@
 // =======================================================================
 package com.blinkback.app.capability
 
+import com.blinkback.app.camera.CameraConstants
 import com.blinkback.app.core.LumaFrame
 import kotlin.math.roundToInt
 
@@ -40,7 +41,7 @@ object LumaStats {
          .sorted()
       if (gaps.isEmpty()) return null
       val median = gaps[gaps.size / CapabilityConstants.HALF]
-      val rate = (CapabilityConstants.NS_PER_SECOND / median).roundToInt()
+      val rate = (CameraConstants.NS_PER_SECOND / median).roundToInt()
       return rate.takeIf { it > 0 }
    }
 }

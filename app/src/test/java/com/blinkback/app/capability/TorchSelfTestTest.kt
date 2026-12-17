@@ -1,6 +1,7 @@
 // =======================================================================
 // TorchSelfTestTest.kt
-// The torch self-test: lag of 0, 1 and 3 frames; a ramping torch gets
+// The torch self-test: lag of 0 to 4 frames, and a lag of 5 past the
+// search, which misreads the lag but keeps the speed; a ramping torch gets
 // the medium strobe; an erratic torch gets hold-still; no
 // torch, too few frames and bad values are handled.
 // =======================================================================
@@ -49,6 +50,45 @@ class TorchSelfTestTest {
    // --------------------------------------------------------------------
    @Test
    fun lagThree() = assertCleanAtLag(3)
+
+   // --------------------------------------------------------------------
+   // Torch two frames late: the even lag the fast pairs cannot tell from
+   // lag 0, pinned by the lead runs.
+   // --------------------------------------------------------------------
+   @Test
+   fun lagTwo() = assertCleanAtLag(2)
+
+   // --------------------------------------------------------------------
+   // Torch four frames late, the longest lag searched.
+   // --------------------------------------------------------------------
+   @Test
+   fun lagFour() = assertCleanAtLag(CapabilityConstants.TORCH_MAX_LAG_FRAMES)
+
+   // --------------------------------------------------------------------
+   // A lag past the search reads as a shorter lag, but the frames are
+   // still clean, so the strobe speed is still right.
+   // --------------------------------------------------------------------
+   @Test
+   fun lagPastSearchKeepsSpeed() {
+      val r = TorchSelfTest.analyze(torch(pattern, 5))
+      assertEquals(TorchStatus.OK, r.status)
+      assertEquals(StrobeSpeed.FAST, r.speed)
+      assertTrue(r.lagFrames in 0..CapabilityConstants.TORCH_MAX_LAG_FRAMES)
+   }
+
+   // --------------------------------------------------------------------
+   // The torch-off level is kept for the lighting advice.
+   // --------------------------------------------------------------------
+   @Test
+   fun roomLevelIsTorchOffMean() {
+      val r = TorchSelfTest.analyze(torch(pattern, 0))
+      assertEquals(SyntheticFrames.TORCH_OFF, r.roomLevel, 0f)
+      assertEquals(
+         SyntheticFrames.TORCH_ON,
+         r.roomLevel + r.contrast,
+         0f,
+      )
+   }
 
    // --------------------------------------------------------------------
    // The test pattern is 3 s at 30 fps and starts dark.

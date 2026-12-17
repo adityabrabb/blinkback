@@ -8,6 +8,7 @@
 // =======================================================================
 package com.blinkback.app.capability
 
+import com.blinkback.app.camera.CameraConstants
 import com.blinkback.app.capability.CapabilityConstants as K
 import kotlin.math.roundToInt
 
@@ -19,7 +20,9 @@ object TorchSelfTest {
    // --------------------------------------------------------------------
    fun testPattern(): List<Boolean> {
       val lead = K.TEST_LEAD_FRAMES
-      val fast = List(K.TEST_FAST_PAIRS) { listOf(true, false) }.flatten()
+      val run = CameraConstants.FAST_RUN_FRAMES
+      val pair = List(run) { true } + List(run) { false }
+      val fast = List(K.TEST_FAST_PAIRS) { pair }.flatten()
       val quad = List(K.MEDIUM_RUN_FRAMES) { true } +
          List(K.MEDIUM_RUN_FRAMES) { false }
       val medium = List(K.TEST_MEDIUM_QUADS) { quad }.flatten()
@@ -42,13 +45,14 @@ object TorchSelfTest {
       if (levels == null || levels.contrast < K.TORCH_MIN_CONTRAST) {
          val contrast = levels?.contrast ?: 0f
          return TorchSelfTestResult.unjudged(
-            TorchStatus.NO_TORCH, hold, contrast,
+            TorchStatus.NO_TORCH, hold, contrast, levels?.low ?: 0f,
          )
       }
       val states = means.map { levels.stateOf(it) }
       val runs = TorchLag.runs(samples.map { it.torchRequested })
       val lag = TorchLag.estimate(runs, states)
-      val fast = TorchLag.score(runs, states, lag, K.FAST_RUN_FRAMES)
+      val fastRun = CameraConstants.FAST_RUN_FRAMES
+      val fast = TorchLag.score(runs, states, lag, fastRun)
       val medium = TorchLag.score(runs, states, lag, K.MEDIUM_RUN_FRAMES)
       val speed = recommend(fast, medium)
       return TorchSelfTestResult(
@@ -58,6 +62,7 @@ object TorchSelfTest {
          fastAgreement = fast.agreement,
          mediumAgreement = medium.agreement,
          contrast = levels.contrast,
+         roomLevel = levels.low,
          runFrames = runFramesFor(speed, hold),
       )
    }
@@ -69,7 +74,7 @@ object TorchSelfTest {
    fun holdRunFrames(fps: Int): Int {
       val rate = if (fps > 0) fps else K.DEFAULT_FPS
       return (rate * K.HOLD_ON_SECONDS).roundToInt()
-         .coerceIn(1, K.MAX_RUN_FRAMES)
+         .coerceIn(1, CameraConstants.MAX_RUN_FRAMES)
    }
 
    // --------------------------------------------------------------------
@@ -95,7 +100,7 @@ object TorchSelfTest {
    // --------------------------------------------------------------------
    private fun runFramesFor(speed: StrobeSpeed, hold: Int): Int =
       when (speed) {
-         StrobeSpeed.FAST -> K.FAST_RUN_FRAMES
+         StrobeSpeed.FAST -> CameraConstants.FAST_RUN_FRAMES
          StrobeSpeed.MEDIUM -> K.MEDIUM_RUN_FRAMES
          StrobeSpeed.HOLD_STILL -> hold
       }

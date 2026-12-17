@@ -11,9 +11,11 @@ package com.blinkback.app.capability
 //   NO_FLICKER       nothing flickered (IR-cut filter, or no press)
 //   TOO_BROAD        much of the frame flickered: room light or exposure
 //                    changing, not a remote LED
+//   MOVING           the flicker slid between cells or spread out like
+//                    an edge: hand shake against a steady light
 //   TOO_FEW_FRAMES   not enough usable frames to judge
 // -----------------------------------------------------------------------
-enum class IrOutcome { SEEN, NO_FLICKER, TOO_BROAD, TOO_FEW_FRAMES }
+enum class IrOutcome { SEEN, NO_FLICKER, TOO_BROAD, MOVING, TOO_FEW_FRAMES }
 
 // -----------------------------------------------------------------------
 //   outcome      see IrOutcome

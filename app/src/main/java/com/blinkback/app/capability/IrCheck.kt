@@ -29,19 +29,35 @@ object IrCheck {
 
    // --------------------------------------------------------------------
    // Judges per-frame cell peaks. A spot counts only when few cells
-   // flicker; many flickering cells mean the whole scene changed.
+   // flicker; many flickering cells mean the whole scene changed, and
+   // flicker that moved like a sliding edge means hand shake.
    // --------------------------------------------------------------------
    fun analyzeGrids(grids: List<IntArray>, shape: SpotGridShape): IrSighting {
       val used = grids.size
       if (used < K.IR_MIN_FRAMES || grids.any { it.size != shape.cells }) {
          return IrSighting.none(IrOutcome.TOO_FEW_FRAMES, used)
       }
-      val swings = IntArray(shape.cells) { cellSwing(grids, it) }
-      val flickering = swings.count { it > 0 }
+      val raw = IntArray(shape.cells) { cellSwing(grids, it) }
+      val flickering = raw.count { it > 0 }
       if (flickering == 0) return IrSighting.none(IrOutcome.NO_FLICKER, used)
       if (flickering > maxSpotCells(shape)) {
          return IrSighting.none(IrOutcome.TOO_BROAD, used)
       }
+      val swings = IrMotionFilter.dropMoving(grids, shape, raw)
+      if (!IrMotionFilter.isOneSpot(swings, shape)) {
+         return IrSighting.none(IrOutcome.MOVING, used)
+      }
+      return seen(swings, shape, used)
+   }
+
+   // --------------------------------------------------------------------
+   // The SEEN sighting at the cell that swung hardest.
+   // --------------------------------------------------------------------
+   private fun seen(
+      swings: IntArray,
+      shape: SpotGridShape,
+      used: Int,
+   ): IrSighting {
       val best = swings.indices.maxBy { swings[it] }
       return IrSighting(
          outcome = IrOutcome.SEEN,
@@ -57,12 +73,8 @@ object IrCheck {
    // remote LED: too small a swing, never bright, or no off-on-off flash.
    // --------------------------------------------------------------------
    private fun cellSwing(grids: List<IntArray>, cell: Int): Int {
-      var low = K.LUMA_MAX
-      var high = 0
-      for (g in grids) {
-         low = minOf(low, g[cell])
-         high = maxOf(high, g[cell])
-      }
+      val low = IrSpotGrid.low(grids, cell)
+      val high = IrSpotGrid.high(grids, cell)
       val swing = high - low
       if (swing < K.IR_MIN_DELTA || high < K.IR_MIN_PEAK) return 0
       val toggles = toggleCount(grids, cell, low + swing / K.HALF)

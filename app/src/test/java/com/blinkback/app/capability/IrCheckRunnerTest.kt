@@ -1,8 +1,9 @@
 // =======================================================================
 // IrCheckRunnerTest.kt
 // Choosing the camera for the IR pass: the stronger camera wins, a
-// phone that sees nothing skips IR with the reason, a failing camera
-// does not stop the other, and ids are cleaned before use.
+// phone that sees nothing skips IR with the reason, a test that proved
+// nothing asks for a retry instead of calling the phone IR-blind, a
+// failing camera does not stop the other, and ids are cleaned.
 // =======================================================================
 package com.blinkback.app.capability
 
@@ -10,6 +11,7 @@ import com.blinkback.app.capability.SyntheticFrames.frame
 import com.blinkback.app.core.Check
 import com.blinkback.app.core.CheckStatus
 import com.blinkback.app.core.LumaFrame
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,6 +76,73 @@ class IrCheckRunnerTest {
       assertEquals(Check.IR_GLOW, report.check)
       assertEquals(CheckStatus.UNAVAILABLE, report.status)
       assertEquals(CapabilityConstants.IR_CANT_SEE, report.reason)
+      assertFalse(cap.needsRetry)
+   }
+
+   // --------------------------------------------------------------------
+   // Runs IR on cameras "0" and "1" with these frames (null = the
+   // camera fails) and checks the skip reads as inconclusive.
+   // --------------------------------------------------------------------
+   private fun assertInconclusive(
+      back: List<LumaFrame>?,
+      front: List<LumaFrame>?,
+   ) = runBlocking {
+      val byId = listOf("0" to back, "1" to front)
+         .mapNotNull { (id, f) -> f?.let { id to it } }.toMap()
+      val cap = IrCheckRunner(FakeSource(byId)).run(listOf("0", "1"))
+      assertFalse(cap.canSeeIr)
+      assertTrue(cap.needsRetry)
+      assertEquals(
+         CapabilityConstants.IR_INCONCLUSIVE,
+         cap.skipReport()!!.reason,
+      )
+   }
+
+   // --------------------------------------------------------------------
+   // Room flicker on one camera proves nothing about its IR filter.
+   // --------------------------------------------------------------------
+   @Test
+   fun roomFlickerIsInconclusive() {
+      val flicker = List(30) { i ->
+         frame(null, background = if (i % 2 == 0) 200 else 20)
+      }
+      assertInconclusive(flicker, remote(null))
+   }
+
+   // --------------------------------------------------------------------
+   // Too few frames from a camera cannot show it is IR-blind.
+   // --------------------------------------------------------------------
+   @Test
+   fun tooFewFramesIsInconclusive() =
+      assertInconclusive(remote(200).take(5), remote(null))
+
+   // --------------------------------------------------------------------
+   // Hand shake against a steady light is not "can't see".
+   // --------------------------------------------------------------------
+   @Test
+   fun handShakeIsInconclusive() {
+      val shaky = List(30) { i ->
+         frame(230, spotX = if (i % 2 == 0) 100 else 116)
+      }
+      assertInconclusive(remote(null), shaky)
+   }
+
+   // --------------------------------------------------------------------
+   // The back camera saw nothing but the front one (often the
+   // IR-transparent one) failed to open: not proof of an IR-blind phone.
+   // --------------------------------------------------------------------
+   @Test
+   fun failedPlusNothingIsInconclusive() =
+      assertInconclusive(remote(null), null)
+
+   // --------------------------------------------------------------------
+   // An injected dispatcher runs the analysis with the same result.
+   // --------------------------------------------------------------------
+   @Test
+   fun injectedDispatcherIsUsed() = runBlocking {
+      val src = FakeSource(mapOf("0" to remote(200)))
+      val runner = IrCheckRunner(src, Dispatchers.Unconfined)
+      assertEquals("0", runner.run(listOf("0")).cameraId)
    }
 
    // --------------------------------------------------------------------
@@ -97,6 +166,7 @@ class IrCheckRunnerTest {
          CapabilityConstants.IR_CAMERA_FAILED,
          cap.skipReport()!!.reason,
       )
+      assertFalse(cap.needsRetry)
    }
 
    // --------------------------------------------------------------------

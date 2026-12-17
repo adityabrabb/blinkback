@@ -22,6 +22,16 @@ data class IrCapability(
    val canSeeIr: Boolean get() = cameraId != null
 
    // --------------------------------------------------------------------
+   // True when no camera saw the remote but the test proved nothing:
+   // a camera saw motion, room flicker or too few frames, or one
+   // camera failed. The controller should offer a retry before
+   // skipping IR, since the IR-transparent camera may be the one that
+   // failed or shook.
+   // --------------------------------------------------------------------
+   val needsRetry: Boolean
+      get() = !canSeeIr && sightings.isNotEmpty() && !provedBlind()
+
+   // --------------------------------------------------------------------
    // Strength of the chosen camera's sighting, 0 when none was chosen.
    // --------------------------------------------------------------------
    fun strength(): Float =
@@ -37,10 +47,20 @@ data class IrCapability(
          sightings.isEmpty() && failed.isEmpty() ->
             CapabilityConstants.IR_NO_CAMERA
          sightings.isEmpty() -> CapabilityConstants.IR_CAMERA_FAILED
-         else -> CapabilityConstants.IR_CANT_SEE
+         provedBlind() -> CapabilityConstants.IR_CANT_SEE
+         else -> CapabilityConstants.IR_INCONCLUSIVE
       }
       return CheckReport(Check.IR_GLOW, CheckStatus.UNAVAILABLE, reason)
    }
+
+   // --------------------------------------------------------------------
+   // True only when every camera opened and each one watched a full run
+   // with nothing flickering: the one result that says the hardware
+   // filters infrared rather than that the test went wrong.
+   // --------------------------------------------------------------------
+   private fun provedBlind(): Boolean =
+      failed.isEmpty() && sightings.isNotEmpty() &&
+         sightings.values.all { it.outcome == IrOutcome.NO_FLICKER }
 
    companion object {
 

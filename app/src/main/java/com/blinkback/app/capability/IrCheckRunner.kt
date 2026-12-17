@@ -9,6 +9,9 @@ package com.blinkback.app.capability
 
 import com.blinkback.app.core.LumaFrame
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // -----------------------------------------------------------------------
 // Records the remote test on one camera: opens it with the torch off,
@@ -21,12 +24,19 @@ fun interface IrFrameSource {
 
 // -----------------------------------------------------------------------
 // Drives the test across cameras. Holds no state between runs.
+//   source       records each camera's frames
+//   dispatcher   where the pixel scan runs; off the main thread by
+//                default, since it reads every pixel of ~90 frames
 // -----------------------------------------------------------------------
-class IrCheckRunner(private val source: IrFrameSource) {
+class IrCheckRunner(
+   private val source: IrFrameSource,
+   private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+) {
 
    // --------------------------------------------------------------------
    // Tests each distinct, non-blank camera id in order and returns the
    // best one, or a capability whose skipReport says why IR is off.
+   // Safe to call from the main thread: analysis runs on dispatcher.
    // Side effect: calls the frame source, which opens cameras.
    // --------------------------------------------------------------------
    suspend fun run(cameraIds: List<String>): IrCapability {
@@ -35,7 +45,9 @@ class IrCheckRunner(private val source: IrFrameSource) {
       for (id in cameraIds.filter { it.isNotBlank() }.distinct()) {
          val frames = recordOrNull(id)
          if (frames == null) failed += id
-         else sightings[id] = IrCheck.analyze(frames)
+         else sightings[id] = withContext(dispatcher) {
+            IrCheck.analyze(frames)
+         }
       }
       return IrCapability.choose(sightings, failed)
    }

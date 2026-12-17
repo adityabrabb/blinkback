@@ -20,19 +20,22 @@ object SyntheticFrames {
    const val TORCH_OFF = 40f
 
    // --------------------------------------------------------------------
-   // A dark frame; when spot is non-null a SPOT_SIZE square at
-   // (SPOT_X, SPOT_Y) has that brightness.
+   // A dark frame; when spot is non-null a size-wide square at
+   // (spotX, SPOT_Y) has that brightness. Parts outside the frame are
+   // left out.
    // --------------------------------------------------------------------
    fun frame(
       spot: Int?,
       background: Int = DARK,
       width: Int = W,
       height: Int = H,
+      spotX: Int = SPOT_X,
+      size: Int = SPOT_SIZE,
    ): LumaFrame {
       val px = ByteArray(width * height) { background.toByte() }
       if (spot != null) {
-         for (y in SPOT_Y until SPOT_Y + SPOT_SIZE) {
-            for (x in SPOT_X until SPOT_X + SPOT_SIZE) {
+         for (y in SPOT_Y until minOf(SPOT_Y + size, height)) {
+            for (x in spotX until minOf(spotX + size, width)) {
                px[y * width + x] = spot.toByte()
             }
          }

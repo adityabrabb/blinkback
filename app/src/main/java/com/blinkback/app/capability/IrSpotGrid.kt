@@ -61,5 +61,17 @@ object IrSpotGrid {
       }
       return out
    }
+
+   // --------------------------------------------------------------------
+   // Dimmest peak one cell reached over the run, for its swing.
+   // --------------------------------------------------------------------
+   fun low(grids: List<IntArray>, cell: Int): Int =
+      grids.minOfOrNull { it[cell] } ?: 0
+
+   // --------------------------------------------------------------------
+   // Brightest peak one cell reached over the run, for its swing.
+   // --------------------------------------------------------------------
+   fun high(grids: List<IntArray>, cell: Int): Int =
+      grids.maxOfOrNull { it[cell] } ?: 0
 }
 // ===== end IrSpotGrid =====

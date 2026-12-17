@@ -1,8 +1,9 @@
 // =======================================================================
 // IrCheckTest.kt
-// The remote test on one camera: a flickering spot is seen; a steady
-// light, nothing, a dim flicker, a one-way change and a whole-frame
-// flicker are not; short or mixed-size runs are handled.
+// The remote test on one camera: a flickering spot is seen, even with
+// bloom across cells; a steady light, nothing, a dim flicker, a one-way
+// change, a whole-frame flicker and hand shake are not; short or
+// mixed-size runs are handled.
 // =======================================================================
 package com.blinkback.app.capability
 
@@ -129,6 +130,45 @@ class IrCheckTest {
       assertTrue(dim > 0f)
       assertTrue(bright > dim)
       assertEquals(1f, bright, 0f)
+   }
+
+   // --------------------------------------------------------------------
+   // A steady bright 3x3 light sliding between two neighbouring cells
+   // with hand shake: one cell darkens as the other brightens.
+   // --------------------------------------------------------------------
+   @Test
+   fun slidingLightIsMoving() {
+      val run = List(frames) { i ->
+         frame(lit, spotX = if (i % 2 == 0) 100 else 116)
+      }
+      assertEquals(IrOutcome.MOVING, IrCheck.analyze(run).outcome)
+   }
+
+   // --------------------------------------------------------------------
+   // A remote LED straddling two cells flashes both together: seen.
+   // --------------------------------------------------------------------
+   @Test
+   fun ledAcrossTwoCellsIsSeen() {
+      val run = List(frames) { i ->
+         frame(if (i % 3 == 0) lit else null, spotX = 110)
+      }
+      assertTrue(IrCheck.analyze(run).seen)
+   }
+
+   // --------------------------------------------------------------------
+   // A long lamp or window edge sliding lights a line of cells, too
+   // tall for an LED: hand shake, not infrared.
+   // --------------------------------------------------------------------
+   @Test
+   fun slidingEdgeLineIsMoving() {
+      val shape = SpotGridShape(cols = 40, rows = 30, cellPx = 16)
+      val line = (5 until 15).map { row -> row * shape.cols + 7 }
+      val grids = List(frames) { i ->
+         IntArray(shape.cells) { c -> if (c in line && i % 2 == 0) lit else 0 }
+      }
+      val s = IrCheck.analyzeGrids(grids, shape)
+      assertEquals(IrOutcome.MOVING, s.outcome)
+      assertFalse(s.seen)
    }
 
    // --------------------------------------------------------------------
