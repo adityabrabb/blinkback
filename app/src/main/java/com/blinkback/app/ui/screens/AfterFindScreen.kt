@@ -39,15 +39,15 @@ import com.blinkback.app.ui.theme.TextStyles
 // -----------------------------------------------------------------------
 @Composable
 fun AfterFindScreen(state: AfterFindState, actions: AfterFindActions) {
-   PosterFrame(backdrop = "रुकिए", kicker = "After a find") {
+   PosterFrame(kicker = "After a find") {
       StampTag(LevelWords.tag(state.level), stampFor(state.level))
       BasicText("At: ${state.where}", style = TextStyles.BODY)
       BasicText(
          buildAnnotatedString {
-            withStyle(SpanStyle(color = Palette.SINDOOR)) {
-               append("Don't touch it.\n")
+            withStyle(SpanStyle(color = Palette.RANI)) {
+               append("DON'T TOUCH IT.\n")
             }
-            append("Step out of its view.")
+            append("STEP OUT OF ITS VIEW.")
          },
          style = TextStyles.HERO,
          modifier = Modifier.semantics { heading() },
@@ -58,7 +58,7 @@ fun AfterFindScreen(state: AfterFindState, actions: AfterFindActions) {
          NumberedStep(step.number) {
             BasicText(step.english, style = TextStyles.BODY)
             if (step.hindi.isNotBlank()) {
-               BasicText(step.hindi, style = TextStyles.BODY_DIM)
+               BasicText(step.hindi, style = TextStyles.HINDI)
             }
          }
       }
@@ -98,18 +98,22 @@ private fun CallButtons(actions: AfterFindActions) {
 }
 
 // -----------------------------------------------------------------------
-// The evidence panel: saved and signed (or not yet), with share and
+// The evidence sheet: saved and signed (or not yet), with share and
 // complaint-draft buttons.
 // -----------------------------------------------------------------------
 @Composable
 private fun Evidence(state: AfterFindState, actions: AfterFindActions) {
-   RuledPanel(rule = Palette.HALDI) {
+   RuledPanel(rule = Palette.FIROZI) {
+      BasicText(
+         "EVIDENCE · SHA-256 · SIGNED ON THIS PHONE",
+         style = TextStyles.KICKER.copy(color = Palette.FIROZI_DEEP),
+      )
       if (state.evidenceSaved) {
-         StampTag("EVIDENCE SAVED · SIGNED", StampKind.HALDI)
+         StampTag("EVIDENCE SAVED · SIGNED", StampKind.GOOD)
       } else {
          StampTag("EVIDENCE NOT SAVED YET", StampKind.OUTLINE)
       }
-      BasicText(state.evidenceNote, style = TextStyles.BODY)
+      BasicText(state.evidenceNote, style = TextStyles.TYPED)
       PosterButton(
          "Share evidence", actions.onShareEvidence, Modifier.fillMaxWidth(),
          enabled = state.evidenceSaved,

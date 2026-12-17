@@ -36,7 +36,7 @@ import com.blinkback.app.ui.theme.TextStyles
 // -----------------------------------------------------------------------
 @Composable
 fun VerdictScreen(state: VerdictState, actions: VerdictActions) {
-   PosterFrame(backdrop = "नतीजा", kicker = "Result") {
+   PosterFrame(kicker = "Finding report") {
       Headline(state)
       state.finds.forEach { FindCard(it) }
       if (LevelWords.isCamera(state.topLevel)) {
@@ -60,8 +60,8 @@ fun VerdictScreen(state: VerdictState, actions: VerdictActions) {
 }
 
 // -----------------------------------------------------------------------
-// Headline in the find's colour (sindoor for a camera, plain paper for
-// lens-like or none, so a lens-like glint never wears a lock's haldi)
+// Headline in the find's colour (rani for a camera, plain chuna for
+// lens-like or none, so a lens-like glint never wears a lens's rani)
 // with the level stamp so the words carry it too. Announced politely
 // when the screen opens.
 // -----------------------------------------------------------------------
@@ -82,11 +82,11 @@ private fun Headline(state: VerdictState) {
 }
 
 // -----------------------------------------------------------------------
-// Headline colour per level. Large display type, so sindoor on kajal
-// clears the 3:1 large-text contrast bar.
+// Headline colour per level. Large display type: rani on raat clears
+// 4.5:1 anyway.
 // -----------------------------------------------------------------------
 private fun headlineColour(level: LockLevel): Color = when (level) {
-   LockLevel.CONFIRMED, LockLevel.LOCKED -> Palette.SINDOOR
-   LockLevel.LENS_LIKE, LockLevel.NONE -> Palette.PAPER
+   LockLevel.CONFIRMED, LockLevel.LOCKED -> Palette.RANI
+   LockLevel.LENS_LIKE, LockLevel.NONE -> Palette.CHUNA
 }
 // ===== end VerdictScreen =====

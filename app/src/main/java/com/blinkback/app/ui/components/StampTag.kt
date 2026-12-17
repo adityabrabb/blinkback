@@ -21,15 +21,18 @@ import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// Stamp looks, each a fill and ink that clear 4.5:1.
-//   HALDI     good news or a lock: kajal on haldi
-//   SINDOOR   a find or a miss: paper on deep sindoor
-//   OUTLINE   neutral (skipped, not run): paper on kajal, dim edge
+// Stamp looks, each a fill and ink that clear 4.5:1 on both raat and
+// chuna paper.
+//   GOOD      a check passed, a spot clear: raat on firozi
+//   LENS      a lens (locked or confirmed): raat on rani
+//   NOTE      skipped or "check by hand": raat on genda
+//   OUTLINE   neutral (not run): chuna on raat, mist edge
 // -----------------------------------------------------------------------
 enum class StampKind(val fill: Color, val ink: Color, val edge: Color) {
-   HALDI(Palette.HALDI, Palette.KAJAL, Palette.KAJAL),
-   SINDOOR(Palette.SINDOOR_DEEP, Palette.PAPER, Palette.SINDOOR_DEEP),
-   OUTLINE(Palette.KAJAL, Palette.PAPER, Palette.DIM),
+   GOOD(Palette.FIROZI, Palette.RAAT, Palette.RAAT),
+   LENS(Palette.RANI, Palette.RAAT, Palette.RAAT),
+   NOTE(Palette.GENDA, Palette.RAAT, Palette.RAAT),
+   OUTLINE(Palette.RAAT, Palette.CHUNA, Palette.MIST),
 }
 
 // -----------------------------------------------------------------------
@@ -56,12 +59,12 @@ fun StampTag(
 
 // -----------------------------------------------------------------------
 // The stamp kind for a lock level, matching the ring colours so a level
-// looks the same on every screen: confirmed sindoor, locked haldi,
-// lens-like and nothing plain.
+// looks the same on every screen: a lens is rani, lens-like is genda
+// ("check by hand"), nothing is plain.
 // -----------------------------------------------------------------------
 fun stampFor(level: LockLevel): StampKind = when (level) {
-   LockLevel.CONFIRMED -> StampKind.SINDOOR
-   LockLevel.LOCKED -> StampKind.HALDI
-   LockLevel.LENS_LIKE, LockLevel.NONE -> StampKind.OUTLINE
+   LockLevel.CONFIRMED, LockLevel.LOCKED -> StampKind.LENS
+   LockLevel.LENS_LIKE -> StampKind.NOTE
+   LockLevel.NONE -> StampKind.OUTLINE
 }
 // ===== end StampTag =====

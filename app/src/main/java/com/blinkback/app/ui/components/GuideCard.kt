@@ -35,12 +35,15 @@ fun GuideCard(
    lighting: LightingHint,
    modifier: Modifier = Modifier,
 ) {
-   RuledPanel(rule = Palette.HALDI, modifier = modifier) {
-      BasicText(stepLabel.uppercase(), style = TextStyles.KICKER)
-      BasicText(spot, style = TextStyles.TITLE)
+   RuledPanel(rule = Palette.RANI, modifier = modifier) {
+      BasicText(
+         stepLabel.uppercase(),
+         style = TextStyles.KICKER.copy(color = Palette.FIROZI_DEEP),
+      )
+      BasicText(spot.uppercase(), style = TextStyles.PAPER_TITLE)
       BasicText(
          instruction,
-         style = TextStyles.BODY,
+         style = TextStyles.PAPER_BODY,
          modifier = Modifier.semantics {
             liveRegion = LiveRegionMode.Polite
          },
@@ -52,19 +55,19 @@ fun GuideCard(
 }
 
 // -----------------------------------------------------------------------
-// The lighting hint with a stamp. Too bright is sindoor (act now); the
-// softer "dim is best" is haldi.
+// The lighting hint with a stamp. Too bright is rani (act now); the
+// softer "dim is best" is genda.
 // -----------------------------------------------------------------------
 @Composable
 private fun LightingLine(hint: LightingHint) {
-   val kind = if (hint == LightingHint.TOO_BRIGHT) StampKind.SINDOOR
-   else StampKind.HALDI
+   val kind = if (hint == LightingHint.TOO_BRIGHT) StampKind.LENS
+   else StampKind.NOTE
    Row(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(Space.S),
    ) {
       StampTag("LIGHT", kind)
-      BasicText(hint.text, style = TextStyles.BODY)
+      BasicText(hint.text, style = TextStyles.PAPER_BODY)
    }
 }
 // ===== end GuideCard =====

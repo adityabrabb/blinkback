@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlinkBack · B + C in A colours</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Yatra+One&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Special+Elite&family=Oswald:wght@500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--raat:#1d0f2b;--rani:#ff2e88;--genda:#ffb81c;--firozi:#2ee6d6;--chuna:#fff3d6}
+body{width:1920px;background:var(--raat);color:var(--chuna);font-family:'Courier Prime',monospace}
+.top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;padding:40px 48px 30px;border-bottom:4px solid var(--genda)}
+h1{font:700 76px/.92 'Chakra Petch';color:var(--firozi);letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--rani)}
+.recipe{font:17px/1.45 'Courier Prime';color:var(--chuna)}
+.recipe b{color:var(--genda)}
+.row{display:grid;grid-template-columns:600px 1fr;gap:44px;padding:30px 48px}
+.lab{font:700 12px/1 'JetBrains Mono';letter-spacing:.2em;color:var(--firozi);margin:20px 0 10px;text-transform:uppercase}
+.pal{display:flex;height:110px}
+.sw{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;font:700 11px/1.25 'JetBrains Mono'}
+.sw b{font-size:12px}
+.spec span{display:block;margin:4px 0}
+.parts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{font:700 21px/1 Oswald;text-transform:uppercase;letter-spacing:.06em;background:var(--rani);color:var(--chuna);padding:15px 20px;box-shadow:5px 5px 0 var(--genda)}
+.btn2{font:700 17px/1 'JetBrains Mono';color:var(--firozi);border:2px solid var(--firozi);padding:13px 16px;letter-spacing:.08em}
+.stamp{font:700 22px/1 Oswald;text-transform:uppercase;color:var(--rani);border:4px solid var(--rani);padding:8px 14px;transform:rotate(-7deg);letter-spacing:.08em}
+.tag{font:700 13px 'Courier Prime';background:var(--chuna);color:var(--raat);padding:8px 12px;border-radius:3px 14px 14px 3px}
+.phones{display:flex;gap:26px;align-items:flex-start}
+.ph{width:270px;height:570px;border-radius:32px;padding:10px;background:#000;box-shadow:0 16px 44px rgba(0,0,0,.55)}
+.scr{width:100%;height:100%;border-radius:23px;overflow:hidden;position:relative}
+.cap{font:700 12px/1 'JetBrains Mono';letter-spacing:.16em;margin-top:12px;text-align:center;color:var(--genda)}
+.rules{font:16px/1.5 'Courier Prime';color:var(--chuna);margin-top:6px}
+.rules li{margin-left:20px}
+.foot{padding:22px 48px;border-top:4px solid var(--genda);font:700 18px 'JetBrains Mono';color:var(--genda);display:flex;justify-content:space-between}
+.foot span{color:var(--chuna);font-weight:400}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>B + C LAYOUT<br><em>IN A COLOURS</em></h1>
+  <p class="recipe"><b>Sweep</b> = B's night-vision viewfinder: edge-to-edge camera, crosshair lock ring, live numbers.<br>
+  <b>Setup · Verdict · After-find</b> = C's case file: typed form lines, stamps, evidence tags, the complaint as the screen.<br>
+  <b>Colour</b> = A's painted palette: raat night, rani pink, genda marigold, firozi turquoise, chuna paper.</p>
+</div>
+
+<div class="row">
+<div>
+  <div class="lab">Palette · from A</div>
+  <div class="pal">
+    <div class="sw" style="background:#1d0f2b;color:#fff3d6;border:1px solid #4a3560"><b>Raat</b>#1D0F2B · base</div>
+    <div class="sw" style="background:#ff2e88;color:#fff"><b>Rani</b>#FF2E88 · lock, stamps</div>
+    <div class="sw" style="background:#ffb81c;color:#1d0f2b"><b>Genda</b>#FFB81C · numbers</div>
+    <div class="sw" style="background:#2ee6d6;color:#1d0f2b"><b>Firozi</b>#2EE6D6 · passed</div>
+    <div class="sw" style="background:#fff3d6;color:#1d0f2b"><b>Chuna</b>#FFF3D6 · paper</div>
+  </div>
+  <div class="lab">Type · B + C</div>
+  <div class="spec">
+    <span style="font:700 50px/1 'Chakra Petch';color:#2ee6d6">LOCK 04</span>
+    <span style="font:700 44px/1 Oswald;text-transform:uppercase;color:#ffb81c">CASE 007 · EXHIBIT A</span>
+    <span style="font:28px/1.1 'Special Elite';color:#ff2e88">Room 304, bed</span>
+    <span style="font:700 16px 'JetBrains Mono';color:#fff3d6">Numbers · JetBrains Mono &nbsp; Body · Courier Prime</span>
+    <span style="font:28px/1.2 'Yatra One';color:#2ee6d6">लेंस मिला · हाथ मत लगाइए</span>
+  </div>
+  <div class="lab">Parts</div>
+  <div class="parts">
+    <span class="btn">Open new case</span>
+    <span class="btn2">[ SKIP SPOT ]</span>
+    <span class="stamp">Lens found</span>
+    <span class="tag">● TAG 001 · SHA-256 ✔</span>
+    <svg width="84" height="84" viewBox="0 0 90 90"><circle cx="45" cy="45" r="34" fill="none" stroke="#ff2e88" stroke-width="3"/><path d="M45 3v16M45 71v16M3 45h16M71 45h16" stroke="#ff2e88" stroke-width="4"/><circle cx="45" cy="45" r="4" fill="#fff3d6"/></svg>
+  </div>
+  <div class="lab">Rules</div>
+  <ul class="rules">
+    <li>Paper (chuna) cards only for what you read; the camera stays dark.</li>
+    <li>Rani pink means a lens. Nothing else uses it.</li>
+    <li>Firozi = check passed, genda = skipped or a number.</li>
+    <li>Every count and time is set in mono so it never jumps.</li>
+  </ul>
+</div>
+
+<div>
+  <div class="lab">Screens</div>
+  <div class="phones">
+
+  <!-- SETUP: case intake -->
+  <div><div class="ph"><div class="scr" style="background:#1d0f2b">
+    <svg viewBox="0 0 250 550" style="position:absolute;inset:0">
+      <text x="16" y="34" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#2ee6d6">BLINKBACK · OFFLINE</text>
+      <text x="16" y="74" font-family="Oswald" font-weight="700" font-size="30" fill="#ffb81c">NEW CASE</text>
+      <text x="16" y="96" font-family="Courier Prime" font-size="11" fill="#fff3d6">No internet. Nothing leaves this phone.</text>
+      <g transform="translate(12,116)">
+        <rect width="226" height="388" fill="#fff3d6"/>
+        <g stroke="rgba(29,15,43,.12)"><line x1="0" y1="64" x2="226" y2="64"/><line x1="0" y1="164" x2="226" y2="164"/><line x1="0" y1="264" x2="226" y2="264"/></g>
+        <text x="12" y="26" font-family="Oswald" font-weight="700" font-size="15" fill="#1d0f2b">1. CAMERA</text>
+        <text x="12" y="46" font-family="Courier Prime" font-size="10" fill="#1d0f2b">Sees the torch glint.</text>
+        <g transform="rotate(-6 180 36)"><rect x="146" y="22" width="70" height="26" fill="none" stroke="#2ee6d6" stroke-width="3"/><text x="181" y="40" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="13" fill="#1a9e94">ALLOWED</text></g>
+        <text x="12" y="90" font-family="Oswald" font-weight="700" font-size="15" fill="#1d0f2b">2. TORCH TEST</text>
+        <text x="12" y="110" font-family="Courier Prime" font-size="10" fill="#1d0f2b">3 s: how fast can it blink?</text>
+        <rect x="12" y="122" width="120" height="28" fill="#1d0f2b"/><text x="72" y="141" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="12" fill="#fff3d6">RUN TEST</text>
+        <text x="186" y="141" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#c98a00">NOT RUN</text>
+        <text x="12" y="190" font-family="Oswald" font-weight="700" font-size="15" fill="#1d0f2b">3. INFRARED</text>
+        <text x="12" y="210" font-family="Courier Prime" font-size="10" fill="#1d0f2b">Point a TV remote, press a key.</text>
+        <rect x="12" y="222" width="120" height="28" fill="none" stroke="#1d0f2b" stroke-width="2"/><text x="72" y="241" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="12" fill="#1d0f2b">RUN CHECK</text>
+        <text x="12" y="290" font-family="Oswald" font-weight="700" font-size="15" fill="#1d0f2b">4. FLASHING LIGHT</text>
+        <text x="12" y="310" font-family="Courier Prime" font-size="10" fill="#1d0f2b">The torch flashes fast. Slow</text>
+        <text x="12" y="324" font-family="Courier Prime" font-size="10" fill="#1d0f2b">flash is safer for epilepsy.</text>
+        <rect x="160" y="300" width="50" height="24" rx="12" fill="#1d0f2b"/><circle cx="198" cy="312" r="9" fill="#2ee6d6"/>
+      </g>
+      <rect x="12" y="514" width="226" height="0" fill="none"/>
+      <rect x="12" y="508" width="226" height="0"/>
+    </svg>
+    <div style="position:absolute;left:12px;right:12px;bottom:14px;background:#ff2e88;color:#fff3d6;font:700 15px/1 Oswald;letter-spacing:.06em;text-align:center;padding:12px 0;box-shadow:4px 4px 0 #ffb81c">OPEN NEW CASE →</div>
+  </div></div><div class="cap">SETUP · CASE INTAKE</div></div>
+
+  <!-- SWEEP: viewfinder -->
+  <div><div class="ph"><div class="scr" style="background:radial-gradient(circle at 58% 44%,#3b2a46,#120a1a 70%)">
+    <svg viewBox="0 0 250 550" style="position:absolute;inset:0">
+      <g font-family="JetBrains Mono" font-size="11" font-weight="700">
+        <text x="14" y="26" fill="#fff3d6">CASE 007 · BED 2/6</text><text x="178" y="26" fill="#ffb81c">29.8 FPS</text>
+        <text x="14" y="44" fill="#ff2e88">● TORCH 8 Hz</text><text x="178" y="44" fill="#2ee6d6">DIMMED</text>
+      </g>
+      <circle cx="146" cy="236" r="40" fill="none" stroke="#ff2e88" stroke-width="3"/>
+      <path d="M146 182v20M146 270v20M92 236h20M180 236h20" stroke="#ff2e88" stroke-width="4"/>
+      <circle cx="146" cy="236" r="4" fill="#fff3d6"/>
+      <rect x="182" y="190" width="56" height="20" fill="#ff2e88"/>
+      <text x="210" y="204" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#fff3d6">B 0.92</text>
+      <circle cx="64" cy="360" r="15" fill="none" stroke="#2ee6d6" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="84" y="364" font-family="JetBrains Mono" font-size="9" fill="#2ee6d6">B 0.31</text>
+      <g transform="translate(0,440)">
+        <rect width="250" height="110" fill="#fff3d6"/>
+        <text x="14" y="28" font-family="Oswald" font-weight="700" font-size="19" fill="#1d0f2b">STEP ONE HAND-WIDTH ASIDE</text>
+        <text x="14" y="48" font-family="Courier Prime" font-size="11" fill="#1d0f2b">Keep the ring in view. Does it stay put?</text>
+        <rect x="14" y="62" width="222" height="10" fill="#1d0f2b"/><rect x="14" y="62" width="150" height="10" fill="#ff2e88"/>
+        <text x="14" y="94" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#1d0f2b">COVER 68%   PAIRS 4/4   [SKIP]</text>
+      </g>
+    </svg>
+  </div></div><div class="cap">SWEEP · VIEWFINDER</div></div>
+
+  <!-- VERDICT: finding report -->
+  <div><div class="ph"><div class="scr" style="background:#fff3d6">
+    <svg viewBox="0 0 250 550" style="position:absolute;inset:0">
+      <rect width="250" height="56" fill="#1d0f2b"/>
+      <text x="14" y="24" font-family="JetBrains Mono" font-weight="700" font-size="10" fill="#2ee6d6">FINDING REPORT · CASE 007</text>
+      <text x="14" y="46" font-family="Oswald" font-weight="700" font-size="18" fill="#ffb81c">ROOM 304 · BED</text>
+      <rect x="14" y="70" width="100" height="78" fill="#1d0f2b"/><circle cx="64" cy="109" r="4" fill="#fff3d6"/><circle cx="64" cy="109" r="16" fill="none" stroke="#ff2e88" stroke-width="2.5"/>
+      <g font-family="JetBrains Mono" font-size="10" fill="#1d0f2b">
+        <text x="124" y="86">DIST  ~1.2 m</text><text x="124" y="102">LOCK  11.4 s</text><text x="124" y="118">TIME  23:41</text><text x="124" y="134">TAG   001</text>
+      </g>
+      <g font-family="Courier Prime" font-weight="700" font-size="11.5">
+        <text x="14" y="180" fill="#1d0f2b">1. Blinks with torch ..... <tspan fill="#1a9e94">✔</tspan></text>
+        <text x="14" y="200" fill="#1d0f2b">2. Point-sized ........... <tspan fill="#1a9e94">✔</tspan></text>
+        <text x="14" y="220" fill="#1d0f2b">3. Stays pinned .......... <tspan fill="#1a9e94">✔</tspan></text>
+        <text x="14" y="240" fill="#1d0f2b">4. Lens model ......... <tspan fill="#c98a00">0.88</tspan></text>
+        <text x="14" y="260" fill="#8a7a6a">5. IR glow ....... skipped</text>
+        <text x="14" y="280" fill="#8a7a6a">6. Radio ......... nothing</text>
+      </g>
+      <g transform="rotate(-9 140 330)"><rect x="54" y="304" width="170" height="54" fill="none" stroke="#ff2e88" stroke-width="5"/>
+      <text x="139" y="342" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="28" fill="#ff2e88">LENS FOUND</text></g>
+      <text x="14" y="408" font-family="Special Elite" font-size="13" fill="#1d0f2b">Never says "room safe": it lists</text>
+      <text x="14" y="426" font-family="Special Elite" font-size="13" fill="#1d0f2b">what ran and what did not.</text>
+      <rect x="14" y="460" width="222" height="56" fill="#ff2e88"/>
+      <text x="125" y="494" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="18" fill="#fff3d6">WHAT TO DO NOW →</text>
+    </svg>
+  </div></div><div class="cap">VERDICT · REPORT</div></div>
+
+  <!-- AFTER FIND: complaint -->
+  <div><div class="ph"><div class="scr" style="background:#1d0f2b">
+    <svg viewBox="0 0 250 550" style="position:absolute;inset:0">
+      <text x="16" y="36" font-family="Oswald" font-weight="700" font-size="26" fill="#ff2e88">STAY SAFE FIRST</text>
+      <g font-family="Courier Prime" font-weight="700" font-size="12" fill="#fff3d6">
+        <text x="16" y="70"><tspan fill="#ffb81c">01</tspan>  Don't touch it.</text>
+        <text x="16" y="92"><tspan fill="#ffb81c">02</tspan>  Don't tell the staff.</text>
+        <text x="16" y="114"><tspan fill="#ffb81c">03</tspan>  Step out of the room.</text>
+        <text x="16" y="136"><tspan fill="#ffb81c">04</tspan>  Call 112 or 181.</text>
+      </g>
+      <text x="16" y="160" font-family="Yatra One" font-size="15" fill="#2ee6d6">हाथ मत लगाइए · बाहर निकलिए</text>
+      <rect x="14" y="178" width="106" height="52" fill="#ff2e88"/><text x="67" y="210" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="19" fill="#fff3d6">112</text>
+      <rect x="130" y="178" width="106" height="52" fill="none" stroke="#ff2e88" stroke-width="3"/><text x="183" y="210" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="19" fill="#ff2e88">181</text>
+      <g transform="translate(14,250)">
+        <rect width="222" height="210" fill="#fff3d6"/>
+        <text x="10" y="22" font-family="JetBrains Mono" font-weight="700" font-size="9" fill="#1d0f2b">COMPLAINT DRAFT · BNS §77 · IT §66E</text>
+        <g font-family="Special Elite" font-size="10.5" fill="#1d0f2b">
+          <text x="10" y="46">To the Station House Officer,</text>
+          <text x="10" y="64">On 17-12-2026 at 23:41 I found</text>
+          <text x="10" y="82">a hidden camera lens in Room 304,</text>
+          <text x="10" y="100">aimed at the bed. The signed</text>
+          <text x="10" y="118">evidence folder is attached ...</text>
+        </g>
+        <rect x="10" y="140" width="200" height="22" fill="none" stroke="#1d0f2b" stroke-dasharray="3 3"/>
+        <text x="16" y="155" font-family="JetBrains Mono" font-size="9" fill="#1d0f2b">● 3 photos · blink clip · signed ✔</text>
+        <rect x="10" y="172" width="200" height="28" fill="#1d0f2b"/><text x="110" y="191" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="12" fill="#2ee6d6">SHARE EVIDENCE + COMPLAINT</text>
+      </g>
+    </svg>
+  </div></div><div class="cap">AFTER FIND · COMPLAINT</div></div>
+
+  </div>
+</div>
+</div>
+<div class="foot">If this is right, I rebuild the 5 Compose screens in this style <span>Reply "go" or say what to change</span></div>
+</body>
+</html>

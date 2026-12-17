@@ -39,7 +39,7 @@ import com.blinkback.app.ui.theme.TextStyles
 // -----------------------------------------------------------------------
 @Composable
 fun TestTableScreen(state: TestTableState, actions: TestTableActions) {
-   PosterFrame(backdrop = "जाँच", kicker = "Test table") {
+   PosterFrame(kicker = "Case log · test table") {
       BasicText(
          "Every run.\nMisses too.",
          style = TextStyles.HERO,
@@ -68,20 +68,22 @@ fun TestTableScreen(state: TestTableState, actions: TestTableActions) {
 @Composable
 private fun BarCard(line: BarLine) {
    val (rule, kind) = when (line.status) {
-      BarStatus.PASS -> Pair(Palette.HALDI, StampKind.HALDI)
-      BarStatus.MISS -> Pair(Palette.SINDOOR, StampKind.SINDOOR)
-      BarStatus.TOO_FEW_RUNS -> Pair(Palette.DIM, StampKind.OUTLINE)
+      BarStatus.PASS -> Pair(Palette.FIROZI, StampKind.GOOD)
+      BarStatus.MISS -> Pair(Palette.RANI, StampKind.LENS)
+      BarStatus.TOO_FEW_RUNS -> Pair(Palette.GENDA, StampKind.NOTE)
    }
    RuledPanel(rule, Modifier.semantics(mergeDescendants = true) {}) {
-      BasicText(line.label, style = TextStyles.BODY)
+      BasicText(line.label, style = TextStyles.PAPER_BODY)
       Row(
          verticalAlignment = Alignment.CenterVertically,
          horizontalArrangement = Arrangement.spacedBy(Space.M),
       ) {
-         BasicText("${line.count} / ${line.runs}", style = TextStyles.TITLE)
+         BasicText(
+            "${line.count} / ${line.runs}", style = TextStyles.PAPER_TITLE,
+         )
          StampTag(line.status.text, kind)
       }
-      BasicText(line.target, style = TextStyles.BODY_DIM)
+      BasicText(line.target, style = TextStyles.PAPER_DIM)
    }
 }
 
@@ -91,8 +93,8 @@ private fun BarCard(line: BarLine) {
 // -----------------------------------------------------------------------
 @Composable
 private fun RunRow(run: TestRun) {
-   val kind = if (TestRunWords.isGood(run)) StampKind.HALDI
-   else StampKind.SINDOOR
+   val kind = if (TestRunWords.isGood(run)) StampKind.GOOD
+   else StampKind.LENS
    Column(
       Modifier
          .fillMaxWidth()
@@ -114,7 +116,7 @@ private fun RunRow(run: TestRun) {
       BasicText(
          "${TestRunWords.distance(run)} · lights " +
             "${TestRunWords.lights(run)} · lock ${TestRunWords.time(run)}",
-         style = TextStyles.READING.copy(color = Palette.DIM),
+         style = TextStyles.READING.copy(color = Palette.MIST),
       )
    }
 }

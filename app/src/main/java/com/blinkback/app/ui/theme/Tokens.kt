@@ -1,8 +1,8 @@
 // =======================================================================
 // Tokens.kt
 // The one place colours, sizes and timings live. Screens use these
-// names, never raw values. Palette is the pitch deck's:
-// kajal black, haldi yellow, sindoor red, paper.
+// names, never raw values. Palette is the painted-sign set: raat
+// night, rani pink, genda marigold, firozi turquoise, chuna paper.
 // =======================================================================
 package com.blinkback.app.ui.theme
 
@@ -11,22 +11,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // -----------------------------------------------------------------------
-// Colours.
+// Colours. Each has one job, so a colour always means the same thing.
+// Contrast is checked for the pairs used: text on RAAT, text on CHUNA
+// paper (the *_DEEP inks), and RAAT text on RANI, GENDA and FIROZI.
 // -----------------------------------------------------------------------
 object Palette {
-   val KAJAL = Color(0xFF121012)     // background
-   val HALDI = Color(0xFFFFC21A)     // the lock ring, anything you press
-   val SINDOOR = Color(0xFFE8341C)   // a find, danger, the lens dot
-   val PAPER = Color(0xFFF2EADB)     // body text on dark
-   val DIM = Color(0xFF9A9088)       // secondary text
-   val PANEL = Color(0xFF1E1A1C)     // raised panels on kajal
-   val SINDOOR_DEEP = Color(0xFFC4280F) // fill behind paper text, 4.5:1
-   val HALDI_GHOST = Color(0x1FFFC21A)  // backdrop; text over it stays 3:1
+   val RAAT = Color(0xFF1D0F2B)        // night: the ground, ink on fills
+   val PLUM = Color(0xFF2C1A3F)        // raised strips on raat
+   val RANI = Color(0xFFFF2E88)        // a lens: rings, lock stamps, CTA
+   val GENDA = Color(0xFFFFB81C)       // numbers, skipped, kickers
+   val FIROZI = Color(0xFF2EE6D6)      // a check passed, secondary taps
+   val CHUNA = Color(0xFFFFF3D6)       // paper: cards you read; text
+   val MIST = Color(0xFFBFAFCB)        // secondary text on raat (8:1)
+   val INK_DIM = Color(0xFF5B4A6B)     // secondary text on chuna (7:1)
+   val RANI_DEEP = Color(0xFFC20058)   // rani text on chuna (5:1)
+   val FIROZI_DEEP = Color(0xFF0B6E66) // firozi text on chuna (5:1)
+   val GENDA_DEEP = Color(0xFF8A5A00)  // genda text on chuna (5:1)
 }
 
-// -----------------------------------------------------------------------
-// Spacing and sizes.
-// -----------------------------------------------------------------------
 object Space {
    val XS = 4.dp
    val S = 8.dp

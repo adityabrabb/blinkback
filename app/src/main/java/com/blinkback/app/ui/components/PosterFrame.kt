@@ -1,8 +1,7 @@
 // =======================================================================
 // PosterFrame.kt
-// The page every scrolling screen sits on: kajal ground, one giant
-// hand-painted Hindi word bleeding off the right edge like a wall
-// poster, a mono masthead, then the screen's own content.
+// The page every scrolling screen sits on: raat ground, the case-file
+// masthead (brand chip, screen name, "offline"), then the content.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -23,34 +21,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.blinkback.app.ui.theme.Dims
 import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// A full screen with backdrop word, masthead and scrolling content.
-//   backdrop   the Hindi word painted behind (decoration, not read out)
+// A full screen with masthead and scrolling content.
 //   kicker     the masthead text after the brand, e.g. "SETUP"
 // -----------------------------------------------------------------------
 @Composable
 fun PosterFrame(
-   backdrop: String,
    kicker: String,
    content: @Composable ColumnScope.() -> Unit,
 ) {
    Box(
       Modifier
          .fillMaxSize()
-         .background(Palette.KAJAL)
+         .background(Palette.RAAT)
          .clipToBounds(),
    ) {
-      BackdropWord(backdrop)
       Column(
          Modifier
             .fillMaxSize()
@@ -65,7 +57,7 @@ fun PosterFrame(
 }
 
 // -----------------------------------------------------------------------
-// The brand strip: "BLINKBACK" on haldi, then the screen's kicker.
+// The brand strip: "BLINKBACK" on genda, then the screen's kicker.
 // -----------------------------------------------------------------------
 @Composable
 fun Masthead(kicker: String) {
@@ -76,9 +68,9 @@ fun Masthead(kicker: String) {
    ) {
       BasicText(
          "BLINKBACK",
-         style = TextStyles.KICKER.copy(color = Palette.KAJAL),
+         style = TextStyles.KICKER.copy(color = Palette.RAAT),
          modifier = Modifier
-            .background(Palette.HALDI)
+            .background(Palette.GENDA)
             .padding(horizontal = Space.S, vertical = Space.XS),
       )
       BasicText(
@@ -91,21 +83,4 @@ fun Masthead(kicker: String) {
    }
 }
 
-// -----------------------------------------------------------------------
-// The giant tilted word behind everything. Hidden from TalkBack: it is
-// texture, and every screen says the same thing in words.
-// -----------------------------------------------------------------------
-@Composable
-private fun BackdropWord(word: String) {
-   BasicText(
-      word,
-      style = TextStyles.DEVANAGARI_BACKDROP,
-      softWrap = false,
-      maxLines = 1,
-      modifier = Modifier
-         .offset(x = Dims.BACKDROP_SHIFT, y = Space.XL)
-         .rotate(Dims.BACKDROP_TILT_DEG)
-         .clearAndSetSemantics {},
-   )
-}
 // ===== end PosterFrame =====

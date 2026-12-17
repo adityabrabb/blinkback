@@ -1,10 +1,11 @@
 // =======================================================================
 // LockRing.kt
-// The lock ring drawn over a glint: four corner brackets and a circle.
-//   LOCKED      haldi brackets, dashed haldi circle
-//   CONFIRMED   sindoor brackets, solid sindoor circle, filled, dot
-//   LENS_LIKE   dim brackets, dashed dim circle ("check by hand")
-// Every stroke sits on a wider kajal stroke so it reads on any preview.
+// The lock ring drawn over a glint: a viewfinder crosshair, four ticks
+// and a circle.
+//   LOCKED      rani ticks, solid rani circle
+//   CONFIRMED   rani ticks, solid rani circle, filled, chuna dot
+//   LENS_LIKE   genda ticks, dashed genda circle ("check by hand")
+// Every stroke sits on a wider raat stroke so it reads on any preview.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -23,7 +24,7 @@ import com.blinkback.app.ui.theme.Space
 
 // ----- Circle radius as a share of half the ring box.
 private const val CIRCLE_SHARE = 0.62f
-// ----- The kajal under-stroke is this many times the colour stroke.
+// ----- The raat under-stroke is this many times the colour stroke.
 private const val UNDER_STROKE = 2.2f
 
 // -----------------------------------------------------------------------
@@ -35,9 +36,9 @@ enum class RingStyle(
    val dashed: Boolean,
    val filled: Boolean,
 ) {
-   CONFIRMED(Palette.SINDOOR, dashed = false, filled = true),
-   LOCKED(Palette.HALDI, dashed = true, filled = false),
-   LENS_LIKE(Palette.DIM, dashed = true, filled = false),
+   CONFIRMED(Palette.RANI, dashed = false, filled = true),
+   LOCKED(Palette.RANI, dashed = false, filled = false),
+   LENS_LIKE(Palette.GENDA, dashed = true, filled = false),
    NONE(Color.Transparent, dashed = false, filled = false);
 
    companion object {
@@ -64,29 +65,27 @@ fun LockRing(level: LockLevel, modifier: Modifier = Modifier) {
    Canvas(modifier) {
       if (style == RingStyle.NONE) return@Canvas
       val stroke = Space.RING_STROKE.toPx()
-      drawBrackets(Palette.KAJAL, stroke * UNDER_STROKE)
-      drawBrackets(style.color, stroke)
+      drawTicks(Palette.RAAT, stroke * UNDER_STROKE)
+      drawTicks(style.color, stroke)
       drawCircleMark(style, stroke)
    }
 }
 
 // -----------------------------------------------------------------------
-// Four L-shaped corner brackets at the corners of the box.
+// Four crosshair ticks, from just outside the circle to the box edge,
+// one on each side.
 // -----------------------------------------------------------------------
-private fun DrawScope.drawBrackets(color: Color, width: Float) {
-   val arm = Dims.RING_BRACKET.toPx()
-   val w = size.width
-   val h = size.height
-   val inset = width / 2f
-   val corners = listOf(
-      Triple(Offset(inset, inset), 1f, 1f),
-      Triple(Offset(w - inset, inset), -1f, 1f),
-      Triple(Offset(inset, h - inset), 1f, -1f),
-      Triple(Offset(w - inset, h - inset), -1f, -1f),
-   )
-   for ((c, dx, dy) in corners) {
-      drawLine(color, c, Offset(c.x + dx * arm, c.y), width)
-      drawLine(color, c, Offset(c.x, c.y + dy * arm), width)
+private fun DrawScope.drawTicks(color: Color, width: Float) {
+   val c = center
+   val outer = size.minDimension / 2f
+   val inner = outer - Dims.RING_TICK.toPx()
+   for ((dx, dy) in listOf(1f to 0f, -1f to 0f, 0f to 1f, 0f to -1f)) {
+      drawLine(
+         color,
+         Offset(c.x + dx * inner, c.y + dy * inner),
+         Offset(c.x + dx * outer, c.y + dy * outer),
+         width,
+      )
    }
 }
 
@@ -106,12 +105,12 @@ private fun DrawScope.drawCircleMark(style: RingStyle, width: Float) {
       drawCircle(style.color.copy(alpha = Dims.RING_FILL_ALPHA), radius)
    }
    drawCircle(
-      Palette.KAJAL, radius,
+      Palette.RAAT, radius,
       style = Stroke(width * UNDER_STROKE, pathEffect = effect),
    )
    drawCircle(style.color, radius, style = Stroke(width, pathEffect = effect))
    if (style.filled) {
-      drawCircle(Palette.PAPER, Dims.RING_DOT.toPx() / 2f)
+      drawCircle(Palette.CHUNA, Dims.RING_DOT.toPx() / 2f)
    }
 }
 // ===== end LockRing =====

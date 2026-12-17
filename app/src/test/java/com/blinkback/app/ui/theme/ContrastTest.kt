@@ -38,16 +38,20 @@ class ContrastTest {
    }
 
    // --------------------------------------------------------------------
-   // Body and dim text on the page and on panels.
+   // Text on the raat page and on chuna paper cards.
    // --------------------------------------------------------------------
    @Test
    fun bodyText() {
-      check("paper/kajal", Palette.PAPER, Palette.KAJAL, normal)
-      check("dim/kajal", Palette.DIM, Palette.KAJAL, normal)
-      check("paper/panel", Palette.PAPER, Palette.PANEL, normal)
-      check("dim/panel", Palette.DIM, Palette.PANEL, normal)
-      check("haldi/kajal", Palette.HALDI, Palette.KAJAL, normal)
-      check("haldi/panel", Palette.HALDI, Palette.PANEL, normal)
+      check("chuna/raat", Palette.CHUNA, Palette.RAAT, normal)
+      check("mist/raat", Palette.MIST, Palette.RAAT, normal)
+      check("genda/raat", Palette.GENDA, Palette.RAAT, normal)
+      check("firozi/raat", Palette.FIROZI, Palette.RAAT, normal)
+      check("rani/raat", Palette.RANI, Palette.RAAT, normal)
+      check("raat/chuna", Palette.RAAT, Palette.CHUNA, normal)
+      check("ink dim/chuna", Palette.INK_DIM, Palette.CHUNA, normal)
+      check("rani deep/chuna", Palette.RANI_DEEP, Palette.CHUNA, normal)
+      check("firozi deep/chuna", Palette.FIROZI_DEEP, Palette.CHUNA, normal)
+      check("genda deep/chuna", Palette.GENDA_DEEP, Palette.CHUNA, normal)
    }
 
    // --------------------------------------------------------------------
@@ -58,20 +62,20 @@ class ContrastTest {
       ButtonKind.entries.forEach {
          check("button $it", it.ink, it.fill, normal)
       }
-      check("button disabled", Palette.DIM, Palette.KAJAL, normal)
+      check("button disabled", Palette.MIST, Palette.RAAT, normal)
       StampKind.entries.forEach {
          check("stamp $it", it.ink, it.fill, normal)
       }
    }
 
    // --------------------------------------------------------------------
-   // Sindoor is only used for large headlines and ring strokes, which
-   // need 3:1.
+   // Rings and the coverage meter are graphics on the dark feed: 3:1.
    // --------------------------------------------------------------------
    @Test
    fun largeTextAndGraphics() {
-      check("sindoor headline", Palette.SINDOOR, Palette.KAJAL, large)
-      check("dim ring", Palette.DIM, Palette.KAJAL, large)
+      check("rani ring", Palette.RANI, Palette.RAAT, large)
+      check("genda ring", Palette.GENDA, Palette.RAAT, large)
+      check("rani meter on plum", Palette.RANI, Palette.PLUM, large)
    }
 }
 // ===== end ContrastTest =====

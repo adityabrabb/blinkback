@@ -30,8 +30,6 @@ import com.blinkback.app.ui.components.CoverageMeter
 import com.blinkback.app.ui.components.GuideCard
 import com.blinkback.app.ui.components.PosterButton
 import com.blinkback.app.ui.components.RingOverlay
-import com.blinkback.app.ui.components.StampKind
-import com.blinkback.app.ui.components.StampTag
 import com.blinkback.app.ui.state.OverlayMapper
 import com.blinkback.app.ui.state.SweepActions
 import com.blinkback.app.ui.state.SweepState
@@ -53,7 +51,7 @@ fun SweepScreen(
    actions: SweepActions,
    preview: @Composable () -> Unit,
 ) {
-   BoxWithConstraints(Modifier.fillMaxSize().background(Palette.KAJAL)) {
+   BoxWithConstraints(Modifier.fillMaxSize().background(Palette.RAAT)) {
       val panelMax = maxHeight * Dims.SWEEP_PANEL_MAX
       Column(Modifier.fillMaxSize()) {
          PreviewArea(state, preview, Modifier.weight(1f).fillMaxWidth())
@@ -115,25 +113,35 @@ private fun Panel(
 }
 
 // -----------------------------------------------------------------------
-// Stamps over the top of the preview: torch state and flash mode, in
-// words, so the user knows why the room is flickering.
+// The viewfinder read-out over the top of the preview: which spot,
+// then the torch state and flash mode in words, so the user knows why
+// the room is flickering. Sits on a raat strip so it reads on any feed.
 // -----------------------------------------------------------------------
 @Composable
 private fun TopStrip(state: SweepState, modifier: Modifier) {
+   val spot = SweepWords.stepLabel(state.stepIndex, state.stepCount)
    Row(
-      modifier.padding(Space.M),
-      horizontalArrangement = Arrangement.spacedBy(Space.S),
+      modifier
+         .fillMaxWidth()
+         .background(Palette.RAAT.copy(alpha = HUD_ALPHA))
+         .padding(horizontal = Space.M, vertical = Space.S),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(Space.M),
    ) {
-      if (state.torchOn) {
-         StampTag("● TORCH BLINKING", StampKind.HALDI, tilted = false)
-      } else {
-         StampTag("○ TORCH OFF", StampKind.OUTLINE, tilted = false)
-      }
+      BasicText(
+         spot.uppercase(), Modifier.weight(1f),
+         TextStyles.HUD.copy(color = Palette.CHUNA),
+      )
       if (state.slowFlash) {
-         StampTag("SLOW FLASH", StampKind.OUTLINE, tilted = false)
+         BasicText("SLOW", style = TextStyles.HUD.copy(color = Palette.GENDA))
       }
+      val torch = if (state.torchOn) "● TORCH" else "○ TORCH OFF"
+      val ink = if (state.torchOn) Palette.RANI else Palette.MIST
+      BasicText(torch, style = TextStyles.HUD.copy(color = ink))
    }
 }
+
+private const val HUD_ALPHA = 0.72f
 
 // -----------------------------------------------------------------------
 // Skip this spot (the verdict will list it as skipped) or finish now.

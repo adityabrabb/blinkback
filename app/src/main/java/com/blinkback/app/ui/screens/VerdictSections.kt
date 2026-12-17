@@ -37,11 +37,11 @@ fun FindCard(find: FindLine) {
    val rule = RingStyle.of(find.level).color
    RuledPanel(rule, Modifier.semantics(mergeDescendants = true) {}) {
       StampTag(find.tag, stampFor(find.level))
-      BasicText(find.summary, style = TextStyles.BODY)
+      BasicText(find.summary, style = TextStyles.TYPED)
       if (find.passed.isNotEmpty()) {
          BasicText(
             "Passed: " + find.passed.joinToString(" · "),
-            style = TextStyles.BODY_DIM,
+            style = TextStyles.PAPER_DIM,
          )
       }
    }
@@ -52,22 +52,22 @@ fun FindCard(find: FindLine) {
 // -----------------------------------------------------------------------
 @Composable
 fun CheckRow(line: CheckLine) {
-   val kind = if (line.status == CheckStatus.RAN) StampKind.HALDI
-   else StampKind.OUTLINE
+   val kind = if (line.status == CheckStatus.RAN) StampKind.GOOD
+   else StampKind.NOTE
    StatusRow(line.name, line.statusText, kind, line.reason)
 }
 
 // -----------------------------------------------------------------------
 // One spot row: the place and what happened there. A find and a
 // lens-like spot use their lock level's stamp (stampFor), so they look
-// the same as on the rings; a clear spot is haldi good news.
+// the same as on the rings; a clear spot is firozi good news.
 // -----------------------------------------------------------------------
 @Composable
 fun SpotRow(line: SpotLine) {
    val kind = when (line.outcome) {
-      StepOutcome.FOUND -> StampKind.SINDOOR
+      StepOutcome.FOUND -> StampKind.LENS
       StepOutcome.LENS_LIKE -> stampFor(LockLevel.LENS_LIKE)
-      StepOutcome.CLEAR -> StampKind.HALDI
+      StepOutcome.CLEAR -> StampKind.GOOD
       StepOutcome.SKIPPED, StepOutcome.PENDING -> StampKind.OUTLINE
    }
    StatusRow(line.label, line.outcomeText, kind, line.note)

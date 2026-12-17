@@ -7,6 +7,7 @@
 package com.blinkback.app
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.SurfaceHolder
@@ -55,6 +56,11 @@ class MainActivity : ComponentActivity() {
          intent.getStringExtra(TestLabel.EXTRA_DISTANCE),
          intent.getStringExtra(TestLabel.EXTRA_LIGHT),
       )
+      // ----- Permission granted earlier: setup shows it straight away.
+      val granted = checkSelfPermission(Manifest.permission.CAMERA)
+      if (granted == PackageManager.PERMISSION_GRANTED) {
+         flow.setupActions.onCameraPermission(true)
+      }
       val actions = actions()
       setContent {
          val screen by flow.screen.collectAsState()

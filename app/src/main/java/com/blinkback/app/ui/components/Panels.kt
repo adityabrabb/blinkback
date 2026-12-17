@@ -1,7 +1,8 @@
 // =======================================================================
 // Panels.kt
-// The building blocks every scrolling screen shares: a raised panel
-// with a thick accent rule, and a section heading.
+// The building blocks every scrolling screen shares: a chuna paper
+// card with a coloured rule (the case-file sheet), and a section
+// heading. Text inside a card uses the TextStyles.PAPER_* styles.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -29,8 +30,8 @@ import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// A panel on kajal with a coloured rule down its left edge, like a
-// paste-up strip. The rule colour marks the kind of content; the text
+// A paper card with a coloured rule down its left edge, like a tabbed
+// file sheet. The rule colour marks the kind of content; the text
 // inside always says it too.
 // -----------------------------------------------------------------------
 @Composable
@@ -43,7 +44,7 @@ fun RuledPanel(
       modifier
          .fillMaxWidth()
          .height(IntrinsicSize.Min)
-         .background(Palette.PANEL),
+         .background(Palette.CHUNA),
    ) {
       Box(Modifier.width(Dims.RULE).fillMaxHeight().background(rule))
       Column(
@@ -55,7 +56,7 @@ fun RuledPanel(
 }
 
 // -----------------------------------------------------------------------
-// A section heading: mono caps with a haldi underline block, marked as
+// A section heading: mono caps with a genda underline block, marked as
 // a heading so TalkBack users can jump between sections.
 // -----------------------------------------------------------------------
 @Composable
@@ -71,7 +72,7 @@ fun SectionHeading(text: String) {
             .padding(top = Space.XS)
             .width(Space.XL)
             .height(Dims.BORDER)
-            .background(Palette.HALDI),
+            .background(Palette.GENDA),
       )
    }
 }

@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.blinkback.app.ui.components.ButtonKind
-import com.blinkback.app.ui.components.NumberedStep
 import com.blinkback.app.ui.components.PosterButton
 import com.blinkback.app.ui.components.PosterFrame
 import com.blinkback.app.ui.components.RuledPanel
@@ -38,7 +36,7 @@ import com.blinkback.app.ui.theme.TextStyles
 @Composable
 fun SetupScreen(state: SetupState, actions: SetupActions) {
    val blockers = SetupGate.blockers(state)
-   PosterFrame(backdrop = "नज़र", kicker = "Setup · offline") {
+   PosterFrame(kicker = "Setup · offline") {
       Hero()
       CheckStep(
          1, "Camera", SetupWords.camera(state.cameraPermission),
@@ -76,18 +74,17 @@ fun SetupScreen(state: SetupState, actions: SetupActions) {
 }
 
 // -----------------------------------------------------------------------
-// The headline: what the app does, in seven words.
+// The headline: a new case file, and what the app does in one line.
 // -----------------------------------------------------------------------
 @Composable
 private fun Hero() {
    BasicText(
-      buildAnnotatedString {
-         append("Your torch.\nTheir lens.\n")
-         withStyle(SpanStyle(color = Palette.HALDI)) {
-            append("It blinks back.")
-         }
-      },
-      style = TextStyles.HERO,
+      "NEW CASE", style = TextStyles.HERO,
+      modifier = Modifier.semantics { heading() },
+   )
+   BasicText(
+      "Your torch blinks. A hidden lens blinks back.",
+      style = TextStyles.TITLE.copy(color = Palette.RANI),
    )
    BasicText(
       "No internet permission: nothing you scan can leave this phone.",
@@ -96,8 +93,8 @@ private fun Hero() {
 }
 
 // -----------------------------------------------------------------------
-// One numbered capability check with its status stamp and, while it
-// still needs doing, a button to do it.
+// One numbered capability check on its own paper sheet: status stamp,
+// what it does, and while it still needs doing, a button to do it.
 // -----------------------------------------------------------------------
 @Composable
 private fun CheckStep(
@@ -109,13 +106,13 @@ private fun CheckStep(
    onClick: () -> Unit,
    showButton: Boolean,
 ) {
-   NumberedStep(number) {
-      BasicText(title, style = TextStyles.TITLE)
-      StampTag(
-         tag.text,
-         if (tag.good) StampKind.HALDI else StampKind.OUTLINE,
+   val rule = if (tag.good) Palette.FIROZI else Palette.GENDA
+   RuledPanel(rule) {
+      BasicText(
+         "$number. ${title.uppercase()}", style = TextStyles.PAPER_TITLE,
       )
-      BasicText(body, style = TextStyles.BODY_DIM)
+      StampTag(tag.text, if (tag.good) StampKind.GOOD else StampKind.NOTE)
+      BasicText(body, style = TextStyles.PAPER_DIM)
       if (showButton) {
          PosterButton(buttonText, onClick, kind = ButtonKind.GHOST)
       }
@@ -128,13 +125,13 @@ private fun CheckStep(
 // -----------------------------------------------------------------------
 @Composable
 private fun FlashWarning(state: SetupState, actions: SetupActions) {
-   RuledPanel(rule = Palette.SINDOOR) {
-      StampTag("FLASHING LIGHT", StampKind.SINDOOR)
+   RuledPanel(rule = Palette.RANI) {
+      StampTag("FLASHING LIGHT", StampKind.LENS)
       BasicText(
          "The torch flashes several times a second while you sweep. " +
             "If flashing light affects you, turn on slow flash or ask " +
             "someone else to sweep.",
-         style = TextStyles.BODY,
+         style = TextStyles.PAPER_BODY,
       )
       ToggleRow("I have read this", state.flashWarningAcked,
          actions.onFlashWarningAck)

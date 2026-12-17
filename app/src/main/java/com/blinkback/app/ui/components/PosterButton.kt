@@ -1,7 +1,7 @@
 // =======================================================================
 // PosterButton.kt
-// The app's one button: a flat block with a hard shadow, uppercase mono
-// text, and never smaller than Space.TOUCH_MIN.
+// The app's one button: a flat block with a hard shadow, uppercase
+// Oswald text, and never smaller than Space.TOUCH_MIN.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -29,9 +29,9 @@ import com.blinkback.app.ui.theme.TextStyles
 // Button looks. Each pairs a fill with a text colour that clears 4.5:1.
 // The edge matches the fill on solid buttons so every kind has the same
 // visible size side by side.
-//   PRIMARY   haldi block, kajal text: the main next step
-//   DANGER    deep sindoor block, paper text: calls for help
-//   GHOST     kajal with a haldi outline: secondary steps
+//   PRIMARY   rani block, raat text, genda shadow: the main next step
+//   DANGER    rani block, raat text, chuna shadow: calls for help
+//   GHOST     raat with a firozi outline: secondary steps
 // -----------------------------------------------------------------------
 enum class ButtonKind(
    val fill: Color,
@@ -39,12 +39,9 @@ enum class ButtonKind(
    val edge: Color,
    val shadow: Color,
 ) {
-   PRIMARY(Palette.HALDI, Palette.KAJAL, Palette.HALDI, Palette.SINDOOR),
-   DANGER(
-      Palette.SINDOOR_DEEP, Palette.PAPER, Palette.SINDOOR_DEEP,
-      Palette.HALDI,
-   ),
-   GHOST(Palette.KAJAL, Palette.HALDI, Palette.HALDI, Palette.PANEL),
+   PRIMARY(Palette.RANI, Palette.RAAT, Palette.RANI, Palette.GENDA),
+   DANGER(Palette.RANI, Palette.RAAT, Palette.RANI, Palette.CHUNA),
+   GHOST(Palette.RAAT, Palette.FIROZI, Palette.FIROZI, Palette.PLUM),
 }
 
 // -----------------------------------------------------------------------
@@ -62,9 +59,9 @@ fun PosterButton(
    enabled: Boolean = true,
    description: String? = null,
 ) {
-   val fill = if (enabled) kind.fill else Palette.KAJAL
-   val ink = if (enabled) kind.ink else Palette.DIM
-   val edge = if (enabled) kind.edge else Palette.DIM
+   val fill = if (enabled) kind.fill else Palette.RAAT
+   val ink = if (enabled) kind.ink else Palette.MIST
+   val edge = if (enabled) kind.edge else Palette.MIST
    val shadow = if (enabled) kind.shadow else Color.Transparent
    Box(
       modifier = modifier

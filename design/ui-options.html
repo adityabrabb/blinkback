@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlinkBack · 3 UI directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Bungee&family=Bungee+Shade&family=Hind:wght@500;700&family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Special+Elite&family=Oswald:wght@500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#141110;font-family:Hind,sans-serif;color:#eee}
+.top{display:flex;justify-content:space-between;align-items:flex-end;padding:40px 48px 28px;border-bottom:3px solid #ffb81c}
+.top h1{font-family:Bungee;font-size:64px;color:#ffb81c;line-height:.9}
+.top h1 span{color:#ff2e88}
+.top p{font:500 20px/1.35 Hind;max-width:640px;color:#cfc6b8;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.col{padding:36px 40px 44px;position:relative;overflow:hidden}
+.tag{display:inline-block;font:700 15px/1 'JetBrains Mono';letter-spacing:.12em;padding:7px 10px;margin-bottom:14px}
+h2{font-size:58px;line-height:.95;margin-bottom:10px}
+.lede{font-size:19px;line-height:1.35;margin-bottom:26px;max-width:520px}
+.lab{font:700 12px/1 'JetBrains Mono';letter-spacing:.18em;text-transform:uppercase;margin:26px 0 10px;opacity:.75}
+.pal{display:flex;gap:0;height:120px;border-radius:2px;overflow:hidden}
+.sw{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;font:700 11px/1.25 'JetBrains Mono'}
+.sw b{font-size:12px;display:block}
+.type{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.parts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.phones{display:flex;gap:22px;margin-top:8px}
+.ph{width:250px;height:520px;border-radius:30px;padding:10px;background:#000;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.scr{width:100%;height:100%;border-radius:22px;overflow:hidden;position:relative}
+.cap{font:700 11px/1 'JetBrains Mono';letter-spacing:.15em;margin-top:10px;text-align:center;opacity:.7}
+
+/* ---------- A painted signage ---------- */
+.A{background:#1d0f2b;color:#fff3d6}
+.A .tag{background:#ff2e88;color:#fff}
+.A h2{font-family:"Bungee Shade";color:#ffb81c;line-height:1.08;margin-bottom:18px}
+.A .lede{color:#ffe3b0}
+.A .lab{color:#2ee6d6}
+.A .btn{font:28px/1 Bungee;background:#ff2e88;color:#fff;padding:16px 22px;border:4px solid #ffb81c;box-shadow:6px 6px 0 #2ee6d6;transform:rotate(-1.5deg)}
+.A .stamp{font:20px/1 'Yatra One';background:#2ee6d6;color:#1d0f2b;padding:10px 16px;border-radius:40px;border:3px dashed #1d0f2b}
+.A .border{height:22px;background:repeating-linear-gradient(90deg,#ff2e88 0 22px,#ffb81c 22px 44px,#2ee6d6 44px 66px,#fff3d6 66px 88px);margin:18px 0}
+.A .scr{background:#1d0f2b}
+/* ---------- B night vision ---------- */
+.B{background:#050807;color:#b8ffcf}
+.B .tag{background:#ff2b1c;color:#000}
+.B h2{font-family:'Chakra Petch';font-weight:700;color:#39ff7a;letter-spacing:-.02em}
+.B .lede{color:#8fd9a6}
+.B .lab{color:#ff2b1c}
+.B .btn{font:700 20px/1 'JetBrains Mono';color:#39ff7a;border:2px solid #39ff7a;padding:14px 20px;letter-spacing:.1em}
+.B .stamp{font:700 15px/1 'JetBrains Mono';color:#000;background:#ff2b1c;padding:9px 12px;letter-spacing:.12em}
+.B .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(57,255,122,.05) 0 2px,transparent 2px 4px);pointer-events:none}
+/* ---------- C case file ---------- */
+.C{background:#d8c49a;color:#2b2418}
+.C .tag{background:#1f3fa8;color:#f4ead2}
+.C h2{font-family:Oswald;font-weight:700;color:#2b2418;text-transform:uppercase}
+.C .lede{font-family:'Courier Prime';color:#3d3322}
+.C .lab{color:#1f3fa8;opacity:1}
+.C .btn{font:700 22px/1 Oswald;text-transform:uppercase;background:#2b2418;color:#f4ead2;padding:16px 22px;letter-spacing:.06em}
+.C .stamp{font:700 24px/1 Oswald;text-transform:uppercase;color:#c4161c;border:4px solid #c4161c;padding:8px 14px;transform:rotate(-7deg);opacity:.85;letter-spacing:.08em}
+.C .paper{position:absolute;inset:0;background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.25),transparent 40%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,63,168,.12) 31px 32px);pointer-events:none}
+.foot{padding:26px 48px;border-top:3px solid #ffb81c;display:flex;justify-content:space-between;font:700 18px/1.3 'JetBrains Mono';color:#ffb81c}
+.foot span{color:#cfc6b8;font-weight:400}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>BLINK<span>BACK</span><br>3 UI DIRECTIONS</h1>
+  <p>Same app, same screens, three looks. Each column: palette, type, parts, and the two screens that matter most: the live sweep and the verdict.</p>
+</div>
+
+<div class="grid">
+
+<!-- ================= A ================= -->
+<section class="col A">
+  <span class="tag">OPTION A</span>
+  <h2>PAINTED<br>SIGNAGE</h2>
+  <p class="lede">Truck-art and shop-sign lettering. A Nazar Battu mask is the mascot: its eyes open when a lens locks. Loud, Indian, impossible to forget.</p>
+  <div class="border"></div>
+  <div class="lab">Palette</div>
+  <div class="pal">
+    <div class="sw" style="background:#1d0f2b;color:#fff3d6"><b>Raat</b>#1D0F2B</div>
+    <div class="sw" style="background:#ff2e88;color:#fff"><b>Rani pink</b>#FF2E88</div>
+    <div class="sw" style="background:#ffb81c;color:#1d0f2b"><b>Genda</b>#FFB81C</div>
+    <div class="sw" style="background:#2ee6d6;color:#1d0f2b"><b>Firozi</b>#2EE6D6</div>
+    <div class="sw" style="background:#fff3d6;color:#1d0f2b"><b>Chuna</b>#FFF3D6</div>
+  </div>
+  <div class="lab">Type</div>
+  <div class="type">
+    <span style="font:58px/1 Bungee;color:#ffb81c">BLINK OK</span>
+    <span style="font:44px/1 'Yatra One';color:#ff2e88">चमक ने पकड़ा</span>
+    <span style="font:500 18px Hind;color:#ffe3b0">Body · Hind, readable in Hindi and English</span>
+  </div>
+  <div class="lab">Parts</div>
+  <div class="parts">
+    <span class="btn">START SWEEP</span>
+    <span class="stamp">लेंस मिला · LENS FOUND</span>
+  </div>
+  <div class="lab">Screens</div>
+  <div class="phones">
+    <div><div class="ph"><div class="scr" style="background:linear-gradient(#3a2a22,#1b130f)">
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 58% 44%,rgba(255,255,255,.08),transparent 30%)"></div>
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <circle cx="134" cy="215" r="34" fill="none" stroke="#ff2e88" stroke-width="6" stroke-dasharray="14 8"/>
+        <circle cx="134" cy="215" r="4" fill="#fff"/>
+        <rect x="0" y="0" width="230" height="58" fill="#1d0f2b"/>
+        <text x="14" y="36" font-family="Bungee" font-size="20" fill="#ffb81c">BED · 2/6</text>
+        <g transform="translate(0,396)">
+          <rect width="230" height="104" fill="#ff2e88"/>
+          <text x="14" y="34" font-family="Bungee" font-size="17" fill="#fff">STEP ASIDE</text>
+          <text x="14" y="58" font-family="Hind" font-weight="700" font-size="13" fill="#fff3d6">one hand-width, keep it in view</text>
+          <rect x="14" y="72" width="202" height="12" fill="#1d0f2b"/><rect x="14" y="72" width="130" height="12" fill="#ffb81c"/>
+        </g>
+      </svg></div></div><div class="cap">SWEEP</div></div>
+    <div><div class="ph"><div class="scr">
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <rect width="230" height="500" fill="#1d0f2b"/>
+        <rect x="0" y="0" width="230" height="16" fill="url(#tr)"/>
+        <defs><pattern id="tr" width="44" height="16" patternUnits="userSpaceOnUse"><rect width="11" height="16" fill="#ff2e88"/><rect x="11" width="11" height="16" fill="#ffb81c"/><rect x="22" width="11" height="16" fill="#2ee6d6"/><rect x="33" width="11" height="16" fill="#fff3d6"/></pattern></defs>
+        <!-- nazar mask, eyes open -->
+        <g transform="translate(115,120)">
+          <path d="M-62 -48 Q0 -92 62 -48 Q78 10 48 52 Q0 88 -48 52 Q-78 10 -62 -48Z" fill="#ffb81c" stroke="#ff2e88" stroke-width="5"/>
+          <path d="M-58 -50 L-74 -82 L-40 -62 Z M58 -50 L74 -82 L40 -62 Z" fill="#ff2e88"/>
+          <ellipse cx="-24" cy="-8" rx="17" ry="14" fill="#fff"/><ellipse cx="24" cy="-8" rx="17" ry="14" fill="#fff"/>
+          <circle cx="-22" cy="-6" r="8" fill="#1d0f2b"/><circle cx="26" cy="-6" r="8" fill="#1d0f2b"/>
+          <circle cx="-20" cy="-9" r="2.5" fill="#fff"/><circle cx="28" cy="-9" r="2.5" fill="#fff"/>
+          <path d="M-30 34 Q0 22 30 34 L22 46 L12 38 L0 48 L-12 38 L-22 46Z" fill="#fff3d6" stroke="#1d0f2b" stroke-width="3"/>
+        </g>
+        <text x="115" y="248" text-anchor="middle" font-family="Bungee" font-size="27" fill="#ff2e88">LENS FOUND</text>
+        <text x="115" y="276" text-anchor="middle" font-family="Yatra One" font-size="20" fill="#2ee6d6">चमक ने पकड़ा</text>
+        <g font-family="Hind" font-weight="700" font-size="13" fill="#fff3d6">
+          <text x="20" y="316">✔ Blinks with torch</text><text x="20" y="338">✔ Point-sized</text>
+          <text x="20" y="360">✔ Stays pinned</text><text x="20" y="382" fill="#ffb81c">– IR glow · skipped</text>
+        </g>
+        <rect x="18" y="408" width="194" height="58" fill="#2ee6d6" stroke="#ffb81c" stroke-width="4" transform="rotate(-2 115 437)"/>
+        <text x="115" y="446" text-anchor="middle" font-family="Bungee" font-size="20" fill="#1d0f2b">CALL 112</text>
+      </svg></div></div><div class="cap">VERDICT</div></div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="col B">
+  <div class="scan"></div>
+  <span class="tag">OPTION B</span>
+  <h2>NIGHT-VISION<br>VIEWFINDER</h2>
+  <p class="lede">The phone becomes the hunter's camera. Edge-to-edge live feed, crosshair lock ring, live counters. The verdict reads like a field report.</p>
+  <div class="lab">Palette</div>
+  <div class="pal">
+    <div class="sw" style="background:#050807;color:#39ff7a;border:1px solid #1d3a28"><b>Void</b>#050807</div>
+    <div class="sw" style="background:#39ff7a;color:#000"><b>Phosphor</b>#39FF7A</div>
+    <div class="sw" style="background:#ff2b1c;color:#000"><b>IR red</b>#FF2B1C</div>
+    <div class="sw" style="background:#0f2a1a;color:#b8ffcf"><b>Scope</b>#0F2A1A</div>
+    <div class="sw" style="background:#e8fff0;color:#000"><b>Flash</b>#E8FFF0</div>
+  </div>
+  <div class="lab">Type</div>
+  <div class="type">
+    <span style="font:700 56px/1 'Chakra Petch';color:#39ff7a">LOCK 04</span>
+    <span style="font:700 30px/1 'JetBrains Mono';color:#ff2b1c">0.92 BLINK</span>
+    <span style="font:400 17px 'JetBrains Mono';color:#8fd9a6">Body · JetBrains Mono, every number aligned</span>
+  </div>
+  <div class="lab">Parts</div>
+  <div class="parts">
+    <span class="btn">[ START SWEEP ]</span>
+    <span class="stamp">● LOCKED</span>
+    <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="34" fill="none" stroke="#39ff7a" stroke-width="2"/><path d="M45 3v16M45 71v16M3 45h16M71 45h16" stroke="#39ff7a" stroke-width="3"/><circle cx="45" cy="45" r="4" fill="#ff2b1c"/></svg>
+  </div>
+  <div class="lab">Screens</div>
+  <div class="phones">
+    <div><div class="ph"><div class="scr" style="background:radial-gradient(circle at 58% 44%,#24402f,#07110b 70%)">
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <g font-family="JetBrains Mono" font-size="11" fill="#39ff7a">
+          <text x="12" y="24">BED 2/6</text><text x="160" y="24">29.8 FPS</text>
+          <text x="12" y="40" fill="#ff2b1c">● TORCH 8Hz</text>
+        </g>
+        <circle cx="134" cy="215" r="36" fill="none" stroke="#ff2b1c" stroke-width="2.5"/>
+        <path d="M134 168v18M134 244v18M87 215h18M163 215h18" stroke="#ff2b1c" stroke-width="3"/>
+        <circle cx="134" cy="215" r="3.5" fill="#e8fff0"/>
+        <text x="176" y="186" font-family="JetBrains Mono" font-size="10" fill="#ff2b1c">B 0.92</text>
+        <circle cx="62" cy="330" r="14" fill="none" stroke="#39ff7a" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="12" y="430" width="206" height="6" fill="#0f2a1a"/><rect x="12" y="430" width="140" height="6" fill="#39ff7a"/>
+        <text x="12" y="458" font-family="Chakra Petch" font-weight="700" font-size="16" fill="#e8fff0">STEP ASIDE · HOLD</text>
+        <text x="12" y="478" font-family="JetBrains Mono" font-size="10" fill="#8fd9a6">COVERAGE 68%  ·  PAIRS 4/4</text>
+      </svg></div></div><div class="cap">SWEEP</div></div>
+    <div><div class="ph"><div class="scr" style="background:#050807">
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <text x="14" y="40" font-family="JetBrains Mono" font-size="11" fill="#8fd9a6">REPORT · RUN 007</text>
+        <text x="14" y="86" font-family="Chakra Petch" font-weight="700" font-size="34" fill="#ff2b1c">LENS</text>
+        <text x="14" y="122" font-family="Chakra Petch" font-weight="700" font-size="34" fill="#ff2b1c">LOCKED</text>
+        <rect x="14" y="140" width="96" height="72" fill="#0f2a1a"/><circle cx="62" cy="176" r="5" fill="#e8fff0"/><circle cx="62" cy="176" r="15" fill="none" stroke="#ff2b1c"/>
+        <text x="122" y="160" font-family="JetBrains Mono" font-size="10" fill="#8fd9a6">SPOT  BED</text>
+        <text x="122" y="176" font-family="JetBrains Mono" font-size="10" fill="#8fd9a6">DIST  ~1.2 m</text>
+        <text x="122" y="192" font-family="JetBrains Mono" font-size="10" fill="#8fd9a6">T→LOCK 11.4 s</text>
+        <g font-family="JetBrains Mono" font-size="11">
+          <text x="14" y="246" fill="#39ff7a">[✔] BLINK ........ RAN</text>
+          <text x="14" y="266" fill="#39ff7a">[✔] POINT_SIZE ... RAN</text>
+          <text x="14" y="286" fill="#39ff7a">[✔] STEP_ASIDE ... RAN</text>
+          <text x="14" y="306" fill="#ffb81c">[–] IR_GLOW .. SKIPPED</text>
+          <text x="14" y="326" fill="#39ff7a">[✔] LENS_MODEL  0.88</text>
+          <text x="14" y="346" fill="#8fd9a6">[ ] RADIO ...... NONE</text>
+        </g>
+        <rect x="14" y="400" width="202" height="50" fill="none" stroke="#ff2b1c" stroke-width="2"/>
+        <text x="115" y="431" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="#ff2b1c">[ DIAL 112 ]</text>
+      </svg></div></div><div class="cap">VERDICT</div></div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="col C">
+  <div class="paper"></div>
+  <span class="tag">OPTION C</span>
+  <h2>POLICE<br>CASE FILE</h2>
+  <p class="lede">The interface is the paperwork. Khaki file, carbon-copy blue, rubber stamps, evidence tags. Every check is a stamped line; the after-find screen is the complaint itself.</p>
+  <div class="lab">Palette</div>
+  <div class="pal">
+    <div class="sw" style="background:#d8c49a;color:#2b2418;border:1px solid #a8915f"><b>Khaki</b>#D8C49A</div>
+    <div class="sw" style="background:#f4ead2;color:#2b2418"><b>File paper</b>#F4EAD2</div>
+    <div class="sw" style="background:#1f3fa8;color:#f4ead2"><b>Carbon</b>#1F3FA8</div>
+    <div class="sw" style="background:#c4161c;color:#f4ead2"><b>Stamp red</b>#C4161C</div>
+    <div class="sw" style="background:#2b2418;color:#f4ead2"><b>Ink</b>#2B2418</div>
+  </div>
+  <div class="lab">Type</div>
+  <div class="type">
+    <span style="font:700 54px/1 Oswald;text-transform:uppercase">EXHIBIT A</span>
+    <span style="font:34px/1 'Special Elite';color:#1f3fa8">Room 304, bed</span>
+    <span style="font:400 17px 'Courier Prime'">Body · Courier Prime, typed like a form</span>
+  </div>
+  <div class="lab">Parts</div>
+  <div class="parts">
+    <span class="btn">Open new case</span>
+    <span class="stamp">Lens found</span>
+    <span style="font:700 14px 'Courier Prime';background:#f4ead2;padding:8px 12px;border:1px dashed #2b2418;border-radius:3px 14px 14px 3px">● TAG 001 · SHA-256 ✔</span>
+  </div>
+  <div class="lab">Screens</div>
+  <div class="phones">
+    <div><div class="ph"><div class="scr" style="background:linear-gradient(#3a3227,#1b160f)">
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <rect x="0" y="0" width="230" height="54" fill="#f4ead2"/>
+        <text x="12" y="22" font-family="Courier Prime" font-weight="700" font-size="11" fill="#1f3fa8">CASE 007 · SPOT 2 OF 6</text>
+        <text x="12" y="42" font-family="Oswald" font-weight="700" font-size="17" fill="#2b2418">BED, FACING PILLOW</text>
+        <rect x="104" y="185" width="60" height="60" fill="none" stroke="#c4161c" stroke-width="3"/>
+        <circle cx="134" cy="215" r="4" fill="#fff"/>
+        <text x="104" y="178" font-family="Courier Prime" font-weight="700" font-size="10" fill="#f4ead2">EXHIBIT A?</text>
+        <g transform="translate(0,400)">
+          <rect width="230" height="100" fill="#f4ead2"/>
+          <text x="12" y="28" font-family="Special Elite" font-size="16" fill="#1f3fa8">Step one hand-width aside.</text>
+          <text x="12" y="50" font-family="Courier Prime" font-size="11" fill="#2b2418">Witness check: does it stay put?</text>
+          <rect x="12" y="66" width="206" height="10" fill="none" stroke="#2b2418"/><rect x="12" y="66" width="140" height="10" fill="#2b2418"/>
+        </g>
+      </svg></div></div><div class="cap">SWEEP</div></div>
+    <div><div class="ph"><div class="scr" style="background:#f4ead2">
+      <svg viewBox="0 0 230 500" style="position:absolute;inset:0">
+        <text x="14" y="34" font-family="Courier Prime" font-weight="700" font-size="11" fill="#1f3fa8">FINDING REPORT · CASE 007</text>
+        <line x1="14" y1="44" x2="216" y2="44" stroke="#2b2418"/>
+        <rect x="14" y="58" width="90" height="70" fill="#2b2418"/><circle cx="59" cy="93" r="4" fill="#fff"/><circle cx="59" cy="93" r="14" fill="none" stroke="#c4161c" stroke-width="2"/>
+        <text x="114" y="74" font-family="Courier Prime" font-size="10" fill="#2b2418">Place: Room 304</text>
+        <text x="114" y="90" font-family="Courier Prime" font-size="10" fill="#2b2418">Spot: Bed</text>
+        <text x="114" y="106" font-family="Courier Prime" font-size="10" fill="#2b2418">17-12-2026 23:41</text>
+        <g font-family="Courier Prime" font-size="11" fill="#2b2418">
+          <text x="14" y="160">1. Blinks with torch ...... ✔</text>
+          <text x="14" y="180">2. Point-sized ............ ✔</text>
+          <text x="14" y="200">3. Stays pinned ........... ✔</text>
+          <text x="14" y="220" fill="#1f3fa8">4. IR glow .......... skipped</text>
+        </g>
+        <g transform="rotate(-10 130 270)"><rect x="56" y="244" width="150" height="48" fill="none" stroke="#c4161c" stroke-width="4"/>
+        <text x="131" y="278" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="24" fill="#c4161c">LENS FOUND</text></g>
+        <text x="14" y="340" font-family="Special Elite" font-size="13" fill="#1f3fa8">Do not touch. Do not tell staff.</text>
+        <text x="14" y="358" font-family="Special Elite" font-size="13" fill="#1f3fa8">Step out, then call.</text>
+        <rect x="14" y="400" width="202" height="50" fill="#2b2418"/>
+        <text x="115" y="431" text-anchor="middle" font-family="Oswald" font-weight="700" font-size="18" fill="#f4ead2">CALL 112 · FILE FIR</text>
+      </svg></div></div><div class="cap">VERDICT</div></div>
+  </div>
+</section>
+</div>
+
+<div class="foot">MY PICK → A for setup, verdict and after-find · B's full-screen lock ring for the sweep <span>Reply A, B, C or A+B</span></div>
+</body>
+</html>

@@ -57,7 +57,7 @@ fun CoverageMeter(coverage: Float, label: String, modifier: Modifier) {
 }
 
 // -----------------------------------------------------------------------
-// The blocks: filled haldi up to the percent, outlined dim after it.
+// The blocks: filled rani up to the percent, plum after it.
 // A partly done block is filled in proportion, so 64% shows 6.4.
 // -----------------------------------------------------------------------
 @Composable
@@ -69,11 +69,11 @@ private fun Segments(percent: Int, modifier: Modifier) {
       val filled = percent.toFloat() * n / UiConstants.PERCENT_FULL
       for (i in 0 until n) {
          val left = i * (cell + gap)
-         drawRect(Palette.PANEL, Offset(left, 0f), Size(cell, size.height))
+         drawRect(Palette.PLUM, Offset(left, 0f), Size(cell, size.height))
          val share = (filled - i).coerceIn(0f, 1f)
          if (share > 0f) {
             drawRect(
-               Palette.HALDI, Offset(left, 0f),
+               Palette.RANI, Offset(left, 0f),
                Size(cell * share, size.height),
             )
          }

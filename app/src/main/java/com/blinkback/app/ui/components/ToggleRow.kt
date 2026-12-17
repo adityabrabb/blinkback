@@ -48,14 +48,16 @@ fun ToggleRow(
       Box(
          Modifier
             .size(Space.L)
-            .border(Dims.BORDER, Palette.HALDI)
+            .border(Dims.BORDER, Palette.RAAT)
             .padding(Dims.BORDER * 2)
-            .background(if (checked) Palette.HALDI else Palette.PANEL),
+            .background(if (checked) Palette.RANI else Palette.CHUNA),
       )
-      BasicText(label, style = TextStyles.BODY, modifier = Modifier.weight(1f))
+      BasicText(
+         label, style = TextStyles.PAPER_BODY, modifier = Modifier.weight(1f),
+      )
       StampTag(
          if (checked) "ON" else "OFF",
-         if (checked) StampKind.HALDI else StampKind.OUTLINE,
+         if (checked) StampKind.GOOD else StampKind.OUTLINE,
          tilted = false,
       )
    }
