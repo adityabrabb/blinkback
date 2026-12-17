@@ -45,6 +45,8 @@ class SweepLoop(
          run.warnedFast = true
       }
       lockStep(run, nowMs)
+      run.crops?.offer(run.planner.current, hub.candidates,
+         hub.lastOn, hub.lastOff, nowMs)
       if (run.planner.finished) return false
       if (cov >= 1f && !run.lock.busy) {
          advance(run, PlanEvent.COVERAGE_REACHED, nowMs)
@@ -92,6 +94,7 @@ class SweepLoop(
       if (!lock.due(nowMs)) return
       val after = hub.lastOn ?: return
       val r = lock.finish(after, hub.lastOff, run.radioNearby()) ?: return
+      run.crops?.result(run.planner.current, r)
       when (r.level) {
          LockLevel.NONE -> Unit
          LockLevel.LENS_LIKE -> {

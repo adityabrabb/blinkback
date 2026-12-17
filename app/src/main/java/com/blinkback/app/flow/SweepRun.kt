@@ -28,6 +28,7 @@ class SweepRun(
    var photos: List<ByteArray> = emptyList()
    var blink: List<ByteArray> = emptyList()
    var lockAtMs: Long? = null
+   var crops: CropLog? = null   // kill-test runs only
 
    // -----------------------------------------------------------------
    // True when the start-of-sweep radio scan saw a camera-like signal;

@@ -94,6 +94,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
          started, perf.snapshot(), timedCoverage = !rotation.start(),
       )
       run = r
+      if (label.isTest) r.crops = CropLog(app.filesDir, label, started)
       showSweep(r)
       scope.launch {
          r.radioStart = runCatching { radio.snapshot() }.getOrNull()
@@ -133,18 +134,17 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    // shows the verdict.
    private suspend fun finishSweep(r: SweepRun) {
       hub.detecting = false
+      r.crops?.close()
       camera.stopStrobe()
       camera.close()
       rotation.stop()
       val end = System.currentTimeMillis()
       val v = VerdictMaker.verdict(r, ir, end)
       val top = v.finds.maxByOrNull { it.level }
-      saved = if (top != null && top.level >= LockLevel.LOCKED) {
+      saved = top?.takeIf { it.level >= LockLevel.LOCKED }?.let { f ->
          withContext(Dispatchers.IO) {
-            evidence.save(top, r.photos, r.blink, v)
+            evidence.save(f, r.photos, r.blink, v)
          }
-      } else {
-         null
       }
       val endPerf = perf.snapshot()
       withContext(Dispatchers.IO) {
