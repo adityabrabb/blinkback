@@ -11,6 +11,22 @@ package com.blinkback.app.vision
 // -----------------------------------------------------------------------
 data class LevelSplit(val offLevel: Float, val onLevel: Float) {
    val gap: Float get() = onLevel - offLevel
+
+   // --------------------------------------------------------------------
+   // Places a mean on the off..on scale (0..1) and keeps only values
+   // near one end; the middle band is a half-lit frame. A split with no
+   // gap cannot place anything: AMBIGUOUS.
+   // --------------------------------------------------------------------
+   fun label(mean: Float): FrameLabel {
+      if (!(gap > 0f)) return FrameLabel.AMBIGUOUS
+      val position = (mean - offLevel) / gap
+      val band = VisionConstants.SORT_EDGE_BAND
+      return when {
+         position >= 1f - band -> FrameLabel.ON
+         position <= band -> FrameLabel.OFF
+         else -> FrameLabel.AMBIGUOUS
+      }
+   }
 }
 
 // -----------------------------------------------------------------------

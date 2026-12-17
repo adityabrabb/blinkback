@@ -21,27 +21,39 @@ class ContrastMap(
 ) {
    // --------------------------------------------------------------------
    // Pixels whose residual reaches max(minLevel, sigmas * noiseSigma).
+   // Written into the scratch's MASK buffer, which is returned.
    // --------------------------------------------------------------------
-   fun mask(minLevel: Int, sigmas: Float): BooleanArray {
+   fun mask(
+      minLevel: Int,
+      sigmas: Float,
+      scratch: VisionScratch = VisionScratch(),
+   ): BooleanArray {
       val level = maxOf(minLevel.toFloat(), sigmas * noiseSigma)
-      return BooleanArray(residual.size) { residual[it] >= level }
+      val out = scratch.bools(BoolSlot.MASK, residual.size)
+      for (i in residual.indices) out[i] = residual[i] >= level
+      return out
    }
 }
 
 // -----------------------------------------------------------------------
 // Box-mean background via an integral image, so the cost does not grow
-// with the box size. Pure.
+// with the box size. Side effects only on the caller's scratch, whose
+// RESIDUAL buffer backs the map returned.
 // -----------------------------------------------------------------------
 object LocalContrast {
    // --------------------------------------------------------------------
    // Residual of every pixel against the mean of the (2r+1)^2 box around
    // it (clipped at the edges), plus the MAD-based noise sigma.
    // --------------------------------------------------------------------
-   fun of(image: GreyImage, radius: Int): ContrastMap {
+   fun of(
+      image: GreyImage,
+      radius: Int,
+      scratch: VisionScratch = VisionScratch(),
+   ): ContrastMap {
       val r = radius.coerceAtLeast(1)
-      val sums = integral(image)
+      val sums = integral(image, scratch)
       val stride = image.width + 1
-      val out = IntArray(image.values.size)
+      val out = scratch.ints(IntSlot.RESIDUAL, image.values.size)
       for (y in 0 until image.height) {
          val y0 = (y - r).coerceAtLeast(0)
          val y1 = (y + r + 1).coerceAtMost(image.height)
@@ -54,15 +66,19 @@ object LocalContrast {
             out[y * image.width + x] = image.at(x, y) - (box / area).toInt()
          }
       }
-      return ContrastMap(image.width, image.height, out, madSigma(out))
+      val sigma = madSigma(out, scratch)
+      return ContrastMap(image.width, image.height, out, sigma)
    }
 
    // --------------------------------------------------------------------
-   // Summed-area table with a zero first row and column.
+   // Summed-area table with a zero first row and column, in the
+   // scratch's long buffer.
    // --------------------------------------------------------------------
-   private fun integral(image: GreyImage): LongArray {
+   private fun integral(image: GreyImage, scratch: VisionScratch): LongArray {
       val stride = image.width + 1
-      val sums = LongArray(stride * (image.height + 1))
+      val sums = scratch.longs(stride * (image.height + 1))
+      sums.fill(0L, 0, stride)
+      for (y in 1..image.height) sums[y * stride] = 0L
       for (y in 0 until image.height) {
          var rowSum = 0L
          for (x in 0 until image.width) {
@@ -79,10 +95,11 @@ object LocalContrast {
    // Huge residuals are counted in the top bin; they only matter to the
    // median if most of the map is huge, and then the sigma is high.
    // --------------------------------------------------------------------
-   private fun madSigma(residual: IntArray): Float {
+   private fun madSigma(residual: IntArray, scratch: VisionScratch): Float {
       if (residual.isEmpty()) return 0f
       val top = 2 * VisionConstants.MAX_LUMA
-      val histogram = IntArray(top + 1)
+      val histogram = scratch.ints(IntSlot.HISTOGRAM, top + 1)
+      histogram.fill(0)
       for (r in residual) histogram[abs(r).coerceAtMost(top)]++
       val half = (residual.size + 1) / 2
       var seen = 0

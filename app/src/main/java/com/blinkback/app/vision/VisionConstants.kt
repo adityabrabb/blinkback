@@ -31,6 +31,12 @@ object VisionConstants {
    // A frame within this share of the gap from a cluster joins it;
    // anything in between was half lit by a rolling shutter: discarded.
    const val SORT_EDGE_BAND = 0.25f
+   // Camera2 applies a torch request up to this many frames late.
+   const val SORT_MAX_TORCH_LAG_FRAMES = 3
+   // Share of each brightness cluster whose recent requests must agree
+   // (bright frames after a torch-on request, dim after a torch-off).
+   // Below it the split is scene drift, not the torch.
+   const val SORT_MIN_AGREEMENT = 0.8f
 
    // ----- FramePairer: on and off frames further apart than this saw
    // ----- different scenes (hand motion), so they are never subtracted.
@@ -66,8 +72,23 @@ object VisionConstants {
    // Variance of a single pixel's area, so one-pixel blobs read round.
    const val PIXEL_VARIANCE = 1f / 12f
 
+   // ----- SceneMotion / ProfileShift ----------------------------------
+   // A slow turn is about 6 px per frame; SLOW pairs can sit 7 frames
+   // apart, so the scene may move about 42 px between them.
+   const val MOTION_SEARCH_PX = 48
+   // A shift must leave at least this share of the profile overlapping.
+   const val MOTION_MIN_OVERLAP_SHARE = 0.5f
+   // A profile flatter than this (levels, std) has nothing to follow.
+   const val MOTION_MIN_PROFILE_STD = 1f
+   // Correlation the best shift must reach to be trusted.
+   const val MOTION_MIN_NCC = 0.7f
+   // Off frames further apart than this (a pause between bursts) give
+   // no motion estimate.
+   const val MOTION_MAX_GAP_NS = 500_000_000L
+
    // ----- TrackTable / BlinkTracker ------------------------------------
-   // Hand shake between pairs moves a still lens a few pixels at most.
+   // Tracks are moved by the measured scene motion first, so only the
+   // error of that estimate plus hand shake is left: a few pixels.
    const val TRACK_ASSOC_RADIUS_PX = 8f
    // Pairs a track may go unseen in a row before it is forgotten.
    const val TRACK_MAX_MISSES = 6
@@ -104,8 +125,16 @@ object VisionConstants {
    // Where to look for the glint around its expected spot.
    const val STEP_BEFORE_SEARCH_PX = 4
    const val STEP_GLINT_SEARCH_PX = 16
-   // A glint must beat the mean of its ring by this many levels.
+   // A glint must beat the mean of its own close surround by this many
+   // levels, so a bright button or screw head is not read as a glint.
    const val STEP_GLINT_MIN_CONTRAST = 40
+   // That close surround: an annulus from this multiple of the glint
+   // radius (never under the minimum) and at least this wide.
+   const val STEP_PEAK_ANNULUS_SCALE = 2f
+   const val STEP_PEAK_ANNULUS_MIN_PX = 3f
+   const val STEP_PEAK_ANNULUS_MIN_WIDTH_PX = 2f
+   // Too few surround pixels in view: the peak cannot be judged.
+   const val STEP_PEAK_MIN_SURROUND_PIXELS = 8
    // Pixels this close to the peak form the glint's centroid.
    const val STEP_PEAK_TOLERANCE = 12
 

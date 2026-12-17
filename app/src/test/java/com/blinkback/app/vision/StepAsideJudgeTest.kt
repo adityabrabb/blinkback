@@ -1,8 +1,8 @@
 // =======================================================================
 // StepAsideJudgeTest.kt
 // The object around a glint is re-found after a sideways shift; a lens
-// stays pinned to it, glare slides or vanishes, and a changed or blank
-// scene cannot be judged.
+// stays pinned to it, glare slides or vanishes (also over a bright
+// button-like patch), and a changed or blank scene cannot be judged.
 // =======================================================================
 package com.blinkback.app.vision
 
@@ -39,6 +39,21 @@ class StepAsideJudgeTest {
       return Synth.frame(v, w, h, 0, true, Random(seed), noise = 3.0)
    }
 
+   // --------------------------------------------------------------------
+   // Same scene with a bright 14x14 patch (a white button) under the
+   // glint spot, moving with the object.
+   // --------------------------------------------------------------------
+   private fun buttonScene(
+      ox: Int, oy: Int, glint: Boolean, seed: Int,
+   ): LumaFrame {
+      val v = IntArray(w * h) { i -> object1.at(i % w - ox, i / w - oy) }
+      val x = cx + ox
+      val y = cy + oy
+      Synth.rect(v, w, x - 6, y - 6, x + 8, y + 8, 200)
+      if (glint) Synth.rect(v, w, x, y, x + 3, y + 3, 255)
+      return Synth.frame(v, w, h, 0, true, Random(seed), noise = 3.0)
+   }
+
    private val object1 = Texture(seed = 5)
    private val before = scene(object1, 0, 0, cx, cy, 1)
 
@@ -69,6 +84,24 @@ class StepAsideJudgeTest {
       assertFalse(r.pinned)
       assertTrue(r.objectMatchScore >= VisionConstants.STEP_MIN_MATCH)
       assertTrue(r.driftPx > VisionConstants.STEP_MAX_DRIFT_PX)
+   }
+
+   @Test
+   fun glareThatVanishesFromABrightButtonIsNotPinned() {
+      val start = buttonScene(0, 0, glint = true, seed = 7)
+      val after = buttonScene(shiftX, shiftY, glint = false, seed = 8)
+      val r = judge.judge(start, after, candidate)
+      assertFalse(r.pinned)
+      assertTrue(r.objectMatchScore >= VisionConstants.STEP_MIN_MATCH)
+   }
+
+   @Test
+   fun lensOnABrightButtonStaysPinned() {
+      val start = buttonScene(0, 0, glint = true, seed = 9)
+      val after = buttonScene(shiftX, shiftY, glint = true, seed = 10)
+      val r = judge.judge(start, after, candidate)
+      assertTrue(r.pinned)
+      assertTrue(r.driftPx < 1f)
    }
 
    @Test

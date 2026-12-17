@@ -8,7 +8,8 @@
 package com.blinkback.app.vision
 
 // -----------------------------------------------------------------------
-// Threshold, label and classify. Pure.
+// Threshold, label and classify. Side effects only on the caller's
+// scratch buffers.
 // -----------------------------------------------------------------------
 object BlobFinder {
    // --------------------------------------------------------------------
@@ -17,11 +18,17 @@ object BlobFinder {
    // blobs. Blobs over BLOB_MAX_AREA are dropped outright; the rest are
    // returned with a point-like verdict, brightest first.
    // --------------------------------------------------------------------
-   fun find(diff: GreyImage): List<Glint> {
-      val contrast = LocalContrast.of(diff, VisionConstants.DIFF_BOX_RADIUS)
+   fun find(
+      diff: GreyImage,
+      scratch: VisionScratch = VisionScratch(),
+   ): List<Glint> {
+      val contrast = LocalContrast.of(
+         diff, VisionConstants.DIFF_BOX_RADIUS, scratch,
+      )
       val mask = contrast.mask(
          VisionConstants.DIFF_MIN_CONTRAST,
          VisionConstants.DIFF_NOISE_SIGMAS,
+         scratch,
       )
       val blobs = Components.find(
          mask,
@@ -30,6 +37,7 @@ object BlobFinder {
          diff.height,
          VisionConstants.BLOB_MAX_AREA,
          VisionConstants.BLOB_MAX_COUNT,
+         scratch,
       )
       return blobs.map { Glint(it, isPointLike(it)) }
    }

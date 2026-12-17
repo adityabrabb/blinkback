@@ -5,6 +5,14 @@
 // It can only add evidence: many cameras have no IR, and 940 nm LEDs
 // are nearly invisible to phone cameras, so finding nothing proves
 // nothing.
+//
+// One luma frame cannot tell 850 nm LEDs from visible ones: router or
+// charger lights, a TV standby LED, a smoke-detector LED all match.
+// So a glow is not "infrared" by itself. The controller should pass
+// irGlowNearby = true to the lock rules only when this ran on a camera
+// the TV-remote self-test showed can see IR, AND the glow is gone in a
+// lights-on frame (night-vision LEDs switch off in light; status LEDs
+// stay lit). Otherwise it should pass null (not run).
 // =======================================================================
 package com.blinkback.app.vision
 
@@ -14,20 +22,27 @@ import com.blinkback.app.core.LumaFrame
 import kotlin.math.hypot
 
 // -----------------------------------------------------------------------
-// IrGlowFinder over one dark frame. Stateless.
+// IrGlowFinder over one dark frame. Keeps only reusable work buffers
+// between calls, so results never depend on earlier frames; one
+// instance per thread.
 // -----------------------------------------------------------------------
 class IrGlowFinderImpl : IrGlowFinder {
+   private val scratch = VisionScratch()
+
    // --------------------------------------------------------------------
    // Small bright points that stand out from their surroundings,
    // clustered; clusters of at least IR_MIN_LED_COUNT points are glows,
-   // most LEDs first.
+   // most LEDs first. Side effect only on the reused work buffers.
    // --------------------------------------------------------------------
    override fun find(dark: LumaFrame): List<IrGlow> {
-      val image = GreyImage.fromFrame(dark)
-      val contrast = LocalContrast.of(image, VisionConstants.IR_BOX_RADIUS)
+      val image = GreyImage.fromFrame(dark, scratch)
+      val contrast = LocalContrast.of(
+         image, VisionConstants.IR_BOX_RADIUS, scratch,
+      )
       val mask = contrast.mask(
          VisionConstants.IR_MIN_CONTRAST,
          VisionConstants.IR_NOISE_SIGMAS,
+         scratch,
       )
       val leds = Components.find(
          mask,
@@ -36,6 +51,7 @@ class IrGlowFinderImpl : IrGlowFinder {
          image.height,
          VisionConstants.IR_LED_MAX_AREA,
          VisionConstants.BLOB_MAX_COUNT,
+         scratch,
       ).filter { it.area >= VisionConstants.IR_LED_MIN_AREA }
       val points = leds.map { Point2(it.x, it.y) }
       return PointClusters.cluster(points, VisionConstants.IR_CLUSTER_LINK_PX)

@@ -13,13 +13,11 @@ import kotlin.math.sqrt
 // Best placement of the template.
 //   dx, dy     shift of the ring centre from before to after
 //   score      NCC at that shift, clamped to 0..1
-//   ringMean   mean of the matched ring pixels in the after frame
 // -----------------------------------------------------------------------
 data class PatchMatch(
    val dx: Int,
    val dy: Int,
    val score: Float,
-   val ringMean: Float,
 )
 
 // -----------------------------------------------------------------------
@@ -39,7 +37,7 @@ object PatchMatcher {
       searchPx: Int,
       minPixels: Int,
    ): PatchMatch {
-      var best = PatchMatch(0, 0, 0f, 0f)
+      var best = PatchMatch(0, 0, 0f)
       for (sy in -searchPx..searchPx) {
          for (sx in -searchPx..searchPx) {
             val m = scoreAt(template, after, cx, cy, sx, sy, minPixels)
@@ -72,7 +70,7 @@ object PatchMatcher {
          sums.add(template.values[i].toDouble(), after.at(x, y).toDouble())
       }
       if (sums.n < minPixels.coerceAtLeast(1)) return null
-      return PatchMatch(sx, sy, sums.ncc(), (sums.sb / sums.n).toFloat())
+      return PatchMatch(sx, sy, sums.ncc())
    }
 }
 
@@ -82,7 +80,7 @@ object PatchMatcher {
 private class NccSums {
    var n = 0
    private var sa = 0.0
-   var sb = 0.0
+   private var sb = 0.0
    private var saa = 0.0
    private var sbb = 0.0
    private var sab = 0.0

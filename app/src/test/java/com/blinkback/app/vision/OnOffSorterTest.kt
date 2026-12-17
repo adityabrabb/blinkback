@@ -25,7 +25,7 @@ class OnOffSorterTest {
    // --------------------------------------------------------------------
    private fun warmUp(sorter: OnOffSorter, rng: Random) {
       for (i in 0 until 30) {
-         sorter.recordAndLabel(mean(Synth.lit(i, 0), rng), true)
+         sorter.recordAndLabel(mean(Synth.lit(i, 0), rng), Synth.requested(i))
       }
    }
 
@@ -113,6 +113,44 @@ class OnOffSorterTest {
       warmUp(sorter, rng)
       sorter.reset()
       assertEquals(FrameLabel.UNKNOWN, sorter.recordAndLabel(60f, true))
+   }
+
+   @Test
+   fun torchHeldOnWhileSceneDriftsGivesNoLabels() {
+      val sorter = OnOffSorter()
+      for (i in 0 until 60) {
+         // ----- Lit throughout; a pan lifts the mean 1 level a frame.
+         val label = sorter.recordAndLabel(60f + i, true)
+         assertEquals("frame $i", FrameLabel.UNKNOWN, label)
+      }
+   }
+
+   @Test
+   fun burstStartAfterDriftingDarkWindowGivesNoFakeLabels() {
+      val sorter = OnOffSorter()
+      for (i in 0 until 23) {
+         val label = sorter.recordAndLabel(10f + i, false)
+         assertEquals("rest $i", FrameLabel.UNKNOWN, label)
+      }
+      // ----- First request of a burst; the torch has not lit yet.
+      assertEquals(FrameLabel.UNKNOWN, sorter.recordAndLabel(33f, true))
+   }
+
+   @Test
+   fun slowStrobeWithRestsAndLagSortsByLight() {
+      val sorter = OnOffSorter()
+      val rng = Random(8)
+      val strobe = Strobe.SLOW
+      var sorted = 0
+      for (i in 0 until 150) {
+         val lit = strobe.lit(i, 3)
+         val label = sorter.recordAndLabel(mean(lit, rng), strobe.requested(i))
+         if (label == FrameLabel.UNKNOWN) continue
+         val expected = if (lit) FrameLabel.ON else FrameLabel.OFF
+         assertEquals("frame $i", expected, label)
+         sorted++
+      }
+      assertTrue("most burst frames sorted", sorted > 80)
    }
 
    @Test

@@ -9,7 +9,8 @@ package com.blinkback.app.vision
 import kotlin.math.sqrt
 
 // -----------------------------------------------------------------------
-// Connected-component labelling. Pure.
+// Connected-component labelling. Side effects only on the caller's
+// scratch (SEEN and STACK buffers).
 // -----------------------------------------------------------------------
 object Components {
    // --------------------------------------------------------------------
@@ -25,12 +26,14 @@ object Components {
       height: Int,
       maxArea: Int,
       maxCount: Int,
+      scratch: VisionScratch = VisionScratch(),
    ): List<Blob> {
       val size = width * height
       if (width <= 0 || height <= 0) return emptyList()
       if (mask.size != size || weights.size != size) return emptyList()
-      val seen = BooleanArray(size)
-      val stack = IntArray(size)
+      val seen = scratch.bools(BoolSlot.SEEN, size)
+      seen.fill(false)
+      val stack = scratch.ints(IntSlot.STACK, size)
       val blobs = ArrayList<Blob>()
       for (start in 0 until size) {
          if (!mask[start] || seen[start]) continue

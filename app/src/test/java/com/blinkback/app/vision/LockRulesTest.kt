@@ -54,7 +54,8 @@ class LockRulesTest {
    fun irGlowConfirmsALock() {
       val r = decide(ir = true)
       assertEquals(LockLevel.CONFIRMED, r.level)
-      assertTrue(r.summary.contains("night-vision"))
+      assertTrue(r.summary.contains("small lights glow in the dark"))
+      assertFalse(r.summary.contains("night-vision"))
    }
 
    @Test

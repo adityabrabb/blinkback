@@ -28,10 +28,15 @@ class GreyImage(val width: Int, val height: Int, val values: IntArray) {
       // -----------------------------------------------------------------
       // Copies a camera frame's bytes into an image as 0..255 ints, so
       // the same component code can run on dark frames and diff maps.
+      // The image lives in the scratch's IMAGE buffer.
       // -----------------------------------------------------------------
-      fun fromFrame(frame: LumaFrame): GreyImage {
-         val out = IntArray(frame.width * frame.height) { i ->
-            frame.pixels[i].toInt() and VisionConstants.MAX_LUMA
+      fun fromFrame(
+         frame: LumaFrame,
+         scratch: VisionScratch = VisionScratch(),
+      ): GreyImage {
+         val out = scratch.ints(IntSlot.IMAGE, frame.width * frame.height)
+         for (i in out.indices) {
+            out[i] = frame.pixels[i].toInt() and VisionConstants.MAX_LUMA
          }
          return GreyImage(frame.width, frame.height, out)
       }

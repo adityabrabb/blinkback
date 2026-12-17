@@ -17,12 +17,14 @@ class TrackTable {
    private var nextId = 1
 
    // --------------------------------------------------------------------
-   // Side effect: folds one pair's glints into the tracks. Closest
-   // track-glint pairs within TRACK_ASSOC_RADIUS_PX are matched first;
-   // unmatched tracks count a miss, unmatched glints start new tracks
-   // while there is room, and stale tracks are dropped.
+   // Side effect: folds one pair's glints into the tracks. Tracks first
+   // move by the scene motion since the last pair; then the closest
+   // track-glint pairs within TRACK_ASSOC_RADIUS_PX are matched.
+   // Unmatched tracks count a miss, stale tracks are dropped and
+   // unmatched glints start new tracks.
    // --------------------------------------------------------------------
-   fun update(glints: List<PlacedGlint>) {
+   fun update(glints: List<PlacedGlint>, motion: Shift = Shift.NONE) {
+      for (track in tracks) track.moveBy(motion)
       val usedTrack = BooleanArray(tracks.size)
       val usedGlint = BooleanArray(glints.size)
       for (link in nearLinks(glints)) {
@@ -33,11 +35,39 @@ class TrackTable {
       }
       for (t in tracks.indices) if (!usedTrack[t]) tracks[t].recordMiss()
       tracks.removeAll { it.misses > VisionConstants.TRACK_MAX_MISSES }
-      for (g in glints.indices) {
+      seed(glints, usedGlint)
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: starts tracks for unmatched glints, lens-shaped ones
+   // first. When the table is full the weakest unseen track makes room,
+   // so a flood of motion-edge junk cannot lock a real lens out.
+   // --------------------------------------------------------------------
+   private fun seed(glints: List<PlacedGlint>, usedGlint: BooleanArray) {
+      val order = glints.indices.sortedByDescending { glints[it].pointLike }
+      for (g in order) {
          if (usedGlint[g]) continue
-         if (tracks.size >= VisionConstants.TRACK_MAX_COUNT) break
+         if (tracks.size >= VisionConstants.TRACK_MAX_COUNT &&
+            !evictWeakest()
+         ) {
+            return
+         }
          tracks.add(Track(nextId++, glints[g]))
       }
+   }
+
+   // --------------------------------------------------------------------
+   // Side effect: removes the track with the most misses (then fewest
+   // hits) among those not seen in this pair. False when every track
+   // was seen in this pair, so none is given up.
+   // --------------------------------------------------------------------
+   private fun evictWeakest(): Boolean {
+      val victim = tracks.filter { it.misses > 0 }
+         .maxWithOrNull(
+            compareBy<Track> { it.misses }.thenByDescending { it.hits },
+         ) ?: return false
+      tracks.remove(victim)
+      return true
    }
 
    // --------------------------------------------------------------------

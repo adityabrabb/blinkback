@@ -1,7 +1,10 @@
 // =======================================================================
 // FramePairer.kt
-// Matches each torch-on frame with the nearest torch-off frame in time,
+// Matches torch-on frames with torch-off frames next to them in time,
 // so the diff cancels room light while the phone has barely moved.
+// Each on/off transition gives one pair, never one pair per on frame:
+// in a 6-on/6-off strobe, six on frames against one off frame would
+// count a single flash (or a single stray brightening) six times.
 // =======================================================================
 package com.blinkback.app.vision
 
@@ -14,14 +17,17 @@ import kotlin.math.abs
 data class FramePair(val on: LumaFrame, val off: LumaFrame)
 
 // -----------------------------------------------------------------------
-// Stateful pairer. Every ON frame yields at most one pair: with the
-// latest OFF frame if there is a fresh one, otherwise with the next OFF
-// frame that arrives. AMBIGUOUS and UNKNOWN frames are skipped.
+// Stateful pairer. Every frame is used in at most one pair:
+//   off -> on   the first ON after an unused OFF pairs with that OFF
+//   on -> off   the last ON of a run waits and pairs with the next OFF
+// So FAST [on, off] gives one pair per cycle and SLOW 6/6 gives two,
+// each from adjacent frames. AMBIGUOUS and UNKNOWN frames are skipped.
 // -----------------------------------------------------------------------
 class FramePairer {
    private var lastOn: LumaFrame? = null
-   private var lastOnPaired = false
+   private var pendingOn: LumaFrame? = null
    private var lastOff: LumaFrame? = null
+   private var lastOffUsed = false
 
    // --------------------------------------------------------------------
    // Side effect: remembers the frame by its label. Returns a new pair
@@ -40,37 +46,43 @@ class FramePairer {
    fun latestOn(): LumaFrame? = lastOn
 
    // --------------------------------------------------------------------
-   // Side effect: forgets both remembered frames.
+   // Side effect: forgets every remembered frame.
    // --------------------------------------------------------------------
    fun reset() {
       lastOn = null
-      lastOnPaired = false
+      pendingOn = null
       lastOff = null
+      lastOffUsed = false
    }
 
    // --------------------------------------------------------------------
-   // Side effect: stores the ON frame; pairs it with a fresh OFF frame.
+   // Side effect: pairs the ON frame with a fresh, unused OFF frame, or
+   // holds it (replacing any older one held) for the next OFF frame.
    // --------------------------------------------------------------------
    private fun offerOn(frame: LumaFrame): FramePair? {
       lastOn = frame
       val off = lastOff
-      val pair = if (off != null && canPair(frame, off)) {
-         FramePair(frame, off)
-      } else {
-         null
+      if (off != null && !lastOffUsed && canPair(frame, off)) {
+         lastOffUsed = true
+         pendingOn = null
+         return FramePair(frame, off)
       }
-      lastOnPaired = pair != null
-      return pair
+      pendingOn = frame
+      return null
    }
 
    // --------------------------------------------------------------------
-   // Side effect: stores the OFF frame; completes a waiting ON frame.
+   // Side effect: stores the OFF frame; completes the ON frame held,
+   // which is the ON frame nearest to it. A held frame too old to pair
+   // is dropped.
    // --------------------------------------------------------------------
    private fun offerOff(frame: LumaFrame): FramePair? {
       lastOff = frame
-      val on = lastOn
-      if (on == null || lastOnPaired || !canPair(on, frame)) return null
-      lastOnPaired = true
+      lastOffUsed = false
+      val on = pendingOn ?: return null
+      pendingOn = null
+      if (!canPair(on, frame)) return null
+      lastOffUsed = true
       return FramePair(on, frame)
    }
 

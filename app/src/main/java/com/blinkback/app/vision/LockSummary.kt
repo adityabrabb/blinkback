@@ -59,10 +59,12 @@ object LockSummary {
       OPTICAL.filter { it in passed }.map { passWords(it) }
 
    // --------------------------------------------------------------------
-   // Plain phrases for the IR and radio upgrades that passed.
+   // Plain phrases for the IR and radio upgrades that passed. The glow
+   // is described as measured (small lights in the dark), not called
+   // night-vision: one frame cannot tell IR LEDs from status LEDs.
    // --------------------------------------------------------------------
    private fun upgrades(passed: Set<Check>): List<String> = buildList {
-      if (Check.IR_GLOW in passed) add("night-vision lights glow")
+      if (Check.IR_GLOW in passed) add("small lights glow in the dark")
       if (Check.RADIO in passed) add("a camera radio is nearby")
    }
 

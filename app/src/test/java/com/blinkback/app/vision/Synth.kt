@@ -1,8 +1,9 @@
 // =======================================================================
 // Synth.kt
 // Made-up frames for the vision tests: flat rooms with sensor noise,
-// painted spots, a smooth random texture for the step-aside object,
-// and a torch strobe whose light lags the request.
+// painted spots, a smooth random texture for the step-aside object
+// and the panning room, and a torch strobe whose light lags the
+// request.
 // =======================================================================
 package com.blinkback.app.vision
 
@@ -26,14 +27,14 @@ object Synth {
    const val NOISE = 4.0
 
    // --------------------------------------------------------------------
-   // Torch request for frame i: bursts of 3 on, 3 off.
+   // Torch request for frame i: 3 on, 3 off, no rests.
    // --------------------------------------------------------------------
-   fun requested(i: Int): Boolean = (i / 3) % 2 == 0
+   fun requested(i: Int): Boolean = Strobe.EVEN3.requested(i)
 
    // --------------------------------------------------------------------
-   // Whether the torch actually lit frame i when it lags by `lag`.
+   // Whether the 3/3 torch actually lit frame i when it lags by `lag`.
    // --------------------------------------------------------------------
-   fun lit(i: Int, lag: Int): Boolean = i >= lag && requested(i - lag)
+   fun lit(i: Int, lag: Int): Boolean = Strobe.EVEN3.lit(i, lag)
 
    // --------------------------------------------------------------------
    // Flat scene of one level.
@@ -49,6 +50,19 @@ object Synth {
    ) {
       for (y in y0 until y1) for (x in x0 until x1) scene[y * w + x] = v
    }
+
+   // --------------------------------------------------------------------
+   // Adds a dim room texture (+10..+50 levels) to a w-wide scene, seen
+   // with the phone turned so the room sits `offset` px further left.
+   // --------------------------------------------------------------------
+   fun addTexture(scene: IntArray, w: Int, texture: Texture, offset: Int) {
+      for (i in scene.indices) {
+         scene[i] += texture.at(i % w + offset, i / w) / TEXTURE_DIM
+      }
+   }
+
+   // ----- Divides the 40..200 texture down to a dim room's 10..50.
+   private const val TEXTURE_DIM = 4
 
    // --------------------------------------------------------------------
    // Scene plus Gaussian noise, clamped to bytes, as a frame.
@@ -79,8 +93,8 @@ object Synth {
    }
 
    // --------------------------------------------------------------------
-   // Runs `count` strobed frames through a tracker. `paint` draws the
-   // room for frame i given whether the torch actually lit it.
+   // Runs `count` 3/3-strobed frames through a tracker. `paint` draws
+   // the room given whether the torch actually lit the frame.
    // --------------------------------------------------------------------
    fun sweep(
       tracker: BlinkTracker,
@@ -88,14 +102,33 @@ object Synth {
       lag: Int,
       seed: Int,
       paint: (scene: IntArray, lit: Boolean) -> Unit,
+   ): List<Candidate> =
+      run(tracker, Strobe.EVEN3, count, lag, seed) { s, lit, _ ->
+         paint(s, lit)
+      }
+
+   // --------------------------------------------------------------------
+   // Runs `count` frames of `strobe` through a tracker. Each frame
+   // starts as a flat lit or unlit room of w x h; `paint` then draws
+   // frame i given whether the torch actually lit it.
+   // --------------------------------------------------------------------
+   fun run(
+      tracker: BlinkTracker,
+      strobe: Strobe,
+      count: Int,
+      lag: Int,
+      seed: Int,
+      w: Int = W,
+      paint: (scene: IntArray, lit: Boolean, i: Int) -> Unit,
    ): List<Candidate> {
       val rng = Random(seed)
       var out = emptyList<Candidate>()
       for (i in 0 until count) {
-         val on = lit(i, lag)
-         val scene = flat(if (on) ROOM_ON else ROOM_OFF)
-         paint(scene, on)
-         out = tracker.push(frame(scene, W, H, i, requested(i), rng))
+         val on = strobe.lit(i, lag)
+         val scene = flat(if (on) ROOM_ON else ROOM_OFF, w, H)
+         paint(scene, on, i)
+         val req = strobe.requested(i)
+         out = tracker.push(frame(scene, w, H, i, req, rng))
       }
       return out
    }

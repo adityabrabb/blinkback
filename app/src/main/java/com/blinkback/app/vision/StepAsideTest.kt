@@ -17,8 +17,8 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 // -----------------------------------------------------------------------
-// StepAsideJudge built from the ring template, NCC search and glint
-// locator. Stateless.
+// StepAsideJudge built from the ring template, NCC search and the
+// local-peak glint test. Stateless.
 // -----------------------------------------------------------------------
 class StepAsideTest : StepAsideJudge {
    // --------------------------------------------------------------------
@@ -50,11 +50,12 @@ class StepAsideTest : StepAsideJudge {
       if (match.score < VisionConstants.STEP_MIN_MATCH) {
          return StepAsideResult(false, 0f, match.score)
       }
-      val level = full.mean().toInt() + VisionConstants.STEP_GLINT_MIN_CONTRAST
-      val origin = GlintLocator.locate(
-         before, cx, cy, VisionConstants.STEP_BEFORE_SEARCH_PX, level,
-      ) ?: GlintSpot(cx.toFloat(), cy.toFloat(), level)
-      return glintVerdict(after, origin, match)
+      val surround = Surround.forGlint(candidate.radiusPx, ring.first)
+      val origin = LocalPeak.find(
+         before, cx.toFloat(), cy.toFloat(),
+         VisionConstants.STEP_BEFORE_SEARCH_PX, surround,
+      ) ?: GlintSpot(cx.toFloat(), cy.toFloat(), 0)
+      return glintVerdict(after, origin, match, surround)
    }
 
    // --------------------------------------------------------------------
@@ -125,22 +126,22 @@ class StepAsideTest : StepAsideJudge {
    }
 
    // --------------------------------------------------------------------
-   // Looks for the glint where the object says it should be. Found
-   // within STEP_MAX_DRIFT_PX: pinned. Found further out: it slid, and
-   // the drift is reported. Not found: it vanished, and the drift is
+   // Looks for the glint where the object says it should be; a glint
+   // is a local peak over its own surround. Found within
+   // STEP_MAX_DRIFT_PX: pinned. Found further out: it slid, and the
+   // drift is reported. Not found: it vanished, and the drift is
    // reported as the full search radius.
    // --------------------------------------------------------------------
    private fun glintVerdict(
       after: LumaFrame,
       origin: GlintSpot,
       match: PatchMatch,
+      surround: Surround,
    ): StepAsideResult {
       val ex = origin.x + match.dx
       val ey = origin.y + match.dy
-      val level = match.ringMean.toInt() +
-         VisionConstants.STEP_GLINT_MIN_CONTRAST
       val maxDrift = VisionConstants.STEP_MAX_DRIFT_PX
-      val near = locateAround(after, ex, ey, maxDrift.toInt(), level)
+      val near = LocalPeak.find(after, ex, ey, maxDrift.toInt(), surround)
       if (near != null) {
          val drift = hypot(near.x - ex, near.y - ey)
          if (drift <= maxDrift) {
@@ -148,22 +149,10 @@ class StepAsideTest : StepAsideJudge {
          }
       }
       val searchPx = VisionConstants.STEP_GLINT_SEARCH_PX
-      val far = locateAround(after, ex, ey, searchPx, level)
+      val far = LocalPeak.find(after, ex, ey, searchPx, surround)
          ?: return StepAsideResult(false, searchPx.toFloat(), match.score)
       return StepAsideResult(false, hypot(far.x - ex, far.y - ey), match.score)
    }
-
-   // --------------------------------------------------------------------
-   // GlintLocator at a float position.
-   // --------------------------------------------------------------------
-   private fun locateAround(
-      frame: LumaFrame,
-      x: Float,
-      y: Float,
-      radius: Int,
-      level: Int,
-   ): GlintSpot? =
-      GlintLocator.locate(frame, x.roundToInt(), y.roundToInt(), radius, level)
 
    private companion object {
       // ----- Not judged: no object to match, so nothing drifted.

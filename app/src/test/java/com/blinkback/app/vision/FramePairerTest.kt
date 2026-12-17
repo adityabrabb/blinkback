@@ -1,10 +1,12 @@
 // =======================================================================
 // FramePairerTest.kt
-// Each torch-on frame pairs once with the nearest usable torch-off one.
+// Each on/off transition gives one pair from adjacent frames, and no
+// frame is used twice: a single SLOW flash is never counted six times.
 // =======================================================================
 package com.blinkback.app.vision
 
 import com.blinkback.app.core.LumaFrame
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -62,6 +64,55 @@ class FramePairerTest {
       assertNull(pairer.offer(frame(2), FrameLabel.UNKNOWN))
       assertNull(pairer.latestOn())
       assertNotNull(pairer.offer(frame(3), FrameLabel.ON))
+   }
+
+   // --------------------------------------------------------------------
+   // Pairs made by `count` frames of a strobe, labelled exactly as lit.
+   // --------------------------------------------------------------------
+   private fun pairsOf(strobe: Strobe, count: Int): List<FramePair> {
+      val pairer = FramePairer()
+      return (0 until count).mapNotNull { i ->
+         val label = if (strobe.requested(i)) FrameLabel.ON
+         else FrameLabel.OFF
+         pairer.offer(frame(i * Synth.FRAME_NS), label)
+      }
+   }
+
+   @Test
+   fun slowStrobeGivesOnePairPerTransitionNotPerOnFrame() {
+      // ----- Two full 6/6 cycles: frames 0..23.
+      val pairs = pairsOf(Strobe(6, 6), 24)
+      val ns = Synth.FRAME_NS
+      assertEquals(3, pairs.size)
+      // ----- End of run 1 with the next off, start of run 2 with the
+      // ----- off before it, end of run 2 with the next off.
+      assertEquals(listOf(5L, 12L, 17L), pairs.map { it.on.timestampNs / ns })
+      assertEquals(listOf(6L, 11L, 18L), pairs.map { it.off.timestampNs / ns })
+      val frames = pairs.flatMap { listOf(it.on, it.off) }
+      assertEquals(frames.size, frames.toSet().size)
+   }
+
+   @Test
+   fun fastStrobeGivesOnePairPerCycle() {
+      val pairs = pairsOf(Strobe(1, 1), 20)
+      assertEquals(10, pairs.size)
+      for (p in pairs) {
+         assertEquals(Synth.FRAME_NS, p.off.timestampNs - p.on.timestampNs)
+      }
+   }
+
+   @Test
+   fun onRunPairsWithTheOffBeforeItOnlyOnce() {
+      val pairer = FramePairer()
+      val off = frame(0)
+      pairer.offer(off, FrameLabel.OFF)
+      val first = pairer.offer(frame(Synth.FRAME_NS), FrameLabel.ON)
+      assertSame(off, first!!.off)
+      for (k in 2..5) {
+         assertNull(pairer.offer(frame(k * Synth.FRAME_NS), FrameLabel.ON))
+      }
+      val last = pairer.offer(frame(6 * Synth.FRAME_NS), FrameLabel.OFF)
+      assertEquals(5 * Synth.FRAME_NS, last!!.on.timestampNs)
    }
 
    @Test

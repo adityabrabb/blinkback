@@ -63,6 +63,16 @@ class Track(val id: Int, first: PlacedGlint) {
    }
 
    // --------------------------------------------------------------------
+   // Side effect: moves the track with the scene (the phone turned), so
+   // it is looked for where its object now is.
+   // --------------------------------------------------------------------
+   fun moveBy(shift: Shift) {
+      if (!shift.dx.isFinite() || !shift.dy.isFinite()) return
+      x += shift.dx
+      y += shift.dy
+   }
+
+   // --------------------------------------------------------------------
    // Side effect: counts a pair in which it did not blink.
    // --------------------------------------------------------------------
    fun recordMiss() {

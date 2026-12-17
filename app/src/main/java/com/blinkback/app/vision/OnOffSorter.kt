@@ -16,8 +16,9 @@ package com.blinkback.app.vision
 enum class FrameLabel { ON, OFF, AMBIGUOUS, UNKNOWN }
 
 // -----------------------------------------------------------------------
-// Rolling two-cluster sorter over recent frame means. Stateful: keeps
-// the last windowSize means and whether the torch was requested.
+// Rolling two-cluster sorter over recent frame means, cross-checked
+// with the torch requests. Stateful: keeps the last windowSize means
+// and whether the torch was requested for each.
 // -----------------------------------------------------------------------
 class OnOffSorter(
    windowSize: Int = VisionConstants.SORT_WINDOW_FRAMES,
@@ -42,7 +43,7 @@ class OnOffSorter(
       }
       record(mean, torchRequested)
       val split = currentSplit() ?: return FrameLabel.UNKNOWN
-      return labelAgainst(mean, split)
+      return split.label(mean)
    }
 
    // --------------------------------------------------------------------
@@ -65,41 +66,43 @@ class OnOffSorter(
 
    // --------------------------------------------------------------------
    // The on/off levels of the window, or null when they cannot be
-   // trusted: too few frames, no torch request in the whole window (a
-   // pause between bursts, where any split is just scene drift), or the
-   // two levels too close for the torch to be reaching the scene.
+   // trusted: too few frames, the two levels too close for the torch to
+   // be reaching the scene, or a split the torch requests do not back
+   // up (torch held on, a pause between bursts, a pan: scene drift).
    // --------------------------------------------------------------------
    private fun currentSplit(): LevelSplit? {
       if (count < VisionConstants.SORT_MIN_FRAMES) return null
-      if (!anyRequestedInWindow()) return null
+      val ordered = orderedMeans()
       val split = TwoClusterSplit.split(
-         means.copyOf(count),
+         ordered,
          VisionConstants.SORT_MIN_CLUSTER_FRAMES,
       ) ?: return null
-      return if (split.gap < VisionConstants.SORT_MIN_GAP_LEVELS) null
-      else split
-   }
-
-   // --------------------------------------------------------------------
-   // True when at least one frame in the window asked for the torch.
-   // --------------------------------------------------------------------
-   private fun anyRequestedInWindow(): Boolean {
-      for (i in 0 until count) if (requested[i]) return true
-      return false
-   }
-
-   // --------------------------------------------------------------------
-   // Places the mean on the off..on scale (0..1) and keeps only frames
-   // near one end; the middle band is a half-lit frame.
-   // --------------------------------------------------------------------
-   private fun labelAgainst(mean: Float, split: LevelSplit): FrameLabel {
-      val position = (mean - split.offLevel) / split.gap
-      val band = VisionConstants.SORT_EDGE_BAND
-      return when {
-         position >= 1f - band -> FrameLabel.ON
-         position <= band -> FrameLabel.OFF
-         else -> FrameLabel.AMBIGUOUS
+      if (split.gap < VisionConstants.SORT_MIN_GAP_LEVELS) return null
+      return if (TorchAgreement.agrees(ordered, orderedRequests(), split)) {
+         split
+      } else {
+         null
       }
+   }
+
+   // --------------------------------------------------------------------
+   // Window means, oldest first.
+   // --------------------------------------------------------------------
+   private fun orderedMeans(): FloatArray =
+      FloatArray(count) { means[slotOf(it)] }
+
+   // --------------------------------------------------------------------
+   // Window torch requests, oldest first.
+   // --------------------------------------------------------------------
+   private fun orderedRequests(): BooleanArray =
+      BooleanArray(count) { requested[slotOf(it)] }
+
+   // --------------------------------------------------------------------
+   // Ring-buffer slot of the k-th oldest entry in the window.
+   // --------------------------------------------------------------------
+   private fun slotOf(k: Int): Int {
+      val oldest = if (count < capacity) 0 else next
+      return (oldest + k) % capacity
    }
 }
 // ===== end OnOffSorter =====

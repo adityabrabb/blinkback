@@ -8,6 +8,9 @@
 //   NONE       anything less
 // IR, radio and the lens model never lock on their own: a camera with
 // none of them (SD-card only) can still be LOCKED by light alone.
+// irGlowNearby should be true only when the glow was seen by a camera
+// the TV-remote test showed can see IR (see IrGlowFinderImpl); without
+// that, the controller passes null so the glow upgrades nothing.
 // =======================================================================
 package com.blinkback.app.vision
 
