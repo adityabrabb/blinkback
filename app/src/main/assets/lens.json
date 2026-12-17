@@ -1,0 +1,15 @@
+{
+ "source": "synthetic",
+ "real_crops": 0,
+ "real_lens": 0,
+ "val_acc_real": null,
+ "val_acc_synthetic": 0.9775,
+ "input_shape": [
+  1,
+  2,
+  24,
+  24
+ ],
+ "tflite_bytes": 18640,
+ "tflite_max_diff": 6.705522537231445e-08
+}

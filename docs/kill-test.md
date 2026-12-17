@@ -37,3 +37,19 @@ adb shell run-as com.blinkback.app cat files/runs.csv > docs/runs.csv
 Columns: run id, time (UTC), target, distance, lighting, result, checks
 passed, fps, battery start and end, temperature start and end, notes,
 seconds to lock.
+
+## Retraining the lens model on real crops
+
+Labelled runs also save on/off glint crops to `files/crops/`. After the
+kill-test:
+
+```sh
+adb shell "run-as com.blinkback.app tar c files/crops" > ml/crops.tar
+mkdir -p ml/data && tar xf ml/crops.tar -C ml/data --strip-components=2
+python -m venv ml/.venv && ml/.venv/Scripts/pip install -r ml/requirements.txt
+ml/.venv/Scripts/python ml/train_lens.py
+```
+
+The script writes `app/src/main/assets/lens.tflite` and `lens.json`. The
+verdict reads `lens.json`, so it says whether the model learned from real
+crops or only from drawn examples.

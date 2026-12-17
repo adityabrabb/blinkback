@@ -43,6 +43,10 @@ android {
       buildConfig = false
    }
 
+   // ----- The phones we ship to are 64-bit ARM; keeps LiteRT's native
+   // ----- libraries for other CPUs out of the APK.
+   defaultConfig { ndk { abiFilters += "arm64-v8a" } }
+
    packaging {
       resources {
          excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
@@ -87,6 +91,11 @@ dependencies {
    implementation("androidx.compose.ui:ui-graphics")
    implementation("androidx.compose.foundation:foundation")
    implementation("androidx.compose.animation:animation")
+
+   // ----- On-device lens model (LiteRT, GPU when the phone has one).
+   implementation("com.google.ai.edge.litert:litert:1.4.2")
+   implementation("com.google.ai.edge.litert:litert-gpu:1.4.2")
+   implementation("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
 
    debugImplementation("androidx.compose.ui:ui-tooling")
 

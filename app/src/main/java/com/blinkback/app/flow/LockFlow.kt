@@ -8,6 +8,7 @@ package com.blinkback.app.flow
 
 import com.blinkback.app.core.Candidate
 import com.blinkback.app.core.IrGlowFinder
+import com.blinkback.app.core.LensScorer
 import com.blinkback.app.core.LockJudge
 import com.blinkback.app.core.LockResult
 import com.blinkback.app.core.LumaFrame
@@ -19,9 +20,11 @@ class LockFlow(
    private val judge: LockJudge,
    private val stepJudge: StepAsideJudge,
    private val irFinder: IrGlowFinder?,
+   private val lens: LensScorer? = null,
 ) {
    private var testing: Candidate? = null
    private var before: LumaFrame? = null
+   private var beforeOff: LumaFrame? = null
    private var askedAtMs = 0L
    private val done = HashSet<Int>()
 
@@ -34,6 +37,7 @@ class LockFlow(
       candidates: List<Candidate>,
       torchOn: LumaFrame?,
       nowMs: Long,
+      torchOff: LumaFrame? = null,
    ): Candidate? {
       if (testing != null || torchOn == null) return null
       val best = candidates
@@ -41,6 +45,7 @@ class LockFlow(
          .maxByOrNull { it.blinkScore } ?: return null
       testing = best
       before = torchOn
+      beforeOff = torchOff
       askedAtMs = nowMs
       return best
    }
@@ -61,10 +66,13 @@ class LockFlow(
       val c = testing ?: return null
       val b = before ?: return null
       val step = stepJudge.judge(b, after, c)
-      val result = judge.decide(c, step, irNearby(dark, c), radioNearby, null)
+      val model = lens?.score(b, beforeOff, c)
+      val result =
+         judge.decide(c, step, irNearby(dark, c), radioNearby, model)
       done += c.id
       testing = null
       before = null
+      beforeOff = null
       return result
    }
 
@@ -83,6 +91,7 @@ class LockFlow(
    fun reset() {
       testing = null
       before = null
+      beforeOff = null
       done.clear()
    }
 

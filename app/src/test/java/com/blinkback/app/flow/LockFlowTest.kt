@@ -8,6 +8,7 @@ package com.blinkback.app.flow
 import com.blinkback.app.core.Candidate
 import com.blinkback.app.core.Check
 import com.blinkback.app.core.IrGlow
+import com.blinkback.app.core.IrGlowFinder
 import com.blinkback.app.core.LockJudge
 import com.blinkback.app.core.LockLevel
 import com.blinkback.app.core.LockResult
@@ -82,7 +83,8 @@ class LockFlowTest {
          finish(frame, frame, null)
       }
       assertNull(seenIr)
-      val near = LockFlow(judge, pinned) { listOf(IrGlow(3f, 3f, 4, 2f)) }
+      val glow = IrGlowFinder { listOf(IrGlow(3f, 3f, 4, 2f)) }
+      val near = LockFlow(judge, pinned, glow)
       near.maybeStart(listOf(ready), frame, 0L)
       near.finish(frame, frame, null)
       assertEquals(true, seenIr)

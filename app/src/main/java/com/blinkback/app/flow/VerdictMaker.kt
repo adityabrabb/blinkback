@@ -25,7 +25,9 @@ import com.blinkback.app.ui.state.TestRun
 object VerdictMaker {
    // -----------------------------------------------------------------
    // Every check, with what ran and why the rest did not.
-   fun checks(ir: IrCapability?, radio: CheckReport?): List<CheckReport> =
+   fun checks(
+      ir: IrCapability?, radio: CheckReport?, lens: LensInfo?,
+   ): List<CheckReport> =
       listOf(
          CheckReport(Check.BLINK, CheckStatus.RAN, ""),
          CheckReport(Check.POINT_SIZE, CheckStatus.RAN, ""),
@@ -34,10 +36,30 @@ object VerdictMaker {
          radio ?: CheckReport(
             Check.RADIO, CheckStatus.UNAVAILABLE, "Radio scan did not finish",
          ),
-         CheckReport(
-            Check.LENS_MODEL, CheckStatus.SKIPPED, FlowConstants.NO_LENS_MODEL,
-         ),
+         lensReport(lens),
       )
+
+   // -----------------------------------------------------------------
+   // The lens model ran if it loaded; the reason says where it ran and
+   // what it learned from, so a synthetic-only model is never passed
+   // off as trained on real cameras.
+   private fun lensReport(lens: LensInfo?): CheckReport {
+      if (lens == null || !lens.loaded) {
+         val why = lens?.failure?.ifEmpty { null }
+         return CheckReport(
+            Check.LENS_MODEL, CheckStatus.UNAVAILABLE,
+            why?.let { "Lens model did not load ($it)" }
+               ?: FlowConstants.NO_LENS_MODEL,
+         )
+      }
+      val where = if (lens.onGpu) "on the GPU" else "on the CPU"
+      val learned = if (lens.realCrops > 0) {
+         "trained on ${lens.realCrops} real crops"
+      } else {
+         "trained on drawn examples only"
+      }
+      return CheckReport(Check.LENS_MODEL, CheckStatus.RAN, "$where, $learned")
+   }
 
    // -----------------------------------------------------------------
    // The IR pass only runs once the TV-remote check found an IR camera.
@@ -52,10 +74,12 @@ object VerdictMaker {
 
    // -----------------------------------------------------------------
    // The finished sweep as a Verdict.
-   fun verdict(r: SweepRun, ir: IrCapability?, endMs: Long): Verdict =
+   fun verdict(
+      r: SweepRun, ir: IrCapability?, lens: LensInfo?, endMs: Long,
+   ): Verdict =
       Verdict(
          finds = r.finds.toList(),
-         checks = checks(ir, r.radioStart?.report),
+         checks = checks(ir, r.radioStart?.report, lens),
          steps = r.planner.steps,
          radio = r.radioStart?.hits ?: emptyList(),
          startedAtMs = r.startedAtMs,

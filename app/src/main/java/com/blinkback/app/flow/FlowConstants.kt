@@ -29,6 +29,6 @@ object FlowConstants {
 
    // ----- reasons shown on the verdict for checks this build skips
    const val NO_IR_CHECK = "Run the TV-remote check first"
-   const val NO_LENS_MODEL = "Lens model is not in this build yet"
+   const val NO_LENS_MODEL = "Lens model is not in this build"
 }
 // ===== end FlowConstants =====

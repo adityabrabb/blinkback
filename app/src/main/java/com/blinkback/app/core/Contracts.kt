@@ -45,11 +45,11 @@ fun interface IrGlowFinder {
 }
 
 // -----------------------------------------------------------------------
-// vision/: optional lens model; returns 0..1 lens likelihood for a crop
-// around the candidate, or null when no model is loaded.
+// flow/: optional lens model; returns 0..1 lens likelihood for the
+// on/off crop around the candidate, or null when it cannot score.
 // -----------------------------------------------------------------------
 fun interface LensScorer {
-   fun score(frame: LumaFrame, candidate: Candidate): Float?
+   fun score(on: LumaFrame, off: LumaFrame?, candidate: Candidate): Float?
 }
 
 // -----------------------------------------------------------------------

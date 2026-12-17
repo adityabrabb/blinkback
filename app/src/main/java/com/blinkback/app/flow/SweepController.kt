@@ -55,6 +55,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    private val evidence = EvidenceWriterFactory.create(app)
    private val runs = RunLogger(app.filesDir)
    private val coverage = CoverageTracker()
+   private val lens = LiteRtLens(app)
    private var sensorDeg = FlowConstants.DEFAULT_SENSOR_DEG
    private val loop = SweepLoop(camera, hub, coverage) { sensorDeg }
    private val rotation = RotationSource(app, coverage) { loop.latest = it }
@@ -74,7 +75,6 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    private var saved: StoreResult? = null
 
    init { camera.setSink(hub) }
-
    internal fun checks(): SetupChecks = checks
    // -----------------------------------------------------------------
    // The preview surface came or went (SurfaceView callbacks).
@@ -90,7 +90,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       perf.startRun()
       val r = SweepRun(
          SpotPlanner.start(FlowConstants.DEFAULT_ROOM),
-         LockFlow(LockRules(), StepAsideTest(), glow),
+         LockFlow(LockRules(), StepAsideTest(), glow, lens),
          started, perf.snapshot(), timedCoverage = !rotation.start(),
       )
       run = r
@@ -139,7 +139,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       camera.close()
       rotation.stop()
       val end = System.currentTimeMillis()
-      val v = VerdictMaker.verdict(r, ir, end)
+      val v = VerdictMaker.verdict(r, ir, lens.info, end)
       val top = v.finds.maxByOrNull { it.level }
       saved = top?.takeIf { it.level >= LockLevel.LOCKED }?.let { f ->
          withContext(Dispatchers.IO) {

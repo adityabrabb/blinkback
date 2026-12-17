@@ -88,7 +88,7 @@ class SweepLoop(
    private fun lockStep(run: SweepRun, nowMs: Long) {
       val lock = run.lock
       if (!lock.busy) {
-         lock.maybeStart(hub.candidates, hub.lastOn, nowMs)
+         lock.maybeStart(hub.candidates, hub.lastOn, nowMs, hub.lastOff)
          return
       }
       if (!lock.due(nowMs)) return
