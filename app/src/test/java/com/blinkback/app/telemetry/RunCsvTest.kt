@@ -42,11 +42,13 @@ class RunCsvTest {
    fun unknownsAreEmpty() {
       val control = TestRuns.LOCKED.copy(
          target = "none", distanceM = null, result = LockLevel.NONE,
-         checksPassed = emptySet(), batteryStart = null, tempEndC = null,
+         checksPassed = emptySet(), fps = null, batteryStart = null,
+         tempEndC = null,
       )
       val f = RunCsv.toFields(control)
       assertEquals("", f[3])
       assertEquals("", f[6])
+      assertEquals("", f[7])
       assertEquals(control, RunCsv.fromFields(f))
    }
 

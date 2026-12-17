@@ -19,6 +19,11 @@ object PlanReasons {
    const val NOTE_SKIPPED = "skipped by you"
    const val NOTE_CHECK_BY_HAND = "lens-like: check by hand"
    const val NOTE_FOUND = "lens locked"
+   const val NOTE_TOO_HOT = "not checked: phone too hot, torch may be off"
+   const val NOTE_NO_SENSOR = "not checked: no rotation sensor"
+
+   // ----- Notes the app sets on its own, as opposed to a user skip.
+   private val SYSTEM_NOTES = setOf(NOTE_TOO_HOT, NOTE_NO_SENSOR)
 
    // --------------------------------------------------------------------
    // A spot's label as it reads mid-sentence.
@@ -56,6 +61,20 @@ object PlanReasons {
    // A user skip, logged as hers so the verdict can list it.
    // --------------------------------------------------------------------
    fun skipped(p: PlannedSpot): String = "you skipped ${name(p)}"
+
+   // --------------------------------------------------------------------
+   // A spot the app could not test, with the cause from the step note,
+   // so the user is not blamed for a skip she did not make.
+   // --------------------------------------------------------------------
+   fun notChecked(p: PlannedSpot, note: String): String =
+      "${name(p)} $note"
+
+   // --------------------------------------------------------------------
+   // True for a step the app ended as not checked, false for user skips
+   // and every other outcome.
+   // --------------------------------------------------------------------
+   fun isNotChecked(step: SweepStep): Boolean =
+      step.outcome == StepOutcome.SKIPPED && step.note in SYSTEM_NOTES
 
    // --------------------------------------------------------------------
    // Asks for the step-aside test: a lens stays pinned to its
@@ -101,11 +120,14 @@ object PlanReasons {
    // --------------------------------------------------------------------
    fun done(steps: List<SweepStep>): String {
       val clear = steps.count { it.outcome == StepOutcome.CLEAR }
-      val skipped = steps.count { it.outcome == StepOutcome.SKIPPED }
+      val notChecked = steps.count { isNotChecked(it) }
+      val skipped =
+         steps.count { it.outcome == StepOutcome.SKIPPED } - notChecked
       val lensLike = steps.count { it.outcome == StepOutcome.LENS_LIKE }
       return "done: $clear of ${steps.size} spots checked clear, " +
-         "$skipped skipped, $lensLike lens-like; this lists what was " +
-         "checked, it is not a safe-room verdict"
+         "$skipped skipped, $notChecked not checked, $lensLike " +
+         "lens-like; this lists what was checked, it is not a " +
+         "safe-room verdict"
    }
 }
 // ===== end PlanReasons =====

@@ -22,6 +22,11 @@ object TelemetryConstants {
    // ----- Sentinel for "extra missing" when reading the battery intent.
    const val MISSING = Int.MIN_VALUE
 
+   // ----- Run-mean frame rate. A frame gap longer than this is a camera
+   // ----- pause between spots, not a slow frame, and is left out.
+   const val MAX_FRAME_GAP_NS = 1_000_000_000L
+   const val NS_PER_SECOND = 1e9
+
    // ----- Public test table: filesDir/runs.csv
    const val RUNS_FILE = "runs.csv"
    const val CSV_SEPARATOR = ','

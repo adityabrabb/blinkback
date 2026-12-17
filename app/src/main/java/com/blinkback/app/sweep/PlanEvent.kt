@@ -14,6 +14,10 @@ package com.blinkback.app.sweep
 //   USER_SKIPPED       the user chose to skip this spot
 //   TOO_BRIGHT         room light drowns the torch at this distance
 //   TOO_FAST           the user is turning faster than the strobe allows
+//   TOO_HOT            the phone is hot enough to cut the torch, so the
+//                      spot ends as not checked, never clear
+//   NO_SENSOR          no rotation sensor, so the turn cannot be measured
+//                      and the spot ends as not checked
 // -----------------------------------------------------------------------
 enum class PlanEvent {
    COVERAGE_REACHED,
@@ -22,6 +26,8 @@ enum class PlanEvent {
    USER_SKIPPED,
    TOO_BRIGHT,
    TOO_FAST,
+   TOO_HOT,
+   NO_SENSOR,
 }
 
 // -----------------------------------------------------------------------

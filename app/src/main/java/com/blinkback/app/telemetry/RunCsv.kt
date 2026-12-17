@@ -54,7 +54,7 @@ object RunCsv {
             lighting = Lighting.valueOf(at(Col.LIGHTING)),
             result = LockLevel.valueOf(at(Col.RESULT)),
             checksPassed = checks(at(Col.CHECKS_PASSED)),
-            fps = at(Col.FPS).toDouble(),
+            fps = at(Col.FPS).ifEmpty { null }?.toDouble(),
             batteryStart = at(Col.BATTERY_START).ifEmpty { null }?.toInt(),
             batteryEnd = at(Col.BATTERY_END).ifEmpty { null }?.toInt(),
             tempStartC = at(Col.TEMP_START_C).ifEmpty { null }?.toFloat(),

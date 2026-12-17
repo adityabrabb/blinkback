@@ -1,7 +1,8 @@
 // =======================================================================
 // CoverageTrackerTest.kt
 // One turn at a viewpoint: a slow circle reaches the goal; a fast spin
-// buzzes once and does not count as coverage; reset starts over.
+// buzzes once and does not count as coverage; steep aim or tremor
+// near vertical cannot fake a turn; reset starts over.
 // =======================================================================
 package com.blinkback.app.sweep
 
@@ -16,14 +17,18 @@ class CoverageTrackerTest {
    // --------------------------------------------------------------------
    // Feeds a level turn; returns every update.
    // --------------------------------------------------------------------
-   private fun turn(t: CoverageTracker, degPerS: Float, degrees: Float) =
-      buildList {
-         val perStep = degPerS * stepNs / SweepConstants.NS_PER_SECOND
-         val n = (degrees / perStep).toInt()
-         for (i in 0..n) {
-            add(t.add(OrientationSample(i * stepNs, i * perStep, 0f)))
-         }
+   private fun turn(
+      t: CoverageTracker,
+      degPerS: Float,
+      degrees: Float,
+      pitch: Float = 0f,
+   ) = buildList {
+      val perStep = degPerS * stepNs / SweepConstants.NS_PER_SECOND
+      val n = (degrees / perStep).toInt()
+      for (i in 0..n) {
+         add(t.add(OrientationSample(i * stepNs, i * perStep, pitch)))
       }
+   }
 
    // --------------------------------------------------------------------
    // A slow full circle covers every column and reaches the goal.
@@ -59,6 +64,37 @@ class CoverageTrackerTest {
       assertTrue(updates.last().tooFast)
       assertTrue(updates.last().turnCoverage < 0.2f)
       assertFalse(updates.last().goalReached)
+   }
+
+   // --------------------------------------------------------------------
+   // A slow circle aimed at the floor or the ceiling never reaches the
+   // goal: it does not face the walls.
+   // --------------------------------------------------------------------
+   @Test
+   fun steepCircleNeverReachesGoal() {
+      for (pitch in listOf(-85f, 80f)) {
+         val last = turn(CoverageTracker(), 20f, 360f, pitch).last()
+         assertFalse(last.tooFast)
+         assertFalse(last.goalReached)
+         assertEquals(0f, last.turnCoverage, 0f)
+      }
+   }
+
+   // --------------------------------------------------------------------
+   // Phone held flat, camera at the floor: tremor swings the azimuth
+   // through every column while the true motion stays tiny. None of it
+   // counts towards the turn.
+   // --------------------------------------------------------------------
+   @Test
+   fun tremorNearVerticalCountsNothing() {
+      val t = CoverageTracker()
+      var last = t.current()
+      for (i in 0 until 200) {
+         val az = (i * 37 % 360).toFloat()
+         last = t.add(OrientationSample(i * stepNs, az, -89.5f))
+      }
+      assertEquals(0f, last.turnCoverage, 0f)
+      assertFalse(last.goalReached)
    }
 
    // --------------------------------------------------------------------

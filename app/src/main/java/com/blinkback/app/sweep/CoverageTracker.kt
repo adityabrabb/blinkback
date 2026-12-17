@@ -2,7 +2,7 @@
 // CoverageTracker.kt
 // Measures one slow turn at a viewpoint: which directions the camera
 // passed at a usable speed, and when the user turns too fast. Fed by
-// RotationSource on the sensor thread, read by the sweep screen.
+// RotationSource on its sensor thread, read by the sweep screen.
 // Directions passed while turning too fast are NOT counted: the strobe
 // had no time to test them.
 // =======================================================================

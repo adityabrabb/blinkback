@@ -2,12 +2,13 @@
 // PerfMeterTest.kt
 // The performance meter on the JVM with a fake power source: fps from
 // frame timestamps (fed directly and as camera frames), snapshot
-// contents, and reset.
+// contents, the run-long mean, and reset.
 // =======================================================================
 package com.blinkback.app.telemetry
 
 import com.blinkback.app.core.LumaFrame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class PerfMeterTest {
@@ -51,14 +52,32 @@ class PerfMeterTest {
    }
 
    // --------------------------------------------------------------------
-   // Reset forgets frames (e.g. after a camera restart).
+   // Reset forgets the window (e.g. after a camera restart) but keeps
+   // the run mean; startRun clears both.
    // --------------------------------------------------------------------
    @Test
-   fun resetClearsFps() {
+   fun resetClearsFpsStartRunClearsMean() {
       val m = PerfMeter(power = { reading })
       for (i in 0 until 5) m.record(i * frameNs)
       m.reset()
       assertEquals(0.0, m.fps(), 0.0)
+      assertEquals(30.0, m.meanFps()!!, 0.01)
+      m.startRun()
+      assertNull(m.meanFps())
+   }
+
+   // --------------------------------------------------------------------
+   // 30 fps then 15 fps: the window shows only the late 15, the run
+   // mean shows the whole run.
+   // --------------------------------------------------------------------
+   @Test
+   fun meanFpsCoversTheRun() {
+      val m = PerfMeter(power = { reading })
+      for (i in 0..30) m.record(i * frameNs)
+      val slowNs = 2 * frameNs
+      for (i in 1..30) m.record(30 * frameNs + i * slowNs)
+      assertEquals(15.0, m.fps(), 0.01)
+      assertEquals(20.0, m.meanFps()!!, 0.01)
    }
 }
 // ===== end PerfMeterTest =====

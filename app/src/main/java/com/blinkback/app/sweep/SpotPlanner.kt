@@ -61,6 +61,10 @@ object SpotPlanner {
          PlanEvent.TOO_FAST -> logged(
             state, event, Decision.SLOW_DOWN, PlanReasons.tooFast(spot),
          )
+         PlanEvent.TOO_HOT ->
+            notChecked(state, event, spot, PlanReasons.NOTE_TOO_HOT)
+         PlanEvent.NO_SENSOR ->
+            notChecked(state, event, spot, PlanReasons.NOTE_NO_SENSOR)
       }
    }
 
@@ -95,6 +99,17 @@ object SpotPlanner {
          PlanReasons.NOTE_CHECK_BY_HAND, PlanReasons.stillLensLike(spot),
       )
    }
+
+   // --------------------------------------------------------------------
+   // The app could not test the spot (hot phone, no sensor): end it as
+   // SKIPPED with the app's own note, never CLEAR, and move on.
+   // --------------------------------------------------------------------
+   private fun notChecked(
+      state: PlannerState, event: PlanEvent, spot: PlannedSpot, note: String,
+   ): PlannerState = moveOn(
+      state, event, StepOutcome.SKIPPED, note,
+      PlanReasons.notChecked(spot, note),
+   )
 
    // --------------------------------------------------------------------
    // A lock ends the sweep at once: the user's safety comes before the

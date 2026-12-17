@@ -24,6 +24,11 @@ object SweepConstants {
    // ----- exactly, and the camera's field of view overlaps the gap.
    const val TURN_COVERAGE_GOAL = 0.9f
 
+   // ----- Only directions within this pitch of level count towards the
+   // ----- turn. Steeper aim sees floor or ceiling, not the walls, and
+   // ----- near vertical the azimuth is too unstable to trust.
+   const val TURN_PITCH_LIMIT_DEG = 45f
+
    // ----- Turn speed. A glint has to stay in view for several torch
    // ----- on/off pairs; at 30 deg/s a point stays inside a 60 degree
    // ----- field of view for about 2 s, so one circle takes 12 s.
@@ -37,6 +42,7 @@ object SweepConstants {
    // ----- (50 Hz, the same as SENSOR_DELAY_GAME).
    const val ROTATION_PERIOD_US = 20_000
    const val ROTATION_MATRIX_SIZE = 9
+   const val ROTATION_THREAD_NAME = "blinkback-rotation"
 
    // ----- Close check distance told to the user for hiding spots.
    const val CLOSE_MIN_M = 0.5

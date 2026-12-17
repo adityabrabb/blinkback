@@ -1,7 +1,8 @@
 // =======================================================================
 // CoverageGridTest.kt
 // Binning of camera directions: edges of the circle and of the pitch
-// range, new versus repeated cells, and invalid samples.
+// range, new versus repeated cells, invalid samples, and steep aim
+// that fills the map but not the turn.
 // =======================================================================
 package com.blinkback.app.sweep
 
@@ -55,6 +56,22 @@ class CoverageGridTest {
       for (deg in 0 until 360 step 5) g.mark(at(deg.toFloat(), 0f))
       assertEquals(1f, g.turnCoverage(), 0f)
       assertEquals(1f / 8, g.cellCoverage(), 1e-6f)
+   }
+
+   // --------------------------------------------------------------------
+   // A circle aimed at the floor or ceiling marks map cells but no turn
+   // columns; the pitch limit itself still counts.
+   // --------------------------------------------------------------------
+   @Test
+   fun steepAimDoesNotCountForTurn() {
+      val g = CoverageGrid()
+      for (deg in 0 until 360 step 5) g.mark(at(deg.toFloat(), -85f))
+      for (deg in 0 until 360 step 5) g.mark(at(deg.toFloat(), 80f))
+      assertEquals(0f, g.turnCoverage(), 0f)
+      assertEquals(2f / 8, g.cellCoverage(), 1e-6f)
+      g.mark(at(0f, SweepConstants.TURN_PITCH_LIMIT_DEG))
+      g.mark(at(20f, -SweepConstants.TURN_PITCH_LIMIT_DEG))
+      assertEquals(2f / 24, g.turnCoverage(), 1e-6f)
    }
 
    // --------------------------------------------------------------------

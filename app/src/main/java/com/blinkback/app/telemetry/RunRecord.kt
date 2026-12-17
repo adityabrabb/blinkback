@@ -24,7 +24,8 @@ enum class Lighting { DARK, DIMMED, LIGHTS_ON }
 //   lighting       room light
 //   result         the highest lock level the sweep reached
 //   checksPassed   checks the strongest find passed
-//   fps            mean camera frame rate over the run
+//   fps            mean camera frame rate over the run (meanFps());
+//                  null when no frames were timed
 //   batteryStart   battery percent at start / end; null if unknown
 //   tempStartC     battery temperature at start / end; null if unknown
 //   notes          free text
@@ -37,7 +38,7 @@ data class RunRecord(
    val lighting: Lighting,
    val result: LockLevel,
    val checksPassed: Set<Check>,
-   val fps: Double,
+   val fps: Double?,
    val batteryStart: Int?,
    val batteryEnd: Int?,
    val tempStartC: Float?,
