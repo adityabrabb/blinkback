@@ -57,15 +57,21 @@ class LockFlow(
 
    // -----------------------------------------------------------------
    // Judges the step-aside with the "after" frame and returns the lock
-   // decision. The glint is never tested twice in one spot.
+   // decision. While the shift can't be judged yet (the phone has not
+   // moved) it keeps waiting and returns null, up to STEP_ASIDE_MAX_MS.
+   // The glint is never tested twice in one spot.
    fun finish(
       after: LumaFrame,
       dark: LumaFrame?,
       radioNearby: Boolean?,
+      nowMs: Long,
    ): LockResult? {
       val c = testing ?: return null
       val b = before ?: return null
       val step = stepJudge.judge(b, after, c)
+      val waited = nowMs - askedAtMs
+      val judged = step.objectMatchScore >= VisionConstants.STEP_MIN_MATCH
+      if (!judged && waited < FlowConstants.STEP_ASIDE_MAX_MS) return null
       val model = lens?.score(b, beforeOff, c)
       val result =
          judge.decide(c, step, irNearby(dark, c), radioNearby, model)

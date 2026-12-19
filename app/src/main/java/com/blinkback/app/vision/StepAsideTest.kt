@@ -4,7 +4,8 @@
 // the ring of object around the glint is re-found in the new frame and
 // the glint must still shine from the same point of that object. A lens
 // is part of its object and stays pinned; glare on a shiny surface
-// depends on where the torch is, so it slides across or vanishes.
+// depends on where the torch is, so it slides across or vanishes. If
+// the object barely moved, the phone did not either: not judgeable.
 // =======================================================================
 package com.blinkback.app.vision
 
@@ -50,6 +51,8 @@ class StepAsideTest : StepAsideJudge {
       if (match.score < VisionConstants.STEP_MIN_MATCH) {
          return StepAsideResult(false, 0f, match.score)
       }
+      val shift = hypot(match.dx.toFloat(), match.dy.toFloat())
+      if (shift < VisionConstants.STEP_MIN_SHIFT_PX) return CANNOT_JUDGE
       val surround = Surround.forGlint(candidate.radiusPx, ring.first)
       val origin = LocalPeak.find(
          before, cx.toFloat(), cy.toFloat(),

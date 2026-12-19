@@ -113,6 +113,15 @@ class StepAsideJudgeTest {
       assertTrue(r.objectMatchScore < VisionConstants.STEP_MIN_MATCH)
    }
 
+   // The phone did not move, so a pinned glint proves nothing.
+   @Test
+   fun stillPhoneCannotBeJudged() {
+      val after = scene(object1, 2, 1, cx + 2, cy + 1, 11)
+      val r = judge.judge(before, after, candidate)
+      assertFalse(r.pinned)
+      assertTrue(r.objectMatchScore < VisionConstants.STEP_MIN_MATCH)
+   }
+
    @Test
    fun blankSurfaceCannotBeJudged() {
       val flat = Synth.flat(100, w, h)

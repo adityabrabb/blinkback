@@ -35,3 +35,6 @@ ml/out/
 ml/pip-log.txt
 __pycache__/
 ml/crops.tar
+
+# video working files
+video/team/work/

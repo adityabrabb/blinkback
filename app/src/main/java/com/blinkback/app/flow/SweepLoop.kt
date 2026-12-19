@@ -93,7 +93,8 @@ class SweepLoop(
       }
       if (!lock.due(nowMs)) return
       val after = hub.lastOn ?: return
-      val r = lock.finish(after, hub.lastOff, run.radioNearby()) ?: return
+      val r = lock.finish(after, hub.lastOff, run.radioNearby(), nowMs)
+         ?: return
       run.crops?.result(run.planner.current, r)
       when (r.level) {
          LockLevel.NONE -> Unit

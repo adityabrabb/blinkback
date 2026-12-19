@@ -9,6 +9,7 @@ import com.blinkback.app.core.RoomKind
 object FlowConstants {
    const val TICK_MS = 100L                // sweep loop and UI refresh
    const val STEP_ASIDE_WAIT_MS = 2_500L   // time to shift a hand-width
+   const val STEP_ASIDE_MAX_MS = 8_000L    // stop waiting for a real shift
    const val HIDING_SPOT_SECONDS = 20f     // close-up spots are timed
    const val IR_NEAR_PX = 24f              // IR glow this close = same spot
    const val IR_RECORD_MS = 3_000L         // TV-remote test length

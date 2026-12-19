@@ -62,7 +62,7 @@ class LockFlowTest {
       assertNotNull(flow.maybeStart(listOf(ready), frame, 0L))
       assertFalse(flow.due(FlowConstants.STEP_ASIDE_WAIT_MS - 1))
       assertTrue(flow.due(FlowConstants.STEP_ASIDE_WAIT_MS))
-      val r = flow.finish(frame, null, null)
+      val r = flow.finish(frame, null, null, LATE)
       assertEquals(LockLevel.LOCKED, r?.level)
       assertFalse(flow.busy)
    }
@@ -71,7 +71,7 @@ class LockFlowTest {
    fun testedGlintIsNotTestedAgainUntilReset() {
       val flow = LockFlow(judge, pinned, null)
       flow.maybeStart(listOf(ready), frame, 0L)
-      flow.finish(frame, null, null)
+      flow.finish(frame, null, null, LATE)
       assertNull(flow.maybeStart(listOf(ready), frame, 0L))
       flow.reset()
       assertNotNull(flow.maybeStart(listOf(ready), frame, 0L))
@@ -81,14 +81,40 @@ class LockFlowTest {
    fun irIsNullWithoutFinderAndTrueWhenGlowIsClose() {
       LockFlow(judge, pinned, null).run {
          maybeStart(listOf(ready), frame, 0L)
-         finish(frame, frame, null)
+         finish(frame, frame, null, LATE)
       }
       assertNull(seenIr)
       val glow = IrGlowFinder { listOf(IrGlow(3f, 3f, 4, 2f)) }
       val near = LockFlow(judge, pinned, glow)
       near.maybeStart(listOf(ready), frame, 0L)
-      near.finish(frame, frame, null)
+      near.finish(frame, frame, null, LATE)
       assertEquals(true, seenIr)
+   }
+
+   // A phone that never moved cannot lock: wait, then give up unlocked.
+   @Test
+   fun stillPhoneWaitsThenGivesUpWithoutALock() {
+      val still = object : StepAsideJudge {
+         override fun judge(
+            before: LumaFrame,
+            after: LumaFrame,
+            candidate: Candidate,
+         ) = StepAsideResult(false, 0f, 0f)
+      }
+      val flow = LockFlow(judge, still, null)
+      flow.maybeStart(listOf(ready), frame, 0L)
+      val early = FlowConstants.STEP_ASIDE_WAIT_MS
+      assertNull(flow.finish(frame, null, null, early))
+      assertTrue(flow.busy)
+      val end = FlowConstants.STEP_ASIDE_MAX_MS
+      assertEquals(
+         LockLevel.NONE, flow.finish(frame, null, null, end)?.level,
+      )
+      assertFalse(flow.busy)
+   }
+
+   private companion object {
+      const val LATE = FlowConstants.STEP_ASIDE_WAIT_MS
    }
 }
 // ===== end LockFlowTest =====
