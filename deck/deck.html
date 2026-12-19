@@ -382,17 +382,17 @@ h2{font-size:84px;max-width:1500px}
 <section class="slide s8">
   <div class="kick">Round 2 build</div>
   <div class="tag">Answers → <b>Feasibility</b></div>
-  <h2 style="font-size:72px;max-width:1300px">Round 2: the sweep is being built. Then it must clear a bar we set first.</h2>
+  <h2 style="font-size:72px;max-width:1300px">Built, and running on a Galaxy A23. The lens test is still to come.</h2>
   <div class="built">
-    <div class="hd">Build status · 17 Dec</div>
-    <div class="r"><i class="o">☐</i><b>Chamak strobe</b><span>Exposure locked, torch blinks; torch-off frames subtracted from torch-on.</span><em>In build</em></div>
-    <div class="r"><i class="o">☐</i><b>Step-aside test</b><span>A glint locks only if it stays pinned when you shift a hand's width.</span><em>In build</em></div>
-    <div class="r"><i class="o">☐</i><b>Laal IR pass</b><span>Timed lights-off pass, run only if a TV-remote check shows the camera sees IR.</span><em>In build</em></div>
-    <div class="r"><i class="o">☐</i><b>Signal</b><span>Camera setup hotspots and Bluetooth names. Joins no network.</span><em>In build</em></div>
-    <div class="r"><i class="o">☐</i><b>Spot planner</b><span>On-phone agent walks bed, shower, mirror, then sockets; logs every step.</span><em>In build</em></div>
-    <div class="r"><i class="o">☐</i><b>Signed evidence</b><span>SHA-256 hashed, hardware-key signed, BNS §77 complaint drafted.</span><em>In build</em></div>
+    <div class="hd">Build status · 19 Dec</div>
+    <div class="r"><i>✓</i><b>Chamak strobe</b><span>Exposure locked, torch blinks; torch-off frames subtracted from torch-on.</span><em class="ok">Ran on phone</em></div>
+    <div class="r"><i>✓</i><b>Step-aside test</b><span>A glint locks only if it stays pinned when you shift a hand's width. No movement, no lock.</span><em class="ok">Fixed 19 Dec</em></div>
+    <div class="r"><i class="o">☐</i><b>Laal IR pass</b><span>Timed lights-off pass, run only if a TV-remote check shows the camera sees IR.</span><em>Not run yet</em></div>
+    <div class="r"><i>✓</i><b>Signal</b><span>Camera setup hotspots and Bluetooth names. Joins no network.</span><em class="ok">Ran on phone</em></div>
+    <div class="r"><i>✓</i><b>Spot planner</b><span>On-phone agent walks bed, shower, mirror, then sockets; logs every step.</span><em class="ok">Ran on phone</em></div>
+    <div class="r"><i>✓</i><b>Signed evidence</b><span>SHA-256 hashed, hardware-key signed, BNS §77 complaint drafted.</span><em class="ok">Ran on phone</em></div>
     <div class="r"><i>✓</i><b>No internet</b><span>No <code>INTERNET</code> permission, so Android itself blocks uploads.</span><em class="ok">In the app</em></div>
-    <p class="key">✓ merged into the app · ☐ in build. Strobe, step-aside, IR glow and Signal code is written with unit tests, not yet merged.</p>
+    <p class="key">All of it is in the app, with 495 unit tests passing. First phone sweep: it called a shiny door a camera, because the phone never moved. After the fix: no lock in over 60 s, 6 spots marked &ldquo;check by hand&rdquo;.</p>
   </div>
   <div class="bar8">
     <div class="hd">Kill-test bar · fixed before testing</div>
@@ -400,9 +400,9 @@ h2{font-size:84px;max-width:1500px}
     <div class="m"><span class="v">6/10</span><span>sweeps lock it at <b>2 m</b>, lights dimmed</span></div>
     <div class="m"><span class="v">≤1</span><span>false lock in <b>10 sweeps</b> of an empty room</span></div>
     <p class="note">Targets, not results. Pass or fail, every miss goes in a public test table.</p>
-    <div class="res">RESULTS: 20 DEC</div>
+    <div class="res">NOT RUN YET</div>
   </div>
-  <div class="sweep"><span class="n">08 / 10</span><span class="bar"><i style="width:80%"></i></span><span>Building · results 20 Dec</span></div>
+  <div class="sweep"><span class="n">08 / 10</span><span class="bar"><i style="width:80%"></i></span><span>Built · lens test next</span></div>
 </section>
 
 <!-- ======================= 09 IMPACT ======================= -->
@@ -440,7 +440,7 @@ h2{font-size:84px;max-width:1500px}
   <div class="map">
     <div class="r"><b>Innovation</b><span>Blink + step-aside lock, IR or radio confirm; sweeps from where you'd be filmed.</span></div>
     <div class="r"><b>Mobile relevance</b><span>Torch by the camera, gyro, radios, hardware key in one hand; NPU lens model for the final</span></div>
-    <div class="r"><b>Feasibility</b><span>Being built for Round 2; kill-test bar fixed, results 20 Dec</span></div>
+    <div class="r"><b>Feasibility</b><span>Built and running on a Galaxy A23; kill-test bar fixed in advance, misses published</span></div>
     <div class="r"><b>Real-world impact</b><span>A check she runs herself; safe next steps, signed evidence, BNS §77 draft</span></div>
   </div>
   <div class="lock" style="left:1220px;top:150px;width:200px;height:200px">

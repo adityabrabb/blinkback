@@ -49,6 +49,9 @@ svg{position:absolute;left:0;top:0}</style></head><body>
  <div class="a h" id="o1" style="left:0;right:0;top:190px;text-align:center;font-size:170px">Your torch blinks.<br><span style="color:var(--rani)">A hidden lens<br>blinks back.</span></div>
  <div class="a" style="left:0;right:0;top:800px;text-align:center;font:700 38px Jb;color:var(--firozi)">BLINKBACK · iQOO Builders Cup, Round 2</div>
  <div class="a" style="left:0;right:0;top:870px;text-align:center;font-size:26px;color:var(--mist)">Narration: computer voice</div></div>
+<div class="s" id="s10"><div class="a h" id="w1" style="left:120px;top:110px;font-size:190px">Why build it?</div>
+ <div class="card" id="w2" style="left:120px;top:400px;width:1130px;font:58px/1.4 Se;padding:52px 60px">"I thought it might be useful in India, and other places we stay when we travel."<div style="font:700 34px Jb;margin-top:30px;color:#C20058">ADITYA</div></div>
+ <svg width="1920" height="1080"><g id="tag"><path d="M0 0C-10 60 20 90 0 150" fill="none" stroke="#BFAFCB" stroke-width="9"/><circle r="30" cy="-28" fill="none" stroke="#BFAFCB" stroke-width="11"/><path d="M-110 210L0 130L110 210V560H-110Z" fill="#FF2E88" stroke="#FFB81C" stroke-width="10"/><circle cy="195" r="17" fill="#1D0F2B"/><text y="330" text-anchor="middle" font-family="Os" font-weight="700" font-size="60" fill="#1D0F2B">ROOM</text><text y="470" text-anchor="middle" font-family="Os" font-weight="700" font-size="112" fill="#1D0F2B">204</text></g></svg></div>
 <div id="cap"><span></span></div>
 <script>
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),E=x=>1-Math.pow(1-cl(x),4);
@@ -70,10 +73,10 @@ const ring=(x,y,c,d)=>`<g transform="translate(${x} ${y})" fill="none" stroke="$
 const charger=(x,y,on)=>`<g transform="translate(${x} ${y})"><rect x="-100" y="-130" width="200" height="260" rx="26" fill="#FFF3D6"/><rect x="-55" y="60" width="110" height="26" fill="#1D0F2B"/><circle cy="-30" r="24" fill="#1D0F2B"/><circle cy="-30" r="${on?14:5}" fill="${on?'#FF2E88':'#5B4A6B'}"/></g>`;
 const tx=(x,y,s,z=36,c='#FFF3D6')=>`<text x="${x}" y="${y}" fill="${c}" font-family="Jb" font-weight="700" font-size="${z}">${s}</text>`;
 function seek(t){
- let i=0;T.forEach((l,k)=>{if(t>=l.start)i=k});const u=t-T[i].start,D=T[i].dur;
- document.querySelectorAll('.s').forEach((s,k)=>s.style.display=k==i?'block':'none');
- $('s'+i).style.clipPath=i&&u<.3?`inset(0 ${(1-E(u/.3))*100}% 0 0)`:'none'; if(i&&u<.3)$('s'+(i-1)).style.display='block';
- $('cap').firstElementChild.textContent=T[i].cap; $('cap').style.opacity=cl(u/.2);
+ let n=0;T.forEach((l,k)=>{if(t>=l.start)n=k});const i=T[n].sc,u=t-T[n].start,D=T[n].dur;
+ document.querySelectorAll('.s').forEach(s=>{s.style.display=s.id=='s'+i?'block':'none';s.style.zIndex=s.id=='s'+i?2:1});
+ $('s'+i).style.clipPath=i&&u<.3?`inset(0 ${(1-E(u/.3))*100}% 0 0)`:'none'; if(n&&u<.3)$('s'+T[n-1].sc).style.display='block';
+ $('cap').firstElementChild.textContent=T[n].cap; $('cap').style.opacity=cl(u/.2);
  if(i==0){$('door').style.transform=`scale(${1.02+.02*u})`;$('door').style.transformOrigin='28% 66%';const z=1+2.2*(1-inn(u,.0,.7));$('ring0').firstElementChild.setAttribute('transform',`translate(${540+0*u} 762) scale(${z})`);pop($('lk'),u,.6,-4);$('lk').style.top='870px';$('lk').style.left='400px';pop($('h0'),u,.15,0);pop($('h0b'),u,1.5,-2)}
  if(i==1){const n=clip.length,f=Math.min(n-1,Math.floor(u*CLIPFPS*1.9));$('clip').src=clip[f].src;[...$('log').children].forEach((e,k)=>e.style.opacity=u>.9+k*.45?1:0);up($('log'),u,.5)}
  if(i==2){$('beam').style.opacity=torch(u+.1)?.85:.06;up($('t2'),u,0,90);up($('t2b'),u,1.6);up($('t2c'),u,3.6)}
@@ -85,6 +88,7 @@ function seek(t){
  if(i==6){up($('f2'),u,.8);up($('f3'),u,D*.62);pop($('f1'),u,D*.55,0);if(u<D*.55){$('f1').style.opacity=1;$('f1').style.transform='none'}$('f1').lastElementChild.style.opacity=u>D*.72?1:0;$('f1').firstChild.textContent=u>D*.62?'No movement,':'It never moved.'}
  if(i==7){up($('p7'),u,0,120);[...$('r7').children].forEach((e,k)=>up(e,u,[1.8,3.7,5.9][k]))}
  if(i==8){up($('n1'),u,0);$('n2').style.opacity=u>D*.42?1:0;$('strike').style.width=E((u-D*.52)/.4)*104+'%';[...$('chk').children].forEach((e,k)=>up(e,u,D*.66+k*.45))}
+ if(i==10){up($('w1'),u,0);up($('w2'),u,1.3);$('tag').setAttribute('transform',`translate(1570 190) rotate(${9*Math.cos(u*2.2)*Math.exp(-u*.18)})`)}
  if(i==9){$('beam9').style.opacity=torch(u+.1)?.5:.05;up($('o1'),u,0)}
 }
 const CLIPFPS=15;

@@ -11,6 +11,8 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).parent
 WORK = HERE / 'work'
 FPS, SR, LEAD, GAP, TAIL = 30, 48000, 0.25, 0.45, 2.2
+# Scene shown for each narration line.
+SCENES = [0, 1, 2, 3, 10, 4, 5, 6, 7, 8, 9]
 SAY = {"P G's": 'PGs', 'A I ': 'AI ', 'one one two': '112'}
 
 
@@ -21,7 +23,8 @@ def timings():
         for a, b in SAY.items():
             line = line.replace(a, b)
         voice = sf.info(WORK / f'vo/{i}.wav').duration
-        out.append(dict(start=t, dur=voice + LEAD + GAP, cap=line))
+        out.append(dict(start=t, dur=voice + LEAD + GAP, cap=line,
+                        sc=SCENES[i]))
         t += out[-1]['dur']
     out[-1]['dur'] += TAIL
     return out, t + TAIL
