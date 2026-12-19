@@ -40,7 +40,8 @@ them say what they did *not* check.
    torch.
 4. **Step-aside test.** When a glint has blinked enough times, the app asks
    you to move a hand-width to the side. A lens stays pinned to its object.
-   Glare from a shiny surface slides.
+   Glare from a shiny surface slides. If the phone has not moved, the test
+   does not count and nothing can lock.
 5. **Verdict.** The app lists every check, what it found, and what it skipped
    and why. It never says "room safe".
 6. **After a find.** Don't touch it, don't tell staff, step out. One tap opens
@@ -131,7 +132,18 @@ The kill-test runs on a Samsung Galaxy A23 against a hidden charger camera
 and stand-in lenses, plus empty-room control runs. Every run is kept,
 misses included.
 
-*Results are added here after the kill-test (19 December 2026).*
+The kill-test has not been run yet. So far there are two smoke runs, both on
+19 December 2026 in a dimmed room, with the phone held still and no camera
+set up for it to find:
+
+| Run | Build | Result | What happened |
+|---|---|---|---|
+| run-001 | before the fix | **False lock** after 6.9 s | Shine on a varnished door passed the step-aside test because the phone never moved |
+| run-002 | after the fix | No lock in over 60 s, 6 spots marked "check by hand" | With no movement the step-aside test is not judged, so nothing can lock |
+
+The fix: the object must shift at least 15 pixels between the two frames, or
+the step-aside test does not count. The app has not yet been tested against a
+real hidden camera.
 
 ---
 
@@ -166,4 +178,9 @@ JDK 17. The APK is built for arm64-v8a phones.
 - Detection works best in a dimmed room. In bright light the app says so.
 - The radio check only sees camera setup hotspots and Bluetooth names. A
   camera on the hotel's own Wi-Fi is invisible to it.
-- The lens model only adds confidence. It is never the reason for a lock.
+- The lens model only adds confidence. It is never the reason for a lock. It
+  is trained on drawn examples so far, and it still mistakes some door shine
+  for a lens.
+- Turning the phone instead of stepping sideways also shifts the picture, so
+  glare could still pass that way.
+- Shiny rooms can give several "check by hand" spots.
