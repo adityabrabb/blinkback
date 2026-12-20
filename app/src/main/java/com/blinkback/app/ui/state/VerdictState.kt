@@ -13,7 +13,7 @@ import com.blinkback.app.core.StepOutcome
 // -----------------------------------------------------------------------
 // One find card.
 //   level     how sure; LENS_LIKE and above only
-//   tag       the level's label, e.g. "LOCKED"
+//   tag       the level's label, e.g. "Camera lens"
 //   summary   the lock judge's one plain sentence
 //   passed    names of the checks it passed
 // -----------------------------------------------------------------------

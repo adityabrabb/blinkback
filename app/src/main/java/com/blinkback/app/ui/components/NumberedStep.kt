@@ -1,7 +1,7 @@
 // =======================================================================
 // NumberedStep.kt
-// A big haldi numeral beside a block of content: the poster's way of
-// saying "do these in this order", used by setup and after-find.
+// A small number beside a block of content, for steps that must be done
+// in order, and for the check-by-hand list.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.blinkback.app.ui.theme.Dims
+import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
@@ -30,12 +32,12 @@ fun NumberedStep(
    content: @Composable ColumnScope.() -> Unit,
 ) {
    Row(
-      modifier.fillMaxWidth(),
+      modifier.fillMaxWidth().padding(Space.M),
       horizontalArrangement = Arrangement.spacedBy(Space.S),
    ) {
       BasicText(
          number.toString(),
-         style = TextStyles.NUMERAL,
+         style = TextStyles.ROW.copy(color = Palette.PINE),
          modifier = Modifier
             .width(Dims.NUMERAL_COLUMN)
             .clearAndSetSemantics {},

@@ -8,14 +8,18 @@ package com.blinkback.app
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,6 +31,7 @@ import com.blinkback.app.flow.SweepController
 import com.blinkback.app.flow.TestLabel
 import com.blinkback.app.ui.screens.ScreenHost
 import com.blinkback.app.ui.state.AfterFindActions
+import com.blinkback.app.ui.state.AppScreen
 import com.blinkback.app.ui.state.SetupActions
 import com.blinkback.app.ui.state.SweepActions
 import com.blinkback.app.ui.state.TestTableActions
@@ -64,8 +69,21 @@ class MainActivity : ComponentActivity() {
       val actions = actions()
       setContent {
          val screen by flow.screen.collectAsState()
+         LaunchedEffect(screen is AppScreen.Sweep) {
+            showBarsOver(dark = screen is AppScreen.Sweep)
+         }
          ScreenHost(screen, actions) { CameraPreview() }
       }
+   }
+
+   // --------------------------------------------------------------------
+   // Draws behind the system bars, with icons that read on the page: light
+   // icons over the dark sweep, dark icons over every other screen.
+   // --------------------------------------------------------------------
+   private fun showBarsOver(dark: Boolean) {
+      val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+      else SystemBarStyle.light(Color.TRANSPARENT, Color.DKGRAY)
+      enableEdgeToEdge(style, style)
    }
 
    // Leaving the screen stops the camera and the torch.

@@ -51,20 +51,20 @@ object TestRunWords {
    // The lights cell.
    // --------------------------------------------------------------------
    fun lights(run: TestRun): String =
-      if (run.lightsOn) "ON" else "DIM"
+      if (run.lightsOn) "on" else "dim"
 
    // --------------------------------------------------------------------
-   // The result cell in words, so a miss reads "MISS", and a lock in an
-   // empty room reads "FALSE LOCK" instead of looking like a success.
+   // The result cell in words, so a miss reads "Miss", and a lock in an
+   // empty room reads "False alarm" instead of looking like a success.
    // --------------------------------------------------------------------
    fun result(run: TestRun): String {
       val locked = LevelWords.isCamera(run.result)
       return when {
-         !run.hasCamera && locked -> "FALSE LOCK"
-         !run.hasCamera -> "CLEAR"
-         run.result == LockLevel.LENS_LIKE -> "LENS-LIKE"
-         locked -> LevelWords.tag(run.result)
-         else -> "MISS"
+         !run.hasCamera && locked -> "False alarm"
+         !run.hasCamera -> "Clear"
+         run.result == LockLevel.LENS_LIKE -> "Check by hand"
+         locked -> "Found"
+         else -> "Miss"
       }
    }
 
@@ -76,6 +76,16 @@ object TestRunWords {
       if (!s.isFinite() || s < 0f) return NONE
       return "${"%.1f".format(Locale.ROOT, s)} s"
    }
+
+   // --------------------------------------------------------------------
+   // The line under a run, e.g. "1 m, lights dim, found in 4.2 s". Parts
+   // that do not apply are left out.
+   // --------------------------------------------------------------------
+   fun details(run: TestRun): String = listOfNotNull(
+      distance(run).takeIf { it != NONE },
+      "lights ${lights(run)}",
+      time(run).takeIf { it != NONE }?.let { "found in $it" },
+   ).joinToString(", ")
 
    // --------------------------------------------------------------------
    // True when the row is good news for the test: a lock on a camera, or

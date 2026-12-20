@@ -6,7 +6,11 @@
 // =======================================================================
 package com.blinkback.app.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -19,7 +23,9 @@ import com.blinkback.app.ui.state.CandidateOverlay
 import com.blinkback.app.ui.state.LevelWords
 import com.blinkback.app.ui.state.SweepWords
 import com.blinkback.app.ui.theme.Dims
+import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
+import com.blinkback.app.ui.theme.TextStyles
 import kotlin.math.roundToInt
 
 // -----------------------------------------------------------------------
@@ -41,10 +47,7 @@ fun RingOverlay(overlays: List<CandidateOverlay>, modifier: Modifier) {
                      contentDescription = SweepWords.ringDescription(o)
                   },
             )
-            StampTag(
-               LevelWords.tag(o.level), stampFor(o.level),
-               Modifier.clearAndSetSemantics {},
-            )
+            RingLabel(o.level)
          }
       },
    ) { measurables, constraints ->
@@ -75,5 +78,20 @@ fun RingOverlay(overlays: List<CandidateOverlay>, modifier: Modifier) {
          }
       }
    }
+}
+// -----------------------------------------------------------------------
+// The words under a ring, on a dark label so they read on any preview.
+// The ring already speaks for both, so TalkBack skips this.
+// -----------------------------------------------------------------------
+@Composable
+private fun RingLabel(level: LockLevel) {
+   BasicText(
+      LevelWords.tag(level),
+      style = TextStyles.LABEL.copy(color = RingStyle.of(level).color),
+      modifier = Modifier
+         .background(Palette.NIGHT, RoundedCornerShape(Dims.LABEL_RADIUS))
+         .padding(horizontal = Space.S, vertical = Space.XS)
+         .clearAndSetSemantics {},
+   )
 }
 // ===== end RingOverlay =====

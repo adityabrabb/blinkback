@@ -1,7 +1,8 @@
 // =======================================================================
 // TextStyles.kt
-// Named text styles built from the tokens. Body text is never below
-// 16 sp; the small mono LABEL is only for short uppercase tags.
+// Named text styles built from the tokens. They use the phone's own
+// font, so the app reads like the rest of the phone, Hindi included.
+// Body text is never below 16 sp.
 // =======================================================================
 package com.blinkback.app.ui.theme
 
@@ -10,98 +11,57 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // -----------------------------------------------------------------------
-// Every style a screen uses. Colour is set here as the default for dark
-// backgrounds; components override it for filled shapes.
+// Every style a screen uses. Colour here is the default for the light
+// screens; the sweep uses the NIGHT_* styles.
 // -----------------------------------------------------------------------
 object TextStyles {
 
-   val HERO = TextStyle(
-      fontFamily = Fonts.DISPLAY,
-      fontWeight = FontWeight.Bold,
-      fontSize = TypeSize.HERO,
-      lineHeight = 48.sp,
-      color = Palette.CHUNA,
+   val TITLE = TextStyle(
+      fontWeight = FontWeight.SemiBold,
+      fontSize = TypeSize.TITLE,
+      lineHeight = 37.sp,
+      letterSpacing = (-0.3).sp,
+      color = Palette.INK,
    )
 
-   val TITLE = TextStyle(
-      fontFamily = Fonts.DISPLAY,
-      fontWeight = FontWeight.Bold,
-      fontSize = TypeSize.TITLE,
-      lineHeight = 32.sp,
-      color = Palette.CHUNA,
+   val HEADING = TextStyle(
+      fontWeight = FontWeight.SemiBold,
+      fontSize = TypeSize.HEADING,
+      lineHeight = 27.sp,
+      color = Palette.INK,
    )
 
    val BODY = TextStyle(
-      fontFamily = Fonts.BODY,
       fontSize = TypeSize.BODY,
-      lineHeight = 24.sp,
-      color = Palette.CHUNA,
+      lineHeight = 23.sp,
+      color = Palette.INK,
    )
 
-   val BODY_DIM = BODY.copy(color = Palette.MIST)
+   val BODY_SOFT = BODY.copy(color = Palette.INK_SOFT)
 
-   // ----- The same three on chuna paper cards.
-   val PAPER_TITLE = TITLE.copy(color = Palette.RAAT)
-   val PAPER_BODY = BODY.copy(color = Palette.RAAT)
-   val PAPER_DIM = BODY.copy(color = Palette.INK_DIM)
+   // ----- The name of a row.
+   val ROW = BODY.copy(fontWeight = FontWeight.Medium)
 
-   val TYPED = TextStyle(
-      fontFamily = Fonts.TYPED,
-      fontSize = TypeSize.BODY,
-      lineHeight = 24.sp,
-      color = Palette.RAAT,
+   // ----- Words and buttons that carry a state or an action.
+   val LABEL = TextStyle(
+      fontWeight = FontWeight.Medium,
+      fontSize = TypeSize.LABEL,
+      lineHeight = 20.sp,
+      color = Palette.INK_SOFT,
    )
 
    val BUTTON = TextStyle(
-      fontFamily = Fonts.DISPLAY,
-      fontWeight = FontWeight.Bold,
-      fontSize = 19.sp,
-      letterSpacing = 1.sp,
-      color = Palette.RAAT,
+      fontWeight = FontWeight.SemiBold,
+      fontSize = TypeSize.BODY,
+      lineHeight = 22.sp,
    )
 
-   val KICKER = TextStyle(
-      fontFamily = Fonts.MONO,
-      fontWeight = FontWeight.ExtraBold,
-      fontSize = 16.sp,
-      letterSpacing = 2.sp,
-      color = Palette.FIROZI,
-   )
+   // ----- Devanagari needs more line height than Latin text.
+   val HINDI = BODY_SOFT.copy(lineHeight = 26.sp)
 
-   val LABEL = TextStyle(
-      fontFamily = Fonts.MONO,
-      fontWeight = FontWeight.ExtraBold,
-      fontSize = TypeSize.LABEL,
-      letterSpacing = 1.sp,
-      color = Palette.CHUNA,
-   )
-
-   val READING = TextStyle(
-      fontFamily = Fonts.MONO,
-      fontSize = 16.sp,
-      color = Palette.CHUNA,
-   )
-
-   val HUD = TextStyle(
-      fontFamily = Fonts.HUD,
-      fontSize = 16.sp,
-      letterSpacing = 1.sp,
-      color = Palette.CHUNA,
-   )
-
-   val NUMERAL = TextStyle(
-      fontFamily = Fonts.DISPLAY,
-      fontWeight = FontWeight.Bold,
-      fontSize = 36.sp,
-      lineHeight = 40.sp,
-      color = Palette.GENDA,
-   )
-
-   val HINDI = TextStyle(
-      fontFamily = Fonts.DEVANAGARI,
-      fontSize = 20.sp,
-      lineHeight = 30.sp,
-      color = Palette.FIROZI,
-   )
+   val NIGHT_HEADING = HEADING.copy(color = Palette.NIGHT_INK)
+   val NIGHT_BODY = BODY.copy(color = Palette.NIGHT_INK)
+   val NIGHT_SOFT = BODY.copy(color = Palette.NIGHT_SOFT)
+   val NIGHT_LABEL = LABEL.copy(color = Palette.NIGHT_INK)
 }
 // ===== end TextStyles =====

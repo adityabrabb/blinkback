@@ -37,7 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private const val WHAT_NEXT = "WHAT TO DO NOW"
+private const val WHAT_NEXT = "What to do now"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -93,11 +93,11 @@ class ScreenA11yTest {
       rule.setContent {
          SweepScreen(FakeStates.sweepLocked(), SweepActions()) {}
       }
-      rule.onAllNodesWithContentDescription("CONFIRMED at", true)
+      rule.onAllNodesWithContentDescription("Camera confirmed at", true)
          .assertCountEquals(1)
-      rule.onAllNodesWithContentDescription("LOCKED at upper right", true)
+      rule.onAllNodesWithContentDescription("Camera lens at upper right", true)
          .assertCountEquals(1)
-      rule.onAllNodesWithContentDescription("LENS-LIKE", true)
+      rule.onAllNodesWithContentDescription("Check by hand at", true)
          .assertCountEquals(1)
    }
 
@@ -160,7 +160,7 @@ class ScreenA11yTest {
             started++
          }))
       }
-      rule.onNodeWithText("START SWEEP").performScrollTo().performClick()
+      rule.onNodeWithText("Start sweep").performClick()
       assertEquals(0, started)
    }
 }

@@ -20,9 +20,9 @@ object SetupWords {
    // Camera permission tag.
    // --------------------------------------------------------------------
    fun camera(status: PermissionStatus): StatusTag = when (status) {
-      PermissionStatus.GRANTED -> StatusTag("ALLOWED", good = true)
-      PermissionStatus.NOT_ASKED -> StatusTag("NEEDED", good = false)
-      PermissionStatus.DENIED -> StatusTag("BLOCKED", good = false)
+      PermissionStatus.GRANTED -> StatusTag("Allowed", good = true)
+      PermissionStatus.NOT_ASKED -> StatusTag("Needed", good = false)
+      PermissionStatus.DENIED -> StatusTag("Blocked", good = false)
    }
 
    // --------------------------------------------------------------------
@@ -30,11 +30,11 @@ object SetupWords {
    // second per spot instead.
    // --------------------------------------------------------------------
    fun torch(result: TorchTestResult): StatusTag = when (result) {
-      TorchTestResult.NOT_RUN -> StatusTag("NOT RUN", good = false)
-      TorchTestResult.RUNNING -> StatusTag("TESTING", good = false)
-      TorchTestResult.PASSED -> StatusTag("PASSED", good = true)
-      TorchTestResult.SLOW -> StatusTag("SLOW: HOLD-STILL MODE", good = true)
-      TorchTestResult.FAILED -> StatusTag("NO TORCH", good = false)
+      TorchTestResult.NOT_RUN -> StatusTag("Not run", good = false)
+      TorchTestResult.RUNNING -> StatusTag("Testing…", good = false)
+      TorchTestResult.PASSED -> StatusTag("Passed", good = true)
+      TorchTestResult.SLOW -> StatusTag("Passed, slow torch", good = true)
+      TorchTestResult.FAILED -> StatusTag("No light seen", good = false)
    }
 
    // --------------------------------------------------------------------
@@ -42,10 +42,10 @@ object SetupWords {
    // listed as skipped, never counted as clear.
    // --------------------------------------------------------------------
    fun ir(result: IrCheckResult): StatusTag = when (result) {
-      IrCheckResult.NOT_RUN -> StatusTag("NOT RUN", good = false)
-      IrCheckResult.RUNNING -> StatusTag("LOOKING", good = false)
-      IrCheckResult.SEES_IR -> StatusTag("SEES IR", good = true)
-      IrCheckResult.NO_IR -> StatusTag("NO IR: SKIPPED", good = false)
+      IrCheckResult.NOT_RUN -> StatusTag("Not run", good = false)
+      IrCheckResult.RUNNING -> StatusTag("Looking…", good = false)
+      IrCheckResult.SEES_IR -> StatusTag("Sees infrared", good = true)
+      IrCheckResult.NO_IR -> StatusTag("Skipped", good = false)
    }
 }
 // ===== end SetupWords =====

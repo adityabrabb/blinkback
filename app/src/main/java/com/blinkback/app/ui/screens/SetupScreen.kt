@@ -1,24 +1,25 @@
 // =======================================================================
 // SetupScreen.kt
-// First run: find out what this phone can sense before the first sweep
-// (camera, torch timing, infrared), and warn about the flashing torch.
+// Before a sweep: find out what this phone can sense (camera, torch
+// timing, infrared), and warn about the flashing torch.
 // Stateless: draws SetupState and calls SetupActions.
 // =======================================================================
 package com.blinkback.app.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import com.blinkback.app.ui.components.AppButton
 import com.blinkback.app.ui.components.ButtonKind
-import com.blinkback.app.ui.components.PosterButton
-import com.blinkback.app.ui.components.PosterFrame
-import com.blinkback.app.ui.components.RuledPanel
-import com.blinkback.app.ui.components.StampKind
-import com.blinkback.app.ui.components.StampTag
+import com.blinkback.app.ui.components.Group
+import com.blinkback.app.ui.components.GroupLine
+import com.blinkback.app.ui.components.GroupRow
+import com.blinkback.app.ui.components.Page
+import com.blinkback.app.ui.components.SectionHeading
 import com.blinkback.app.ui.components.ToggleRow
+import com.blinkback.app.ui.components.Tone
 import com.blinkback.app.ui.state.IrCheckResult
 import com.blinkback.app.ui.state.PermissionStatus
 import com.blinkback.app.ui.state.SetupActions
@@ -27,96 +28,102 @@ import com.blinkback.app.ui.state.SetupState
 import com.blinkback.app.ui.state.SetupWords
 import com.blinkback.app.ui.state.StatusTag
 import com.blinkback.app.ui.state.TorchTestResult
-import com.blinkback.app.ui.theme.Palette
+import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// The setup screen.
+// The setup screen. Start stays in reach at the bottom, with the next
+// thing it is waiting for written above it.
 // -----------------------------------------------------------------------
 @Composable
 fun SetupScreen(state: SetupState, actions: SetupActions) {
    val blockers = SetupGate.blockers(state)
-   PosterFrame(kicker = "Setup · offline") {
-      Hero()
-      CheckStep(
-         1, "Camera", SetupWords.camera(state.cameraPermission),
-         "Sees the torch glint. Frames never leave this phone.",
-         "Allow camera", actions.onAllowCamera,
-         state.cameraPermission != PermissionStatus.GRANTED,
-      )
-      CheckStep(
-         2, "Torch test", SetupWords.torch(state.torchTest),
-         state.torchNote.ifBlank { "3 seconds: how fast can it blink?" },
-         "Run torch test", actions.onRunTorchTest,
-         state.torchTest == TorchTestResult.NOT_RUN ||
-            state.torchTest == TorchTestResult.FAILED,
-      )
-      CheckStep(
-         3, "Infrared", SetupWords.ir(state.irCheck),
-         state.irNote.ifBlank {
-            "Point a TV or AC remote at the phone and press a button."
-         },
-         "Run IR check", actions.onRunIrCheck,
-         state.irCheck == IrCheckResult.NOT_RUN ||
-            state.irCheck == IrCheckResult.NO_IR,
-      )
+   Page(
+      title = "BlinkBack",
+      subtitle = "Your torch blinks. A hidden lens blinks back.",
+      footer = {
+         if (blockers.isNotEmpty()) {
+            BasicText(
+               "Next: ${blockers.first()}",
+               Modifier.padding(horizontal = Space.S),
+               TextStyles.BODY_SOFT,
+            )
+         }
+         AppButton(
+            "Start sweep", actions.onStart, Modifier.fillMaxWidth(),
+            enabled = blockers.isEmpty(),
+         )
+      },
+   ) {
+      PhoneChecks(state, actions)
+      SectionHeading("Flashing light")
       FlashWarning(state, actions)
-      Blockers(blockers)
-      PosterButton(
-         "Start sweep", actions.onStart, Modifier.fillMaxWidth(),
-         enabled = blockers.isEmpty(),
+      BasicText(
+         "BlinkBack has no internet permission. What you scan stays on " +
+            "this phone.",
+         Modifier.padding(horizontal = Space.S),
+         TextStyles.BODY_SOFT,
       )
-      PosterButton(
-         "Test table", actions.onOpenTestTable, Modifier.fillMaxWidth(),
-         kind = ButtonKind.GHOST,
+      AppButton(
+         "See test results", actions.onOpenTestTable,
+         Modifier.fillMaxWidth(), ButtonKind.QUIET,
       )
    }
 }
 
 // -----------------------------------------------------------------------
-// The headline: a new case file, and what the app does in one line.
+// The three things to find out about this phone.
 // -----------------------------------------------------------------------
 @Composable
-private fun Hero() {
-   BasicText(
-      "NEW CASE", style = TextStyles.HERO,
-      modifier = Modifier.semantics { heading() },
-   )
-   BasicText(
-      "Your torch blinks. A hidden lens blinks back.",
-      style = TextStyles.TITLE.copy(color = Palette.RANI),
-   )
-   BasicText(
-      "No internet permission: nothing you scan can leave this phone.",
-      style = TextStyles.BODY_DIM,
-   )
+private fun PhoneChecks(state: SetupState, actions: SetupActions) {
+   Group {
+      CheckRow(
+         "Camera", SetupWords.camera(state.cameraPermission),
+         "Looks for the glint of a lens.",
+         "Allow camera", actions.onAllowCamera,
+         state.cameraPermission != PermissionStatus.GRANTED,
+      )
+      GroupLine()
+      CheckRow(
+         "Torch", SetupWords.torch(state.torchTest),
+         state.torchNote.ifBlank {
+            "Point the phone at something nearby. Takes 3 seconds."
+         },
+         "Test torch", actions.onRunTorchTest,
+         state.torchTest == TorchTestResult.NOT_RUN ||
+            state.torchTest == TorchTestResult.FAILED,
+      )
+      GroupLine()
+      CheckRow(
+         "Infrared (optional)", SetupWords.ir(state.irCheck),
+         state.irNote.ifBlank {
+            "Point a TV or AC remote at the phone and press a button."
+         },
+         "Test infrared", actions.onRunIrCheck,
+         state.irCheck == IrCheckResult.NOT_RUN ||
+            state.irCheck == IrCheckResult.NO_IR,
+      )
+   }
 }
 
 // -----------------------------------------------------------------------
-// One numbered capability check on its own paper sheet: status stamp,
-// what it does, and while it still needs doing, a button to do it.
+// One check: its state, what it does, and while it still needs doing,
+// a button to do it.
 // -----------------------------------------------------------------------
 @Composable
-private fun CheckStep(
-   number: Int,
+private fun CheckRow(
    title: String,
    tag: StatusTag,
-   body: String,
+   note: String,
    buttonText: String,
    onClick: () -> Unit,
    showButton: Boolean,
 ) {
-   val rule = if (tag.good) Palette.FIROZI else Palette.GENDA
-   RuledPanel(rule) {
-      BasicText(
-         "$number. ${title.uppercase()}", style = TextStyles.PAPER_TITLE,
-      )
-      StampTag(tag.text, if (tag.good) StampKind.GOOD else StampKind.NOTE)
-      BasicText(body, style = TextStyles.PAPER_DIM)
-      if (showButton) {
-         PosterButton(buttonText, onClick, kind = ButtonKind.GHOST)
-      }
+   val tone = if (tag.good) Tone.GOOD else Tone.PLAIN
+   val button: (@Composable () -> Unit)? = if (!showButton) null else {
+      { AppButton(buttonText, onClick, kind = ButtonKind.QUIET) }
    }
+   GroupRow(title, tag.text, tone, note, extra = button)
 }
 
 // -----------------------------------------------------------------------
@@ -125,30 +132,19 @@ private fun CheckStep(
 // -----------------------------------------------------------------------
 @Composable
 private fun FlashWarning(state: SetupState, actions: SetupActions) {
-   RuledPanel(rule = Palette.RANI) {
-      StampTag("FLASHING LIGHT", StampKind.LENS)
+   Group {
       BasicText(
          "The torch flashes several times a second while you sweep. " +
             "If flashing light affects you, turn on slow flash or ask " +
             "someone else to sweep.",
-         style = TextStyles.PAPER_BODY,
+         Modifier.padding(Space.M),
+         TextStyles.BODY,
       )
+      GroupLine()
       ToggleRow("I have read this", state.flashWarningAcked,
          actions.onFlashWarningAck)
+      GroupLine()
       ToggleRow("Slow flash", state.slowFlash, actions.onSlowFlashChange)
-   }
-}
-
-// -----------------------------------------------------------------------
-// What still blocks the start button, so it is never greyed out
-// without a reason.
-// -----------------------------------------------------------------------
-@Composable
-private fun Blockers(blockers: List<String>) {
-   if (blockers.isEmpty()) return
-   BasicText("STILL NEEDED", style = TextStyles.KICKER)
-   for (b in blockers) {
-      BasicText("→ $b", style = TextStyles.BODY)
    }
 }
 // ===== end SetupScreen =====

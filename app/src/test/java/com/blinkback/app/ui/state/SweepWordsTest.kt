@@ -54,7 +54,7 @@ class SweepWordsTest {
       val text = SweepWords.ringDescription(
          CandidateOverlay(4, 0.9f, 0.1f, LockLevel.CONFIRMED),
       )
-      assertTrue(text.startsWith("CONFIRMED at upper right."))
+      assertTrue(text.startsWith("Camera confirmed at upper right."))
       assertTrue(text.contains("confirmed by infrared glow"))
    }
 

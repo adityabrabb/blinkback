@@ -1,28 +1,23 @@
 // =======================================================================
 // TestTableScreen.kt
 // The public test table: the pass bar fixed before testing, how the
-// runs score against it, then every run, misses and false locks
+// runs score against it, then every run, misses and false alarms
 // included. Stateless: draws TestTableState and calls TestTableActions.
 // =======================================================================
 package com.blinkback.app.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import com.blinkback.app.ui.components.AppButton
 import com.blinkback.app.ui.components.ButtonKind
-import com.blinkback.app.ui.components.PosterButton
-import com.blinkback.app.ui.components.PosterFrame
-import com.blinkback.app.ui.components.RuledPanel
+import com.blinkback.app.ui.components.GroupOf
+import com.blinkback.app.ui.components.GroupRow
+import com.blinkback.app.ui.components.Page
 import com.blinkback.app.ui.components.SectionHeading
-import com.blinkback.app.ui.components.StampKind
-import com.blinkback.app.ui.components.StampTag
+import com.blinkback.app.ui.components.Tone
 import com.blinkback.app.ui.state.BarLine
 import com.blinkback.app.ui.state.BarStatus
 import com.blinkback.app.ui.state.TestRun
@@ -30,7 +25,6 @@ import com.blinkback.app.ui.state.TestRunWords
 import com.blinkback.app.ui.state.TestTableActions
 import com.blinkback.app.ui.state.TestTableState
 import com.blinkback.app.ui.state.TestTableSummary
-import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
@@ -39,85 +33,51 @@ import com.blinkback.app.ui.theme.TextStyles
 // -----------------------------------------------------------------------
 @Composable
 fun TestTableScreen(state: TestTableState, actions: TestTableActions) {
-   PosterFrame(kicker = "Case log · test table") {
-      BasicText(
-         "Every run.\nMisses too.",
-         style = TextStyles.HERO,
-         modifier = Modifier.semantics { heading() },
-      )
-      BasicText(
-         "Bar fixed before testing. Published pass or miss.",
-         style = TextStyles.BODY_DIM,
-      )
-      TestTableSummary.lines(state.runs).forEach { BarCard(it) }
+   Page(
+      title = "Test results",
+      subtitle = "Every run, misses included. The targets were set before " +
+         "testing.",
+   ) {
+      GroupOf(TestTableSummary.lines(state.runs)) { BarRow(it) }
       SectionHeading("Runs (${state.runs.size})")
       if (state.runs.isEmpty()) {
-         BasicText("No runs logged yet.", style = TextStyles.BODY)
+         BasicText(
+            "No runs yet.", Modifier.padding(horizontal = Space.S),
+            TextStyles.BODY_SOFT,
+         )
       }
-      state.runs.forEach { RunRow(it) }
-      PosterButton(
-         "Back", actions.onBack, Modifier.fillMaxWidth(),
-         kind = ButtonKind.GHOST,
+      GroupOf(state.runs) { RunRow(it) }
+      AppButton(
+         "Back", actions.onBack, Modifier.fillMaxWidth(), ButtonKind.QUIET,
       )
    }
 }
 
 // -----------------------------------------------------------------------
-// One bar line: the score big, the target small, the status stamped.
+// One target: what it measures, the score so far, and the bar.
 // -----------------------------------------------------------------------
 @Composable
-private fun BarCard(line: BarLine) {
-   val (rule, kind) = when (line.status) {
-      BarStatus.PASS -> Pair(Palette.FIROZI, StampKind.GOOD)
-      BarStatus.MISS -> Pair(Palette.RANI, StampKind.LENS)
-      BarStatus.TOO_FEW_RUNS -> Pair(Palette.GENDA, StampKind.NOTE)
+private fun BarRow(line: BarLine) {
+   val tone = when (line.status) {
+      BarStatus.PASS -> Tone.GOOD
+      BarStatus.MISS -> Tone.LENS
+      BarStatus.TOO_FEW_RUNS -> Tone.CHECK
    }
-   RuledPanel(rule, Modifier.semantics(mergeDescendants = true) {}) {
-      BasicText(line.label, style = TextStyles.PAPER_BODY)
-      Row(
-         verticalAlignment = Alignment.CenterVertically,
-         horizontalArrangement = Arrangement.spacedBy(Space.M),
-      ) {
-         BasicText(
-            "${line.count} / ${line.runs}", style = TextStyles.PAPER_TITLE,
-         )
-         StampTag(line.status.text, kind)
-      }
-      BasicText(line.target, style = TextStyles.PAPER_DIM)
-   }
+   GroupRow(
+      line.label, line.status.text, tone,
+      "${line.count} of ${line.runs} so far, ${line.target}",
+   )
 }
 
 // -----------------------------------------------------------------------
-// One run on two lines: number, setup and result stamp; then distance,
-// lights and time to lock in mono.
+// One run: number, setup and result, then distance, lights and time.
 // -----------------------------------------------------------------------
 @Composable
 private fun RunRow(run: TestRun) {
-   val kind = if (TestRunWords.isGood(run)) StampKind.GOOD
-   else StampKind.LENS
-   Column(
-      Modifier
-         .fillMaxWidth()
-         .semantics(mergeDescendants = true) {},
-      verticalArrangement = Arrangement.spacedBy(Space.XS),
-   ) {
-      Row(
-         Modifier.fillMaxWidth(),
-         verticalAlignment = Alignment.CenterVertically,
-         horizontalArrangement = Arrangement.spacedBy(Space.S),
-      ) {
-         BasicText(
-            TestRunWords.title(run),
-            Modifier.weight(1f),
-            TextStyles.BODY,
-         )
-         StampTag(TestRunWords.result(run), kind, tilted = false)
-      }
-      BasicText(
-         "${TestRunWords.distance(run)} · lights " +
-            "${TestRunWords.lights(run)} · lock ${TestRunWords.time(run)}",
-         style = TextStyles.READING.copy(color = Palette.MIST),
-      )
-   }
+   GroupRow(
+      TestRunWords.title(run), TestRunWords.result(run),
+      if (TestRunWords.isGood(run)) Tone.GOOD else Tone.LENS,
+      TestRunWords.details(run),
+   )
 }
 // ===== end TestTableScreen =====

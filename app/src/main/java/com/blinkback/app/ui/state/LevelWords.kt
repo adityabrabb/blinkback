@@ -18,9 +18,9 @@ object LevelWords {
    // never drawn.
    // --------------------------------------------------------------------
    fun tag(level: LockLevel): String = when (level) {
-      LockLevel.CONFIRMED -> "CONFIRMED"
-      LockLevel.LOCKED -> "LOCKED"
-      LockLevel.LENS_LIKE -> "LENS-LIKE: CHECK BY HAND"
+      LockLevel.CONFIRMED -> "Camera confirmed"
+      LockLevel.LOCKED -> "Camera lens"
+      LockLevel.LENS_LIKE -> "Check by hand"
       LockLevel.NONE -> ""
    }
 

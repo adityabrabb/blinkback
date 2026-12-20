@@ -8,7 +8,7 @@ package com.blinkback.app.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.blinkback.app.ui.components.ButtonKind
-import com.blinkback.app.ui.components.StampKind
+import com.blinkback.app.ui.components.Tone
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.max
@@ -38,44 +38,42 @@ class ContrastTest {
    }
 
    // --------------------------------------------------------------------
-   // Text on the raat page and on chuna paper cards.
+   // Text on the light page, on a white group, and on the dark sweep.
    // --------------------------------------------------------------------
    @Test
    fun bodyText() {
-      check("chuna/raat", Palette.CHUNA, Palette.RAAT, normal)
-      check("mist/raat", Palette.MIST, Palette.RAAT, normal)
-      check("genda/raat", Palette.GENDA, Palette.RAAT, normal)
-      check("firozi/raat", Palette.FIROZI, Palette.RAAT, normal)
-      check("rani/raat", Palette.RANI, Palette.RAAT, normal)
-      check("raat/chuna", Palette.RAAT, Palette.CHUNA, normal)
-      check("ink dim/chuna", Palette.INK_DIM, Palette.CHUNA, normal)
-      check("rani deep/chuna", Palette.RANI_DEEP, Palette.CHUNA, normal)
-      check("firozi deep/chuna", Palette.FIROZI_DEEP, Palette.CHUNA, normal)
-      check("genda deep/chuna", Palette.GENDA_DEEP, Palette.CHUNA, normal)
+      for (fill in listOf(Palette.GROUND, Palette.SURFACE)) {
+         check("ink", Palette.INK, fill, normal)
+         check("soft ink", Palette.INK_SOFT, fill, normal)
+         check("red", Palette.RED, fill, normal)
+         Tone.entries.forEach { check("tone $it", it.ink, fill, normal) }
+      }
+      check("night ink", Palette.NIGHT_INK, Palette.NIGHT, normal)
+      check("night soft", Palette.NIGHT_SOFT, Palette.NIGHT, normal)
+      check("light hint", Palette.RING_MAYBE, Palette.NIGHT, normal)
    }
 
    // --------------------------------------------------------------------
-   // Every button and stamp kind, enabled and disabled.
+   // Every button kind, enabled and disabled.
    // --------------------------------------------------------------------
    @Test
-   fun buttonsAndStamps() {
+   fun buttons() {
       ButtonKind.entries.forEach {
          check("button $it", it.ink, it.fill, normal)
       }
-      check("button disabled", Palette.MIST, Palette.RAAT, normal)
-      StampKind.entries.forEach {
-         check("stamp $it", it.ink, it.fill, normal)
-      }
+      check("button disabled", Palette.INK_SOFT, Palette.LINE, normal)
    }
 
    // --------------------------------------------------------------------
-   // Rings and the coverage meter are graphics on the dark feed: 3:1.
+   // Rings, the meter and the switch are graphics: 3:1. Ring labels are
+   // text in the ring's colour, so the rings clear 4.5:1 as well.
    // --------------------------------------------------------------------
    @Test
-   fun largeTextAndGraphics() {
-      check("rani ring", Palette.RANI, Palette.RAAT, large)
-      check("genda ring", Palette.GENDA, Palette.RAAT, large)
-      check("rani meter on plum", Palette.RANI, Palette.PLUM, large)
+   fun graphics() {
+      check("lens ring", Palette.RING_LENS, Palette.NIGHT, normal)
+      check("maybe ring", Palette.RING_MAYBE, Palette.NIGHT, normal)
+      check("meter", Palette.NIGHT_PINE, Palette.NIGHT_RAISED, large)
+      check("switch on", Palette.PINE, Palette.SURFACE, large)
    }
 }
 // ===== end ContrastTest =====

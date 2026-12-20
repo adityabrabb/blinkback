@@ -15,9 +15,9 @@ import kotlin.math.abs
 // state, so a lucky 3 of 3 is never shown as a pass.
 // -----------------------------------------------------------------------
 enum class BarStatus(val text: String) {
-   PASS("PASS"),
-   MISS("MISS"),
-   TOO_FEW_RUNS("NEEDS MORE RUNS"),
+   PASS("Pass"),
+   MISS("Miss"),
+   TOO_FEW_RUNS("Needs more runs"),
 }
 
 // -----------------------------------------------------------------------

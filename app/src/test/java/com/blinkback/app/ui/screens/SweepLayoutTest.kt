@@ -88,7 +88,7 @@ class SweepLayoutTest {
    private fun assertRingOnPoint(aspect: Float) {
       show(oneRing(0.5f, 0.1f, aspect))
       val frame = rule.onNodeWithTag(PREVIEW).getUnclippedBoundsInRoot()
-      val ring = rule.onNodeWithContentDescription("LOCKED at", true)
+      val ring = rule.onNodeWithContentDescription("Camera lens at", true)
          .getUnclippedBoundsInRoot()
       assertEquals(aspect, frame.width / frame.height, 0.01f)
       val cx = (ring.left + ring.right) / 2
@@ -116,8 +116,8 @@ class SweepLayoutTest {
    @Test
    fun finishOnScreenAtDoubleFont() {
       show(FakeStates.sweepLocked(), BIG_FONT)
-      rule.onNodeWithText("FINISH").assertIsDisplayed()
-      rule.onNodeWithText("SKIP SPOT").assertIsDisplayed()
+      rule.onNodeWithText("Finish").assertIsDisplayed()
+      rule.onNodeWithText("Skip spot").assertIsDisplayed()
       val screen = rule.onRoot().getUnclippedBoundsInRoot().height
       val preview = rule.onNodeWithTag(PREVIEW)
          .getUnclippedBoundsInRoot().height

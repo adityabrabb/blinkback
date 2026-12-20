@@ -15,14 +15,14 @@ import com.blinkback.app.core.StepOutcome
 object CheckWords {
 
    // --------------------------------------------------------------------
-   // The user-facing name of a check, with its sense name in brackets.
+   // The user-facing name of a check.
    // --------------------------------------------------------------------
    fun name(check: Check): String = when (check) {
-      Check.BLINK -> "Blinks with the torch (Chamak)"
+      Check.BLINK -> "Blinks with the torch"
       Check.POINT_SIZE -> "Point-sized, not a streak"
       Check.STEP_ASIDE -> "Stays pinned when you step aside"
-      Check.IR_GLOW -> "Night-vision glow (Laal)"
-      Check.RADIO -> "Camera hotspot or Bluetooth (Signal)"
+      Check.IR_GLOW -> "Night-vision glow"
+      Check.RADIO -> "Camera hotspot or Bluetooth"
       Check.LENS_MODEL -> "On-phone lens model"
    }
 
@@ -30,20 +30,20 @@ object CheckWords {
    // Status as a word, so colour is never the only signal.
    // --------------------------------------------------------------------
    fun status(status: CheckStatus): String = when (status) {
-      CheckStatus.RAN -> "RAN"
-      CheckStatus.SKIPPED -> "SKIPPED"
-      CheckStatus.UNAVAILABLE -> "NOT ON THIS PHONE"
+      CheckStatus.RAN -> "Done"
+      CheckStatus.SKIPPED -> "Skipped"
+      CheckStatus.UNAVAILABLE -> "Not on this phone"
    }
 
    // --------------------------------------------------------------------
    // Step outcome as a word for the spot list.
    // --------------------------------------------------------------------
    fun outcome(outcome: StepOutcome): String = when (outcome) {
-      StepOutcome.PENDING -> "NOT REACHED"
-      StepOutcome.CLEAR -> "NOTHING SEEN"
-      StepOutcome.LENS_LIKE -> "LENS-LIKE"
-      StepOutcome.FOUND -> "FOUND"
-      StepOutcome.SKIPPED -> "SKIPPED"
+      StepOutcome.PENDING -> "Not reached"
+      StepOutcome.CLEAR -> "Nothing seen"
+      StepOutcome.LENS_LIKE -> "Check by hand"
+      StepOutcome.FOUND -> "Camera found"
+      StepOutcome.SKIPPED -> "Skipped"
    }
 }
 // ===== end CheckWords =====

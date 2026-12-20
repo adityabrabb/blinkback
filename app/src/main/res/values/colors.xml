@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-   <!-- The deck's palette: kajal black, haldi yellow, sindoor red, paper -->
-   <color name="kajal">#FF121012</color>
-   <color name="haldi">#FFFFC21A</color>
-   <color name="sindoor">#FFE8341C</color>
-   <color name="paper">#FFF2EADB</color>
+   <!-- Window and launcher icon colours; screens use ui/theme/Tokens.kt -->
+   <color name="ground">#FFF2F4F2</color>
+   <color name="pine">#FF23675A</color>
 </resources>

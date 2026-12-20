@@ -1,7 +1,7 @@
 // =======================================================================
 // Dims.kt
-// Drawing sizes for the poster look and the lock ring, kept apart from
-// Tokens.kt's shared spacing so the ring can be tuned on its own.
+// Drawing sizes for single components, kept apart from Tokens.kt's
+// shared spacing so each can be tuned on its own.
 // =======================================================================
 package com.blinkback.app.ui.theme
 
@@ -11,19 +11,19 @@ import androidx.compose.ui.unit.dp
 // Sizes for components. Names say what they size.
 // -----------------------------------------------------------------------
 object Dims {
-   val RING_SIZE = 76.dp           // lock ring box, brackets included
-   val RING_TICK = 12.dp           // crosshair tick length
-   val RING_DASH = 7.dp            // dash and gap of the dashed circle
+   val RING_SIZE = 72.dp           // lock ring box
+   val RING_DASH = 6.dp            // dash and gap of the dashed ring
    val RING_DOT = 7.dp             // centre dot on a confirmed ring
-   val BORDER = 3.dp               // poster panel and button outline
-   val SHADOW = 5.dp               // hard comic drop-shadow offset
-   val RULE = 6.dp                 // thick accent rule on cards
-   val METER_HEIGHT = 22.dp        // coverage meter bar
-   val METER_GAP = 3.dp            // gap between meter segments
-   val NUMERAL_COLUMN = 44.dp      // width of big step numerals
-   const val METER_SEGMENTS = 10   // coverage blocks, 10% each
-   const val STAMP_TILT_DEG = -4f  // rubber-stamp tilt
-   const val RING_FILL_ALPHA = 0.28f // confirmed ring's rani fill
+   val GROUP_RADIUS = 20.dp        // corners of a group of rows
+   val BUTTON_RADIUS = 28.dp       // fully rounded at TOUCH_MIN height
+   val LABEL_RADIUS = 10.dp        // corners of a ring's label
+   val HAIRLINE = 1.dp             // line between rows
+   val METER_HEIGHT = 6.dp         // coverage meter bar
+   val NUMERAL_COLUMN = 20.dp      // width of a step number
+   val SWITCH_WIDTH = 48.dp
+   val SWITCH_HEIGHT = 28.dp
+   val SWITCH_INSET = 3.dp         // gap round the switch's knob
+   const val RING_FILL_ALPHA = 0.22f // confirmed ring's fill
    const val SWEEP_PANEL_MAX = 0.55f // sweep panel's most screen share
 }
 // ===== end Dims =====

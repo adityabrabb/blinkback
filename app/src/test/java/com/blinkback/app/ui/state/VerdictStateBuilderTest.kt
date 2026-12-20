@@ -81,7 +81,7 @@ class VerdictStateBuilderTest {
       lines.drop(1).forEach {
          assertEquals(CheckStatus.SKIPPED, it.status)
          assertEquals(VerdictStateBuilder.NOT_REPORTED, it.reason)
-         assertEquals("SKIPPED", it.statusText)
+         assertEquals("Skipped", it.statusText)
       }
    }
 
@@ -93,8 +93,8 @@ class VerdictStateBuilderTest {
       val v = FakeStates.verdictFound()
       val s = VerdictStateBuilder.build(v.copy(steps = v.steps.reversed()))
       assertEquals("Bed", s.spots.first().label)
-      assertEquals("FOUND", s.spots[3].outcomeText)
-      assertEquals("SKIPPED", s.spots.last().outcomeText)
+      assertEquals("Camera found", s.spots[3].outcomeText)
+      assertEquals("Skipped", s.spots.last().outcomeText)
    }
 }
 // ===== end VerdictStateBuilderTest =====

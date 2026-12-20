@@ -1,18 +1,16 @@
 // =======================================================================
 // LockRing.kt
-// The lock ring drawn over a glint: a viewfinder crosshair, four ticks
-// and a circle.
-//   LOCKED      rani ticks, solid rani circle
-//   CONFIRMED   rani ticks, solid rani circle, filled, chuna dot
-//   LENS_LIKE   genda ticks, dashed genda circle ("check by hand")
-// Every stroke sits on a wider raat stroke so it reads on any preview.
+// The ring drawn over a glint.
+//   LOCKED      solid ring
+//   CONFIRMED   solid ring, lightly filled, with a centre dot
+//   LENS_LIKE   dashed ring ("check by hand")
+// Every stroke sits on a wider dark stroke so it reads on any preview.
 // =======================================================================
 package com.blinkback.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -23,8 +21,8 @@ import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
 
 // ----- Circle radius as a share of half the ring box.
-private const val CIRCLE_SHARE = 0.62f
-// ----- The raat under-stroke is this many times the colour stroke.
+private const val CIRCLE_SHARE = 0.84f
+// ----- The dark under-stroke is this many times the colour stroke.
 private const val UNDER_STROKE = 2.2f
 
 // -----------------------------------------------------------------------
@@ -36,9 +34,9 @@ enum class RingStyle(
    val dashed: Boolean,
    val filled: Boolean,
 ) {
-   CONFIRMED(Palette.RANI, dashed = false, filled = true),
-   LOCKED(Palette.RANI, dashed = false, filled = false),
-   LENS_LIKE(Palette.GENDA, dashed = true, filled = false),
+   CONFIRMED(Palette.RING_LENS, dashed = false, filled = true),
+   LOCKED(Palette.RING_LENS, dashed = false, filled = false),
+   LENS_LIKE(Palette.RING_MAYBE, dashed = true, filled = false),
    NONE(Color.Transparent, dashed = false, filled = false);
 
    companion object {
@@ -65,27 +63,7 @@ fun LockRing(level: LockLevel, modifier: Modifier = Modifier) {
    Canvas(modifier) {
       if (style == RingStyle.NONE) return@Canvas
       val stroke = Space.RING_STROKE.toPx()
-      drawTicks(Palette.RAAT, stroke * UNDER_STROKE)
-      drawTicks(style.color, stroke)
       drawCircleMark(style, stroke)
-   }
-}
-
-// -----------------------------------------------------------------------
-// Four crosshair ticks, from just outside the circle to the box edge,
-// one on each side.
-// -----------------------------------------------------------------------
-private fun DrawScope.drawTicks(color: Color, width: Float) {
-   val c = center
-   val outer = size.minDimension / 2f
-   val inner = outer - Dims.RING_TICK.toPx()
-   for ((dx, dy) in listOf(1f to 0f, -1f to 0f, 0f to 1f, 0f to -1f)) {
-      drawLine(
-         color,
-         Offset(c.x + dx * inner, c.y + dy * inner),
-         Offset(c.x + dx * outer, c.y + dy * outer),
-         width,
-      )
    }
 }
 
@@ -105,12 +83,12 @@ private fun DrawScope.drawCircleMark(style: RingStyle, width: Float) {
       drawCircle(style.color.copy(alpha = Dims.RING_FILL_ALPHA), radius)
    }
    drawCircle(
-      Palette.RAAT, radius,
+      Palette.NIGHT, radius,
       style = Stroke(width * UNDER_STROKE, pathEffect = effect),
    )
    drawCircle(style.color, radius, style = Stroke(width, pathEffect = effect))
    if (style.filled) {
-      drawCircle(Palette.CHUNA, Dims.RING_DOT.toPx() / 2f)
+      drawCircle(Palette.NIGHT_INK, Dims.RING_DOT.toPx() / 2f)
    }
 }
 // ===== end LockRing =====

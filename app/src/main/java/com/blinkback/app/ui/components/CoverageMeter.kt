@@ -1,6 +1,6 @@
 // =======================================================================
 // CoverageMeter.kt
-// A chunky segmented bar for how much of the current spot is done,
+// A thin rounded bar for how much of the current spot is done,
 // with the percent printed beside it so the number, not the fill,
 // carries the meaning.
 // =======================================================================
@@ -15,7 +15,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,7 +30,7 @@ import com.blinkback.app.ui.theme.Space
 import com.blinkback.app.ui.theme.TextStyles
 
 // -----------------------------------------------------------------------
-// The meter row: segments then "64%". TalkBack reads it as a progress
+// The meter row: the bar then "64%". TalkBack reads it as a progress
 // bar with the label, e.g. "This spot covered, 64 percent".
 // -----------------------------------------------------------------------
 @Composable
@@ -45,39 +45,31 @@ fun CoverageMeter(coverage: Float, label: String, modifier: Modifier) {
          )
       },
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(Space.S),
+      horizontalArrangement = Arrangement.spacedBy(Space.M),
    ) {
-      Segments(percent, Modifier.weight(1f).height(Dims.METER_HEIGHT))
+      Bar(percent, Modifier.weight(1f).height(Dims.METER_HEIGHT))
       BasicText(
          "$percent%",
-         style = TextStyles.KICKER,
+         style = TextStyles.NIGHT_LABEL,
          modifier = Modifier.clearAndSetSemantics {},
       )
    }
 }
 
 // -----------------------------------------------------------------------
-// The blocks: filled rani up to the percent, plum after it.
-// A partly done block is filled in proportion, so 64% shows 6.4.
+// The track, and the done share of it drawn on top.
 // -----------------------------------------------------------------------
 @Composable
-private fun Segments(percent: Int, modifier: Modifier) {
+private fun Bar(percent: Int, modifier: Modifier) {
    Canvas(modifier.fillMaxWidth()) {
-      val n = Dims.METER_SEGMENTS
-      val gap = Dims.METER_GAP.toPx()
-      val cell = (size.width - gap * (n - 1)) / n
-      val filled = percent.toFloat() * n / UiConstants.PERCENT_FULL
-      for (i in 0 until n) {
-         val left = i * (cell + gap)
-         drawRect(Palette.PLUM, Offset(left, 0f), Size(cell, size.height))
-         val share = (filled - i).coerceIn(0f, 1f)
-         if (share > 0f) {
-            drawRect(
-               Palette.RANI, Offset(left, 0f),
-               Size(cell * share, size.height),
-            )
-         }
-      }
+      val round = CornerRadius(size.height / 2f)
+      val done = size.width * percent / UiConstants.PERCENT_FULL
+      drawRoundRect(Palette.NIGHT_RAISED, cornerRadius = round)
+      drawRoundRect(
+         Palette.NIGHT_PINE,
+         size = Size(done, size.height),
+         cornerRadius = round,
+      )
    }
 }
 // ===== end CoverageMeter =====
