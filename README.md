@@ -1,22 +1,26 @@
-# BlinkBack
+<img src="docs/readme/hero.png" alt="BlinkBack: your torch blinks, a hidden lens blinks back. The app's home screen draws a room and marks nine places to check.">
 
-**Your torch blinks. A hidden lens blinks back.**
+<p align="center">
+  <a href="https://github.com/adityabrabb/blinkback/releases/tag/v0.2.0"><b>Get the app</b></a> &nbsp;·&nbsp;
+  <a href="https://drive.google.com/file/d/1i2Lf9gqZ6FCgJxd1Bc3uPlV-mY0BpeLL/view"><b>Watch the demo</b></a> &nbsp;·&nbsp;
+  <a href="https://drive.google.com/file/d/1y5mM5TqmtsR2zAGIgXD9hP-33zFSi3Uv/view"><b>Who made it</b></a> &nbsp;·&nbsp;
+  <a href="https://drive.google.com/file/d/1lAcmoVaS0ziEu2bf_8Jpz1ZcKg_g4lk6/view"><b>Pitch deck</b></a>
+</p>
 
-BlinkBack is an Android app that finds hidden cameras in hotel rooms, PGs,
-hostels, trial rooms and washrooms using only the phone in your hand. It
-pulses the torch, watches for a glint that blinks back in step, and checks
-that glint the way a person would: is it a tiny point, and does it stay put
-when you step aside? Nothing leaves the phone. The app has no internet
-permission.
+I built BlinkBack because I thought it might be useful in India and the other
+places we stay when we travel. It checks a hotel room, PG, hostel or trial
+room for hidden cameras, and all it needs is your phone.
 
-> Built for the iQOO Builders Cup, India Edition (Round 2, December 2026).
+The torch blinks, and the app looks for a tiny point that blinks back in
+time with it. Then it asks you to step to the side. A shiny tap or door
+handle usually slides or disappears when you move; a lens stays where it is.
+The app has no internet permission, so nothing it sees can leave the phone.
 
-| Try it | Link |
-|---|---|
-| Android app (APK) | [BlinkBack 0.1.0](https://github.com/adityabrabb/blinkback/releases/tag/v0.1.0) |
-| Demo video | [82 s, real phone recording](https://drive.google.com/file/d/1m2RYnl5JkFyEBEb8qkaK86S8JtDw1ABX/view) |
-| Team video | [85 s](https://drive.google.com/file/d/1y5mM5TqmtsR2zAGIgXD9hP-33zFSi3Uv/view) |
-| Pitch deck | [PDF, 10 slides](https://drive.google.com/file/d/14Nq6dq3P3d1Qze1QPNsv2AYm4UoLQ8j8/view) |
+<img src="docs/readme/test.png" alt="Enlarged photo from a real test: a ring marks the bright dot of a spare phone's camera lens.">
+
+<img src="docs/readme/screens.png" alt="Four app screens: the room with every place to check, the guided sweep, the result, and what to do next.">
+
+<sub>The screens above use sample data. Built for the iQOO Builders Cup, India Edition (Round 2, December 2026).</sub>
 
 ---
 
@@ -102,7 +106,7 @@ all in one hand. BlinkBack uses all of them:
 
 - Native Kotlin and Jetpack Compose. minSdk 29 (Android 10), so it runs on
   most phones in use in India.
-- **493 unit tests** run on the computer. The vision code works on plain
+- **498 unit tests** run on the computer. The vision code works on plain
   brightness arrays, so every rule is tested with made-up frames, and every
   screen is rendered in screenshot tests.
 - Lens model: a conv net with about 3,700 weights, 18 KB as TFLite, run with LiteRT on the
@@ -136,13 +140,13 @@ drafted complaint make it easier to file an FIR.
 ## Test results
 
 The kill-test runs on a Samsung Galaxy A23 against a hidden charger camera
-and stand-in lenses, plus empty-room control runs. Every run is kept,
-misses included.
+and stand-in lenses, plus empty-room control runs. It has not been run yet;
+when it is, every run will be listed.
 
-The kill-test has not been run yet. So far there are four smoke runs on the
-phone, in a dimmed room. In the first two (19 December 2026) the phone was
-held still and there was no camera to find. In the last two (20 December) a
-spare phone's rear camera stood in for a hidden one. Distances are estimates:
+Selected early runs on the phone, in a dimmed room, are shown below. In the
+first two (19 December 2026) the phone was held still and there was no camera
+to find. In the other two (20 December) a spare phone's rear camera stood in
+for a hidden one. Distances are estimates:
 
 | Run | Build | Result | What happened |
 |---|---|---|---|
@@ -160,6 +164,9 @@ That is one lock at close range, not a success rate. The app has not yet been
 tested against a real hidden camera.
 
 ---
+
+<details>
+<summary><b>Build it yourself, and the code map</b></summary>
 
 ## Build and run
 
@@ -184,6 +191,8 @@ JDK 17. The APK is built for arm64-v8a phones.
 | `flow/` | wires it together: setup, sweep loop, lock flow, lens model, verdict |
 | `ui/` | Compose screens: setup, sweep, verdict, after-find, test table |
 | `ml/` | lens-model training script (TensorFlow → TFLite) |
+
+</details>
 
 ## Limits
 

@@ -20,37 +20,34 @@ import render as team  # noqa: E402  (score() is shared with the team film)
 
 FPS, PHONE_W, PHONE_H, PHONE_X, PHONE_Y = 30, 450, 1000, 1330, 40
 LEAD, GAP = 0.25, 0.5
-SWEEP, REPORT = 'lens2-raw.mp4', 'verdict-raw.mp4'
+SWEEP, REPORT = 'lens2-raw.mp4', 'verdict-raw.mp4'   # previous design
+ROOM = 'room-sweep.mp4'                              # new design
 SWEEP_END = 67.25     # second the sweep screen gives way to the report
 # Per line: heading, tag, recording, from second, to second, least length.
+OLD = 'LENS TEST, PREVIOUS DESIGN'
 SCENES = [
-    ('One phone.<br>One <i>hidden lens.</i>', 'REAL TIME', SWEEP, 0, 0, 0),
-    ('The torch<br><i>blinks.</i>', 'REAL TIME', SWEEP, 0, 0, 0),
-    ('Lens-like<br>is <i>not enough.</i>', 'SPED UP', SWEEP, 0, 55, 0),
-    ('Step aside.<br><i>Locked.</i>', 'REAL TIME', SWEEP, 55, 69.4, 14.4),
+    ('Your room,<br><i>drawn.</i>', 'NEW DESIGN', ROOM, 0, 3.6, 0),
+    ('The torch<br><i>blinks.</i>', 'NEW DESIGN', ROOM, 8, 8, 0),
+    ('Lens-like is<br><i>not enough.</i>', OLD + ', SPED UP', SWEEP, 0, 55, 0),
+    ('Step aside.<br><i>Locked.</i>', OLD, SWEEP, 55, 69.4, 14.4),
     ('', 'EVIDENCE PHOTO, ENLARGED', SWEEP, 69.3, 69.4, 0),
-    ('It shows<br>its <i>working.</i>', 'REAL TIME', REPORT, 0, 11.4, 11.4),
-    ('Then, what<br>to <i>do.</i>', 'APP SCREENS', 'after', 0, 0, 0),
-    ('Not done<br><i>yet.</i>', 'WHAT IS STILL MISSING', 'after', 0, 0, 0),
+    ('It shows<br>its <i>working.</i>', OLD, REPORT, 0, 11.4, 11.4),
+    ('Then, what<br>to <i>do.</i>', 'NEW DESIGN', 'after', 0, 0, 0),
+    ('Not done<br><i>yet.</i>', 'WHAT IS STILL MISSING', 'home', 0, 0, 0),
 ]
 SAY = {'one one two': '112', 'one eight one': '181'}
-CSS = '''@font-face{font-family:Os;src:url(FONT/oswald.ttf);
-font-weight:200 700}@font-face{font-family:Co;
-src:url(FONT/courier_prime_bold.ttf)}@font-face{font-family:Jb;
-src:url(FONT/jetbrains_mono.ttf);font-weight:100 800}
-*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;
-background:#1D0F2B;color:#FFF3D6;font-family:Co;overflow:hidden}
-h1{position:absolute;left:100px;top:190px;font:700 150px/1.08 Os;
-text-transform:uppercase}i{font-style:normal;color:#FF2E88}
-.k{position:absolute;left:100px;top:96px;font:700 30px Jb;
-letter-spacing:4px;color:#2EE6D6}p{position:absolute;left:100px;
-bottom:120px;width:1100px;font:40px/1.35 Co;border-left:12px solid
-#FFB81C;padding-left:32px}.n{position:absolute;left:100px;bottom:50px;
-font:500 24px Jb;color:#BFAFCB}.b{position:absolute;left:1316px;
-top:26px;width:478px;height:1028px;background:#0c0614;
-border-radius:40px;box-shadow:18px 18px 0 #FFB81C}
-img{position:absolute;left:100px;top:150px;height:600px;
-border:8px solid #FF2E88}'''
+CSS = '''@font-face{font-family:Nu;src:url(FONT/nunito.ttf);
+font-weight:200 1000}*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;background:#FBF4EC;color:#33302E;
+font-family:Nu;overflow:hidden}h1{position:absolute;left:100px;top:200px;
+font:800 132px/1.08 Nu;letter-spacing:-2px}i{font-style:normal;
+color:#B93525}.k{position:absolute;left:100px;top:96px;font:800 28px Nu;
+letter-spacing:1px;color:#35705F}p{position:absolute;left:100px;
+bottom:130px;width:1100px;font:600 38px/1.4 Nu}.n{position:absolute;
+left:100px;bottom:56px;font:600 24px Nu;color:#6B5F57}.b{
+position:absolute;left:1316px;top:26px;width:478px;height:1028px;
+background:#33302E;border-radius:40px}img{position:absolute;left:100px;
+top:150px;height:560px;border-radius:24px}'''
 
 
 def timings():
@@ -77,7 +74,7 @@ def panels(lines):
             head, tag = SCENES[i][:2]
             art = '' if head else '<img src="lock.png">'
             note = ('Camera preview brightened for this video'
-                    if i < 4 else 'BlinkBack prototype, 20 Dec 2026')
+                    if 1 <= i < 4 else 'BlinkBack prototype, 20 Dec 2026')
             html = (f'<style>{css}</style><div class=b></div><div class=k>'
                     f'{tag}</div><h1>{head}</h1>{art}<p>{line["cap"]}</p>'
                     f'<div class=n>{note}</div>')
@@ -87,6 +84,14 @@ def panels(lines):
             png = np.frombuffer(page.screenshot(), np.uint8)
             result.append(cv2.imdecode(png, cv2.IMREAD_COLOR))
     return result
+
+
+def brighten_room(frame):
+    """The same, for the new design: full width, down to the sheet."""
+    frame = frame.copy()
+    box = frame[100:944, :712] / 255.0
+    frame[100:944, :712] = np.clip(box ** 0.45 * 350, 0, 255)
+    return frame
 
 
 def brighten(frame):
@@ -120,23 +125,27 @@ class Clip:
 
 def frames(lines, shots):
     """Yields (scene, scene time, finished frame) for the whole film."""
-    clips = {n: Clip(n) for n in (SWEEP, REPORT)}
-    after = [cv2.imread(str(TEAM / f'work/after{k}.png')) for k in (1, 2)]
+    clips = {n: Clip(n) for n in (SWEEP, REPORT, ROOM)}
+    after = [cv2.imread(str(TEAM / f'work/room-a{k}.png')) for k in (1, 2)]
     for i, line in enumerate(lines):
         _, _, name, a, b, _ = SCENES[i]
-        if i < 2:                      # the first two scenes run on
-            a, b = line['start'], line['start'] + line['dur']
-        if i == 2:
-            a = line['start']
+        if i == 1:                     # real time
+            b = a + line['dur']
         for f in range(round(line['dur'] * FPS)):
             u = f / FPS / line['dur']
-            if name == 'after':
+            if i == 0 and f == 0:
+                home = clips[ROOM].seek(0).copy()
+            if name == 'home':
+                phone = home
+            elif name == 'after':
                 phone = after[int(i == 6 and u > 0.55)]
             else:
                 at = a + (b - a) * u
                 phone = clips[name].seek(at)
                 if name == SWEEP and at < SWEEP_END:
                     phone = brighten(phone)
+                if i == 1:
+                    phone = brighten_room(phone)
             out = shots[i].copy()
             small = cv2.resize(phone, (PHONE_W, PHONE_H),
                                interpolation=cv2.INTER_AREA)

@@ -1,10 +1,10 @@
 [
-"This is the BlinkBack prototype, running on a Samsung Galaxy A23. On the bed is a spare phone. Its camera lens stands in for a hidden one.",
-"The app blinks the torch, and looks for tiny points that blink back in step.",
-"It sees lens-like points early on. But it won't call them a camera yet, because the phone hasn't moved far enough to be sure.",
+"This is BlinkBack, running on a Samsung Galaxy A23. It draws your room, and marks every place worth checking.",
+"The app blinks the torch, and looks for tiny points that blink back in step. The little room shows where you are.",
+"Here is our lens test, recorded earlier today, on the previous design. A spare phone's camera stands in for a hidden one. The app sees lens-like points early, but won't call them a camera until the phone has moved.",
 "Step one hand to the side. The glint stays pinned to the same spot. Locked.",
 "Was it really the lens? We traced the lock point into the evidence photo. It lands on the spare phone's camera.",
 "The report lists every check that ran, and the one it skipped. Four other points are marked, check by hand.",
-"Then it tells you what to do, in English and Hindi. Don't touch it. Step out of its view. Call one one two, or one eight one. The evidence is signed on the phone.",
-"What's still missing? This was one lock, at arm's length, after about a minute. From further away, it missed the lens. The night-vision check and the full test are still to come."
+"Back in the new design, it tells you what to do, in English and Hindi. Don't touch it. Step out of its view. Call one one two, or one eight one. The evidence is signed on the phone.",
+"What's still missing? That was one lock, at arm's length, after about a minute. From further away, it missed the lens, and shiny things can still fool it. The night-vision check and the full test are still to come."
 ]
