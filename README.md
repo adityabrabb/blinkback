@@ -11,6 +11,13 @@ permission.
 
 > Built for the iQOO Builders Cup, India Edition (Round 2, December 2026).
 
+| Try it | Link |
+|---|---|
+| Android app (APK) | [BlinkBack 0.1.0](https://github.com/adityabrabb/blinkback/releases/tag/v0.1.0) |
+| Demo video | [82 s, real phone recording](https://drive.google.com/file/d/1m2RYnl5JkFyEBEb8qkaK86S8JtDw1ABX/view) |
+| Team video | [85 s](https://drive.google.com/file/d/1y5mM5TqmtsR2zAGIgXD9hP-33zFSi3Uv/view) |
+| Pitch deck | [PDF, 10 slides](https://drive.google.com/file/d/14Nq6dq3P3d1Qze1QPNsv2AYm4UoLQ8j8/view) |
+
 ---
 
 ## The problem
