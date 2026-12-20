@@ -20,6 +20,7 @@ import com.blinkback.app.ui.state.CandidateOverlay
 import com.blinkback.app.ui.state.IrCheckResult
 import com.blinkback.app.ui.state.LightingHint
 import com.blinkback.app.ui.state.PermissionStatus
+import com.blinkback.app.ui.state.RoomMarks
 import com.blinkback.app.ui.state.SetupState
 import com.blinkback.app.ui.state.SpotProgress
 import com.blinkback.app.ui.state.SweepState
@@ -85,6 +86,20 @@ object FakeStates {
       torchOn = true,
       lighting = LightingHint.TOO_BRIGHT,
       progress = SpotProgress(4, 4, 1, 5),
+      marks = RoomMarks.from(
+         listOf(
+            step(0, Spot.BED, StepOutcome.CLEAR),
+            step(1, Spot.SHOWER, StepOutcome.CLEAR),
+            step(2, Spot.TOILET, StepOutcome.CLEAR),
+            step(3, Spot.MIRROR, StepOutcome.LENS_LIKE),
+            step(4, Spot.SMOKE_DETECTOR, StepOutcome.CLEAR),
+            step(5, Spot.SOCKETS, StepOutcome.PENDING),
+            step(6, Spot.CHARGERS, StepOutcome.PENDING),
+            step(7, Spot.CLOCK_OR_DECOR, StepOutcome.PENDING),
+            step(8, Spot.GEYSER_OR_VENT, StepOutcome.PENDING),
+         ),
+         now = 5,
+      ),
    )
 
    // --------------------------------------------------------------------

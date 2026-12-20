@@ -1,8 +1,8 @@
 // =======================================================================
 // Tokens.kt
 // The one place colours, sizes and type sizes live. Screens use these
-// names, never raw values. Reading screens are light and quiet. The
-// sweep is dark, because it is used in a dimmed room.
+// names, never raw values. Warm and light, with the dark kept behind
+// the camera picture.
 // =======================================================================
 package com.blinkback.app.ui.theme
 
@@ -11,29 +11,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // -----------------------------------------------------------------------
-// Colours. Each has one job: pine is "tap this" or "done", red is only
-// ever a camera, amber is "look again". ContrastTest checks the pairs.
+// Colours. Each has one job: ink is the main button, sage is done, red
+// is only ever a camera, amber is "look again". ContrastTest checks
+// the pairs.
 // -----------------------------------------------------------------------
 object Palette {
-   val GROUND = Color(0xFFF2F4F2)       // page behind the groups
-   val SURFACE = Color(0xFFFFFFFF)      // a group of rows
-   val INK = Color(0xFF1C2321)          // main text
-   val INK_SOFT = Color(0xFF59645F)     // secondary text
-   val LINE = Color(0xFFE3E8E5)         // hairline between rows
-   val TRACK = Color(0xFFC3CCC8)        // a switch that is off
-   val PINE = Color(0xFF23675A)         // main action, done
-   val PINE_SOFT = Color(0xFFE0ECE8)    // quiet button
-   val RED = Color(0xFFB2382C)          // a camera was found
-   val AMBER = Color(0xFF7D5300)        // look again, skipped
+   val GROUND = Color(0xFFFBF4EC)       // page
+   val SURFACE = Color(0xFFFFFDFA)      // a group of rows
+   val INK = Color(0xFF33302E)          // main text, main button
+   val INK_SOFT = Color(0xFF6B5F57)     // secondary text
+   val LINE = Color(0xFFEFE4D8)         // hairline between rows
+   val TRACK = Color(0xFFD2C5B8)        // a switch that is off
+   val SAND = Color(0xFFF1E3D4)         // quiet button, meter track
+   val SAGE = Color(0xFF35705F)         // done, nothing seen
+   val RED = Color(0xFFB93525)          // a camera was found
+   val AMBER = Color(0xFF875100)        // look again, skipped
+   val GLOW = Color(0xFFFFB629)         // the place being checked
 
-   // ----- The sweep screen.
-   val NIGHT = Color(0xFF131817)        // page
-   val NIGHT_RAISED = Color(0xFF29312E) // quiet button, meter track
-   val NIGHT_INK = Color(0xFFEDF2F0)    // main text
-   val NIGHT_SOFT = Color(0xFFAAB6B1)   // secondary text
-   val NIGHT_PINE = Color(0xFF8CCFBE)   // main action, progress
-   val RING_LENS = Color(0xFFFF8375)    // ring on a lens
-   val RING_MAYBE = Color(0xFFF3C75F)   // ring to check by hand
+   // ----- Over the camera picture.
+   val NIGHT = Color(0xFF211D1A)        // behind the picture
+   val NIGHT_INK = Color(0xFFFBF4EC)    // text
+   val RING_LENS = Color(0xFFFF8F7C)    // ring on a lens
+   val RING_MAYBE = Color(0xFFFFC85C)   // ring to check by hand
+}
+
+// -----------------------------------------------------------------------
+// The drawn room's own colours. They carry no meaning.
+// -----------------------------------------------------------------------
+object RoomColors {
+   val FLOOR = Color(0xFFEBCDB2)
+   val RUG = Color(0xFFF5E2D0)
+   val TILE = Color(0xFFDCE7E6)
+   val WALL = Color(0xFFBDD3CD)
+   val WALL_LIGHT = Color(0xFFCFE0DB)
+   val WOOD = Color(0xFFC98F6B)
+   val WOOD_DARK = Color(0xFFB97F5E)
+   val LINEN = Color(0xFFFFFBF5)
+   val BLANKET = Color(0xFFF2B79B)
+   val LAMP = Color(0xFFFFD98A)
+   val SKY = Color(0xFF9CC3D6)
+   val SKY_LIGHT = Color(0xFFE4F0F2)
+   val GLASS = Color(0x66B5D3DE)
 }
 
 object Space {
@@ -50,9 +68,9 @@ object Space {
 // Type sizes (body never below 16 sp).
 // -----------------------------------------------------------------------
 object TypeSize {
-   val TITLE = 30.sp
-   val HEADING = 20.sp
-   val BODY = 16.sp
-   val LABEL = 14.sp
+   val TITLE = 34.sp
+   val HEADING = 23.sp
+   val BODY = 17.sp
+   val LABEL = 15.sp
 }
 // ===== end Tokens =====

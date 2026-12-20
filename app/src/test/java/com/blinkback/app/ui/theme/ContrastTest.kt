@@ -49,8 +49,6 @@ class ContrastTest {
          Tone.entries.forEach { check("tone $it", it.ink, fill, normal) }
       }
       check("night ink", Palette.NIGHT_INK, Palette.NIGHT, normal)
-      check("night soft", Palette.NIGHT_SOFT, Palette.NIGHT, normal)
-      check("light hint", Palette.RING_MAYBE, Palette.NIGHT, normal)
    }
 
    // --------------------------------------------------------------------
@@ -72,8 +70,8 @@ class ContrastTest {
    fun graphics() {
       check("lens ring", Palette.RING_LENS, Palette.NIGHT, normal)
       check("maybe ring", Palette.RING_MAYBE, Palette.NIGHT, normal)
-      check("meter", Palette.NIGHT_PINE, Palette.NIGHT_RAISED, large)
-      check("switch on", Palette.PINE, Palette.SURFACE, large)
+      check("meter", Palette.SAGE, Palette.SAND, large)
+      check("switch on", Palette.SAGE, Palette.SURFACE, large)
    }
 }
 // ===== end ContrastTest =====

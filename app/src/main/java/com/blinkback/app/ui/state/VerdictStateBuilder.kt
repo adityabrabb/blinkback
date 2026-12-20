@@ -47,7 +47,7 @@ object VerdictStateBuilder {
          checks = checkLines(verdict.checks),
          spots = verdict.steps.sortedBy { it.index }.map {
             SpotLine(
-               it.spot.label, it.outcome,
+               it.spot, it.spot.label, it.outcome,
                CheckWords.outcome(it.outcome), it.note,
             )
          },

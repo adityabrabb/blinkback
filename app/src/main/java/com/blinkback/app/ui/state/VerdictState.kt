@@ -8,6 +8,7 @@ package com.blinkback.app.ui.state
 
 import com.blinkback.app.core.CheckStatus
 import com.blinkback.app.core.LockLevel
+import com.blinkback.app.core.Spot
 import com.blinkback.app.core.StepOutcome
 
 // -----------------------------------------------------------------------
@@ -38,6 +39,7 @@ data class CheckLine(
 // One spot row: the place, what happened there, and any note.
 // -----------------------------------------------------------------------
 data class SpotLine(
+   val spot: Spot,
    val label: String,
    val outcome: StepOutcome,
    val outcomeText: String,

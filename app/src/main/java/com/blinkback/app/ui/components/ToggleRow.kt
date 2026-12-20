@@ -51,7 +51,7 @@ fun ToggleRow(
 }
 
 // -----------------------------------------------------------------------
-// The drawn switch: knob on the right and pine when on, on the left and
+// The drawn switch: knob on the right and sage when on, on the left and
 // grey when off.
 // -----------------------------------------------------------------------
 @Composable
@@ -60,7 +60,7 @@ private fun SwitchMark(checked: Boolean) {
       Modifier
          .size(Dims.SWITCH_WIDTH, Dims.SWITCH_HEIGHT)
          .background(
-            if (checked) Palette.PINE else Palette.TRACK, CircleShape,
+            if (checked) Palette.SAGE else Palette.TRACK, CircleShape,
          )
          .padding(Dims.SWITCH_INSET),
       contentAlignment = if (checked) Alignment.CenterEnd

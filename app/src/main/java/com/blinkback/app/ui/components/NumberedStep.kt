@@ -37,7 +37,7 @@ fun NumberedStep(
    ) {
       BasicText(
          number.toString(),
-         style = TextStyles.ROW.copy(color = Palette.PINE),
+         style = TextStyles.ROW.copy(color = Palette.SAGE),
          modifier = Modifier
             .width(Dims.NUMERAL_COLUMN)
             .clearAndSetSemantics {},

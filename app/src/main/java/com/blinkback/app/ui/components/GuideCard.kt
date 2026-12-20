@@ -1,7 +1,7 @@
 // =======================================================================
 // GuideCard.kt
-// The sweep guide: where to point the phone, what to do there, and what
-// the light sensor says.
+// The sweep guide: what to do at this place, and what the light sensor
+// says.
 // =======================================================================
 package com.blinkback.app.ui.components
 
@@ -22,13 +22,11 @@ import com.blinkback.app.ui.theme.TextStyles
 // -----------------------------------------------------------------------
 // The guide text. The instruction is a polite live region so TalkBack
 // reads each new step without the user having to look.
-//   spot          the place, e.g. "Bed"
 //   instruction   what to do there
 //   lighting      the light-sensor hint, NONE hides it
 // -----------------------------------------------------------------------
 @Composable
 fun GuideCard(
-   spot: String,
    instruction: String,
    lighting: LightingHint,
    modifier: Modifier = Modifier,
@@ -37,10 +35,9 @@ fun GuideCard(
       modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(Space.XS),
    ) {
-      BasicText(spot, style = TextStyles.NIGHT_HEADING)
       BasicText(
          instruction,
-         style = TextStyles.NIGHT_BODY,
+         style = TextStyles.BODY,
          modifier = Modifier.semantics {
             liveRegion = LiveRegionMode.Polite
          },
@@ -48,7 +45,7 @@ fun GuideCard(
       if (lighting != LightingHint.NONE) {
          BasicText(
             lighting.text,
-            style = TextStyles.NIGHT_BODY.copy(color = Palette.RING_MAYBE),
+            style = TextStyles.BODY.copy(color = Palette.AMBER),
          )
       }
    }

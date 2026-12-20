@@ -21,7 +21,7 @@ import com.blinkback.app.ui.theme.TextStyles
 //   PLAIN   neutral, not reached
 // -----------------------------------------------------------------------
 enum class Tone(val ink: Color) {
-   GOOD(Palette.PINE),
+   GOOD(Palette.SAGE),
    LENS(Palette.RED),
    CHECK(Palette.AMBER),
    PLAIN(Palette.INK_SOFT),

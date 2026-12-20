@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import com.blinkback.app.ui.components.AppButton
 import com.blinkback.app.ui.components.ButtonKind
 import com.blinkback.app.ui.components.Page
+import com.blinkback.app.ui.components.RoomView
 import com.blinkback.app.ui.components.SectionHeading
 import com.blinkback.app.ui.state.LevelWords
+import com.blinkback.app.ui.state.RoomMarks
 import com.blinkback.app.ui.state.VerdictActions
 import com.blinkback.app.ui.state.VerdictState
 import com.blinkback.app.ui.theme.Palette
@@ -48,6 +50,10 @@ fun VerdictScreen(state: VerdictState, actions: VerdictActions) {
          }
       },
    ) {
+      RoomView(
+         state.spots.associate { it.spot to RoomMarks.of(it.outcome) },
+         state.coverage.text(), Modifier.fillMaxWidth(),
+      )
       FindList(state.finds)
       SectionHeading("Checks")
       CheckList(state.checks)

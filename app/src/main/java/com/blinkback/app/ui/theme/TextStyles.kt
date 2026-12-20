@@ -1,8 +1,7 @@
 // =======================================================================
 // TextStyles.kt
-// Named text styles built from the tokens. They use the phone's own
-// font, so the app reads like the rest of the phone, Hindi included.
-// Body text is never below 16 sp.
+// Named text styles built from the tokens. Body text is
+// never below 16 sp.
 // =======================================================================
 package com.blinkback.app.ui.theme
 
@@ -12,46 +11,52 @@ import androidx.compose.ui.unit.sp
 
 // -----------------------------------------------------------------------
 // Every style a screen uses. Colour here is the default for the light
-// screens; the sweep uses the NIGHT_* styles.
+// page; NIGHT_LABEL is for words over the camera picture.
 // -----------------------------------------------------------------------
 object TextStyles {
 
    val TITLE = TextStyle(
-      fontWeight = FontWeight.SemiBold,
+      fontFamily = Fonts.NUNITO,
+      fontWeight = FontWeight.ExtraBold,
       fontSize = TypeSize.TITLE,
-      lineHeight = 37.sp,
+      lineHeight = 39.sp,
       letterSpacing = (-0.3).sp,
       color = Palette.INK,
    )
 
    val HEADING = TextStyle(
-      fontWeight = FontWeight.SemiBold,
+      fontFamily = Fonts.NUNITO,
+      fontWeight = FontWeight.ExtraBold,
       fontSize = TypeSize.HEADING,
-      lineHeight = 27.sp,
+      lineHeight = 29.sp,
       color = Palette.INK,
    )
 
    val BODY = TextStyle(
+      fontFamily = Fonts.NUNITO,
+      fontWeight = FontWeight.Medium,
       fontSize = TypeSize.BODY,
-      lineHeight = 23.sp,
+      lineHeight = 24.sp,
       color = Palette.INK,
    )
 
    val BODY_SOFT = BODY.copy(color = Palette.INK_SOFT)
 
    // ----- The name of a row.
-   val ROW = BODY.copy(fontWeight = FontWeight.Medium)
+   val ROW = BODY.copy(fontWeight = FontWeight.Bold)
 
    // ----- Words and buttons that carry a state or an action.
    val LABEL = TextStyle(
-      fontWeight = FontWeight.Medium,
+      fontFamily = Fonts.NUNITO,
+      fontWeight = FontWeight.Bold,
       fontSize = TypeSize.LABEL,
       lineHeight = 20.sp,
       color = Palette.INK_SOFT,
    )
 
    val BUTTON = TextStyle(
-      fontWeight = FontWeight.SemiBold,
+      fontFamily = Fonts.NUNITO,
+      fontWeight = FontWeight.ExtraBold,
       fontSize = TypeSize.BODY,
       lineHeight = 22.sp,
    )
@@ -59,9 +64,6 @@ object TextStyles {
    // ----- Devanagari needs more line height than Latin text.
    val HINDI = BODY_SOFT.copy(lineHeight = 26.sp)
 
-   val NIGHT_HEADING = HEADING.copy(color = Palette.NIGHT_INK)
-   val NIGHT_BODY = BODY.copy(color = Palette.NIGHT_INK)
-   val NIGHT_SOFT = BODY.copy(color = Palette.NIGHT_SOFT)
    val NIGHT_LABEL = LABEL.copy(color = Palette.NIGHT_INK)
 }
 // ===== end TextStyles =====

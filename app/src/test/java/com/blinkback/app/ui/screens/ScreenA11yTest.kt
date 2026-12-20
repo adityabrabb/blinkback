@@ -150,18 +150,24 @@ class ScreenA11yTest {
    }
 
    // --------------------------------------------------------------------
-   // Start is disabled until setup is done; tapping it does nothing.
+   // The one button asks for the camera first, and only starts the sweep
+   // once every step is done.
    // --------------------------------------------------------------------
    @Test
-   fun startBlockedUntilReady() {
-      var started = 0
-      rule.setContent {
-         SetupScreen(FakeStates.setupFresh(), SetupActions(onStart = {
-            started++
-         }))
-      }
-      rule.onNodeWithText("Start sweep").performClick()
-      assertEquals(0, started)
+   fun oneButtonDoesTheNextThing() {
+      val taps = mutableListOf<String>()
+      val actions = SetupActions(
+         onAllowCamera = { taps += "camera" },
+         onStart = { taps += "start" },
+      )
+      var state by mutableStateOf(FakeStates.setupFresh())
+      rule.setContent { SetupScreen(state, actions) }
+      rule.onAllNodesWithText("Start").assertCountEquals(0)
+      rule.onNodeWithText("Allow camera").performClick()
+      state = FakeStates.setupReady()
+      rule.waitForIdle()
+      rule.onNodeWithText("Start").performClick()
+      assertEquals(listOf("camera", "start"), taps)
    }
 }
 // ===== end ScreenA11yTest =====

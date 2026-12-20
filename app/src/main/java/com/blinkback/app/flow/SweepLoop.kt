@@ -22,6 +22,7 @@ import com.blinkback.app.sweep.PlanEvent
 import com.blinkback.app.sweep.SpotPlanner
 import com.blinkback.app.ui.state.LightingHint
 import com.blinkback.app.ui.state.OverlayMapper
+import com.blinkback.app.ui.state.RoomMarks
 import com.blinkback.app.ui.state.SpotProgress
 import com.blinkback.app.ui.state.SweepState
 
@@ -137,6 +138,9 @@ class SweepLoop(
          slowFlash = slowFlash,
          lighting = lighting(run),
          progress = SpotProgress.from(run.planner.steps),
+         marks = RoomMarks.from(
+            run.planner.steps, run.planner.current,
+         ),
          previewAspect = OverlayMapper.previewAspect(w, h, sensorDeg()),
       )
    }

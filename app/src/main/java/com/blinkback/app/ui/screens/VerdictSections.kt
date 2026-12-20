@@ -65,7 +65,7 @@ fun SpotList(spots: List<SpotLine>) = GroupOf(spots) {
 }
 
 // -----------------------------------------------------------------------
-// A find is red, a glint to check is amber, a swept spot is pine.
+// A find is red, a glint to check is amber, a swept spot is sage.
 // -----------------------------------------------------------------------
 private fun spotTone(outcome: StepOutcome): Tone = when (outcome) {
    StepOutcome.FOUND -> Tone.LENS

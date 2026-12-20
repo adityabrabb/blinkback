@@ -11,6 +11,10 @@ import androidx.compose.ui.unit.dp
 // Sizes for components. Names say what they size.
 // -----------------------------------------------------------------------
 object Dims {
+   val MARK = 10.dp                // marker radius in the big room
+   val MARK_SMALL = 5.dp           // marker radius in the small room
+   val ROOM_SMALL = 132.dp         // width of the sweep's small room
+   val SHEET_RADIUS = 32.dp        // top corners of the sweep's sheet
    val RING_SIZE = 72.dp           // lock ring box
    val RING_DASH = 6.dp            // dash and gap of the dashed ring
    val RING_DOT = 7.dp             // centre dot on a confirmed ring

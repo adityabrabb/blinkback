@@ -5,6 +5,10 @@
 // =======================================================================
 package com.blinkback.app.ui.state
 
+import com.blinkback.app.core.RoomKind
+import com.blinkback.app.core.Spot
+import com.blinkback.app.sweep.RoomPlans
+
 // -----------------------------------------------------------------------
 // Camera permission as the controller last saw it. DENIED is kept apart
 // from NOT_ASKED so the screen can explain instead of asking again.
@@ -31,6 +35,7 @@ enum class TorchTestResult { NOT_RUN, RUNNING, PASSED, SLOW, FAILED }
 //   torchNote            plain words, e.g. "Torch blinks 8 times a second"
 //   flashWarningAcked    user has read the flashing-light warning
 //   slowFlash            gentler, slower torch blinking is on
+//   places               the places the sweep will visit
 // -----------------------------------------------------------------------
 data class SetupState(
    val cameraPermission: PermissionStatus = PermissionStatus.NOT_ASKED,
@@ -40,5 +45,7 @@ data class SetupState(
    val torchNote: String = "",
    val flashWarningAcked: Boolean = false,
    val slowFlash: Boolean = false,
+   val places: List<Spot> = RoomPlans.forRoom(RoomKind.HOTEL_ROOM)
+      .map { it.spot },
 )
 // ===== end SetupState =====

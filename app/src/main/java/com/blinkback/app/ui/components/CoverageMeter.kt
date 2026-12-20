@@ -50,7 +50,7 @@ fun CoverageMeter(coverage: Float, label: String, modifier: Modifier) {
       Bar(percent, Modifier.weight(1f).height(Dims.METER_HEIGHT))
       BasicText(
          "$percent%",
-         style = TextStyles.NIGHT_LABEL,
+         style = TextStyles.LABEL,
          modifier = Modifier.clearAndSetSemantics {},
       )
    }
@@ -64,9 +64,9 @@ private fun Bar(percent: Int, modifier: Modifier) {
    Canvas(modifier.fillMaxWidth()) {
       val round = CornerRadius(size.height / 2f)
       val done = size.width * percent / UiConstants.PERCENT_FULL
-      drawRoundRect(Palette.NIGHT_RAISED, cornerRadius = round)
+      drawRoundRect(Palette.SAND, cornerRadius = round)
       drawRoundRect(
-         Palette.NIGHT_PINE,
+         Palette.SAGE,
          size = Size(done, size.height),
          cornerRadius = round,
       )

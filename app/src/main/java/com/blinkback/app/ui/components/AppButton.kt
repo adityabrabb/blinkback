@@ -31,14 +31,11 @@ import com.blinkback.app.ui.theme.TextStyles
 //   PRIMARY       the main next step
 //   DANGER        a camera was found: get help
 //   QUIET         everything else
-//   NIGHT_*       the same two on the dark sweep screen
 // -----------------------------------------------------------------------
 enum class ButtonKind(val fill: Color, val ink: Color) {
-   PRIMARY(Palette.PINE, Palette.SURFACE),
+   PRIMARY(Palette.INK, Palette.GROUND),
    DANGER(Palette.RED, Palette.SURFACE),
-   QUIET(Palette.PINE_SOFT, Palette.PINE),
-   NIGHT_PRIMARY(Palette.NIGHT_PINE, Palette.NIGHT),
-   NIGHT_QUIET(Palette.NIGHT_RAISED, Palette.NIGHT_INK),
+   QUIET(Palette.SAND, Palette.INK),
 }
 
 // -----------------------------------------------------------------------

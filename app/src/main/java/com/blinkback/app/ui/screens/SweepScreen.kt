@@ -8,33 +8,25 @@
 package com.blinkback.app.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import com.blinkback.app.ui.components.AppButton
-import com.blinkback.app.ui.components.ButtonKind
-import com.blinkback.app.ui.components.CoverageMeter
-import com.blinkback.app.ui.components.GuideCard
 import com.blinkback.app.ui.components.RingOverlay
 import com.blinkback.app.ui.state.OverlayMapper
 import com.blinkback.app.ui.state.SweepActions
 import com.blinkback.app.ui.state.SweepState
-import com.blinkback.app.ui.state.SweepWords
 import com.blinkback.app.ui.theme.Dims
 import com.blinkback.app.ui.theme.Palette
 import com.blinkback.app.ui.theme.Space
@@ -53,12 +45,12 @@ fun SweepScreen(
    preview: @Composable () -> Unit,
 ) {
    BoxWithConstraints(
-      Modifier.fillMaxSize().background(Palette.NIGHT).systemBarsPadding(),
+      Modifier.fillMaxSize().background(Palette.NIGHT),
    ) {
       val panelMax = maxHeight * Dims.SWEEP_PANEL_MAX
       Column(Modifier.fillMaxSize()) {
          PreviewArea(state, preview, Modifier.weight(1f).fillMaxWidth())
-         Panel(state, actions, Modifier.heightIn(max = panelMax))
+         SweepSheet(state, actions, Modifier.heightIn(max = panelMax))
       }
    }
 }
@@ -80,57 +72,28 @@ private fun PreviewArea(
          preview()
          RingOverlay(state.overlays, Modifier.fillMaxSize())
       }
-      TopStrip(state, Modifier.align(Alignment.TopStart))
+      TopStrip(state, Modifier.align(Alignment.TopEnd))
    }
 }
 
 // -----------------------------------------------------------------------
-// Guide card, meter and progress scroll inside the panel; the Skip and
-// Finish buttons sit below the scroll so they are always on screen.
-// -----------------------------------------------------------------------
-@Composable
-private fun Panel(
-   state: SweepState,
-   actions: SweepActions,
-   modifier: Modifier,
-) {
-   val gap = Arrangement.spacedBy(Space.M)
-   Column(modifier.padding(Space.M), verticalArrangement = gap) {
-      Column(
-         Modifier
-            .weight(1f, fill = false)
-            .verticalScroll(rememberScrollState()),
-         verticalArrangement = gap,
-      ) {
-         GuideCard(state.spot.label, state.instruction, state.lighting)
-         CoverageMeter(
-            state.coverage, "This spot covered", Modifier.fillMaxWidth(),
-         )
-         BasicText(state.progress.text(), style = TextStyles.NIGHT_SOFT)
-      }
-      Controls(actions)
-   }
-}
-
-// -----------------------------------------------------------------------
-// The viewfinder read-out over the top of the preview: which spot,
-// then the torch state and flash mode in words, so the user knows why
-// the room is flickering. Sits on a dark strip so it reads on any feed.
+// The torch state in words over the top of the picture, so the user
+// knows why the room is flickering.
 // -----------------------------------------------------------------------
 @Composable
 private fun TopStrip(state: SweepState, modifier: Modifier) {
-   val spot = SweepWords.stepLabel(state.stepIndex, state.stepCount)
-   Row(
+   BasicText(
+      torchWords(state),
       modifier
-         .fillMaxWidth()
-         .background(Palette.NIGHT.copy(alpha = HUD_ALPHA))
-         .padding(horizontal = Space.M, vertical = Space.S),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(Space.M),
-   ) {
-      BasicText(spot, Modifier.weight(1f), TextStyles.NIGHT_LABEL)
-      BasicText(torchWords(state), style = TextStyles.NIGHT_LABEL)
-   }
+         .statusBarsPadding()
+         .padding(Space.S)
+         .background(
+            Palette.NIGHT.copy(alpha = HUD_ALPHA),
+            RoundedCornerShape(Dims.LABEL_RADIUS),
+         )
+         .padding(horizontal = Space.S, vertical = Space.XS),
+      TextStyles.NIGHT_LABEL,
+   )
 }
 
 // -----------------------------------------------------------------------
@@ -142,27 +105,6 @@ private fun torchWords(state: SweepState): String = when {
    else -> "Torch on"
 }
 
-private const val HUD_ALPHA = 0.72f
+private const val HUD_ALPHA = 0.6f
 
-// -----------------------------------------------------------------------
-// Skip this spot (the verdict will list it as skipped) or finish now.
-// -----------------------------------------------------------------------
-@Composable
-private fun Controls(actions: SweepActions) {
-   Row(
-      Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(Space.S),
-   ) {
-      AppButton(
-         "Skip spot", actions.onSkipSpot, Modifier.weight(1f),
-         kind = ButtonKind.NIGHT_QUIET,
-         description = "Skip this spot. The result will list it as skipped.",
-      )
-      AppButton(
-         "Finish", actions.onFinish, Modifier.weight(1f),
-         kind = ButtonKind.NIGHT_PRIMARY,
-         description = "Finish the sweep and see the result",
-      )
-   }
-}
 // ===== end SweepScreen =====
