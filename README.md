@@ -132,18 +132,25 @@ The kill-test runs on a Samsung Galaxy A23 against a hidden charger camera
 and stand-in lenses, plus empty-room control runs. Every run is kept,
 misses included.
 
-The kill-test has not been run yet. So far there are two smoke runs, both on
-19 December 2026 in a dimmed room, with the phone held still and no camera
-set up for it to find:
+The kill-test has not been run yet. So far there are four smoke runs on the
+phone, in a dimmed room. In the first two (19 December 2026) the phone was
+held still and there was no camera to find. In the last two (20 December) a
+spare phone's rear camera stood in for a hidden one. Distances are estimates:
 
 | Run | Build | Result | What happened |
 |---|---|---|---|
 | run-001 | before the fix | **False lock** after 6.9 s | Shine on a varnished door passed the step-aside test because the phone never moved |
 | run-002 | after the fix | No lock in over 60 s, 6 spots marked "check by hand" | With no movement the step-aside test is not judged, so nothing can lock |
+| run-003 | after the fix | **Missed the lens**, 2 places marked "check by hand" | Spare phone well over 1 m away, next to a shiny cable and foil; it was often out of frame |
+| run-004 | after the fix | **Lens locked** after 63 s, 4 other points marked "check by hand" | Spare phone about an arm's length away. The step-aside only counted once the phone really moved |
 
 The fix: the object must shift at least 15 pixels between the two frames, or
-the step-aside test does not count. The app has not yet been tested against a
-real hidden camera.
+the step-aside test does not count.
+
+For run-004 we traced the lock point back into the saved evidence photo: it
+lands on the glint of one of the spare phone's lenses, about 3 pixels off.
+That is one lock at close range, not a success rate. The app has not yet been
+tested against a real hidden camera.
 
 ---
 

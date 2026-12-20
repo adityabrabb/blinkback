@@ -382,17 +382,17 @@ h2{font-size:84px;max-width:1500px}
 <section class="slide s8">
   <div class="kick">Round 2 build</div>
   <div class="tag">Answers → <b>Feasibility</b></div>
-  <h2 style="font-size:72px;max-width:1300px">Built, and running on a Galaxy A23. The lens test is still to come.</h2>
+  <h2 style="font-size:72px;max-width:1700px">Built, and it has locked its first real lens.</h2>
   <div class="built">
-    <div class="hd">Build status · 19 Dec</div>
+    <div class="hd">Build status · 20 Dec · Galaxy A23</div>
     <div class="r"><i>✓</i><b>Chamak strobe</b><span>Exposure locked, torch blinks; torch-off frames subtracted from torch-on.</span><em class="ok">Ran on phone</em></div>
-    <div class="r"><i>✓</i><b>Step-aside test</b><span>A glint locks only if it stays pinned when you shift a hand's width. No movement, no lock.</span><em class="ok">Fixed 19 Dec</em></div>
+    <div class="r"><i>✓</i><b>Step-aside test</b><span>A glint locks only if it stays pinned when you shift a hand's width. No movement, no lock.</span><em class="ok">Ran on phone</em></div>
     <div class="r"><i class="o">☐</i><b>Laal IR pass</b><span>Timed lights-off pass, run only if a TV-remote check shows the camera sees IR.</span><em>Not run yet</em></div>
     <div class="r"><i>✓</i><b>Signal</b><span>Camera setup hotspots and Bluetooth names. Joins no network.</span><em class="ok">Ran on phone</em></div>
     <div class="r"><i>✓</i><b>Spot planner</b><span>On-phone agent walks bed, shower, mirror, then sockets; logs every step.</span><em class="ok">Ran on phone</em></div>
     <div class="r"><i>✓</i><b>Signed evidence</b><span>SHA-256 hashed, hardware-key signed, BNS §77 complaint drafted.</span><em class="ok">Ran on phone</em></div>
     <div class="r"><i>✓</i><b>No internet</b><span>No <code>INTERNET</code> permission, so Android itself blocks uploads.</span><em class="ok">In the app</em></div>
-    <p class="key">All of it is in the app, with 495 unit tests passing. First phone sweep: it called a shiny door a camera, because the phone never moved. After the fix: no lock in over 60 s, 6 spots marked &ldquo;check by hand&rdquo;.</p>
+    <p class="key">495 unit tests pass. Four phone sweeps so far: a false lock on a shiny door (fixed), no lock in an empty view, a <b>miss</b> from well over 1 m, then a <b>lock on a spare phone&rsquo;s lens</b> at arm&rsquo;s length after 63 s.</p>
   </div>
   <div class="bar8">
     <div class="hd">Kill-test bar · fixed before testing</div>
@@ -402,7 +402,7 @@ h2{font-size:84px;max-width:1500px}
     <p class="note">Targets, not results. Pass or fail, every miss goes in a public test table.</p>
     <div class="res">NOT RUN YET</div>
   </div>
-  <div class="sweep"><span class="n">08 / 10</span><span class="bar"><i style="width:80%"></i></span><span>Built · lens test next</span></div>
+  <div class="sweep"><span class="n">08 / 10</span><span class="bar"><i style="width:80%"></i></span><span>Built · kill-test next</span></div>
 </section>
 
 <!-- ======================= 09 IMPACT ======================= -->

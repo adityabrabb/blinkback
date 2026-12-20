@@ -39,3 +39,4 @@ ml/crops.tar
 # video working files
 video/team/work/
 video/team/film.built.html
+video/**/*.mp4
