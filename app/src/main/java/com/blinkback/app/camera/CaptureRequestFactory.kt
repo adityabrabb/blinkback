@@ -70,6 +70,10 @@ class CaptureRequestFactory(
          CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE,
          CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF,
       )
+      b.set(
+         CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE,
+         CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF,
+      )
       if (s.manual) {
          b.set(
             CaptureRequest.CONTROL_AE_MODE,

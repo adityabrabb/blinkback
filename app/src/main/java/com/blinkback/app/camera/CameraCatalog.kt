@@ -83,7 +83,25 @@ class CameraCatalog(private val manager: CameraManager) {
          )?.map { it.lower..it.upper } ?: emptyList(),
          sensorDegrees = c.get(CameraCharacteristics.SENSOR_ORIENTATION)
             ?: DEFAULT_SENSOR_DEGREES,
+         focalRatio = focalRatio(c),
+         realtimeClock =
+            c.get(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE) ==
+               CameraMetadata.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME,
       )
+   }
+
+   // --------------------------------------------------------------------
+   // Focal length over sensor width, or the typical value when either
+   // is missing.
+   // --------------------------------------------------------------------
+   private fun focalRatio(c: CameraCharacteristics): Float {
+      val focal = c.get(
+         CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS,
+      )?.firstOrNull() ?: return DEFAULT_FOCAL_RATIO
+      val width = c.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+         ?.width ?: return DEFAULT_FOCAL_RATIO
+      return if (focal > 0f && width > 0f) focal / width
+      else DEFAULT_FOCAL_RATIO
    }
 
    // --------------------------------------------------------------------

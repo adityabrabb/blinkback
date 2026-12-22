@@ -25,6 +25,7 @@ import com.blinkback.app.sweep.SweepConstants.ROTATION_THREAD_NAME
 
 // -----------------------------------------------------------------------
 // Feeds the tracker while started.
+//   history    keeps each rotation for the step-aside test
 //   onUpdate   called on this source's own background thread after
 //              every sample; keep it quick, and post anything that
 //              touches views or Compose state to the main thread
@@ -32,6 +33,7 @@ import com.blinkback.app.sweep.SweepConstants.ROTATION_THREAD_NAME
 class RotationSource(
    context: Context,
    private val tracker: CoverageTracker,
+   private val history: RotationHistory,
    private val onUpdate: (CoverageUpdate) -> Unit,
 ) : SensorEventListener {
    private val manager =
@@ -88,6 +90,7 @@ class RotationSource(
       } catch (e: IllegalArgumentException) {
          return
       }
+      history.add(event.timestamp, matrix)
       val sample = CameraHeading.fromMatrix(matrix, event.timestamp) ?: return
       onUpdate(tracker.add(sample))
    }

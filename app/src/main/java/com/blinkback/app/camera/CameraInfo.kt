@@ -44,6 +44,10 @@ data class FrameSize(val width: Int, val height: Int) {
 //   aeFpsRanges           frame-rate ranges auto exposure accepts
 //   sensorDegrees         sensor rotation from the phone's natural
 //                         orientation (0, 90, 180 or 270)
+//   focalRatio            focal length / sensor width; how much the
+//                         picture moves when the phone turns
+//   realtimeClock         frame times use the same clock as the motion
+//                         sensors
 // Defaults are the safe "not offered" values.
 // -----------------------------------------------------------------------
 data class CameraInfo(
@@ -62,7 +66,10 @@ data class CameraInfo(
    val focusCalibrated: Boolean = false,
    val aeFpsRanges: List<IntRange> = emptyList(),
    val sensorDegrees: Int = DEFAULT_SENSOR_DEGREES,
+   val focalRatio: Float = DEFAULT_FOCAL_RATIO,
+   val realtimeClock: Boolean = true,
 )
 
 const val DEFAULT_SENSOR_DEGREES = 90   // back camera on most phones
+const val DEFAULT_FOCAL_RATIO = 0.75f   // about 67 degrees wide, typical
 // ===== end CameraInfo =====

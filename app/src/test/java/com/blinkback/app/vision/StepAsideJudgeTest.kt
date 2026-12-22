@@ -8,6 +8,7 @@ package com.blinkback.app.vision
 
 import com.blinkback.app.core.Candidate
 import com.blinkback.app.core.LumaFrame
+import com.blinkback.app.core.PixelShift
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -60,7 +61,7 @@ class StepAsideJudgeTest {
    @Test
    fun lensStaysPinnedToItsObject() {
       val after = scene(object1, shiftX, shiftY, cx + shiftX, cy + shiftY, 2)
-      val r = judge.judge(before, after, candidate)
+      val r = judge.judge(before, after, candidate, PixelShift.NONE)
       assertTrue(r.pinned)
       assertTrue(r.driftPx < 1f)
       assertTrue(r.objectMatchScore > 0.9f)
@@ -71,7 +72,7 @@ class StepAsideJudgeTest {
       val after = scene(
          object1, shiftX, shiftY, cx + shiftX + 12, cy + shiftY, 3,
       )
-      val r = judge.judge(before, after, candidate)
+      val r = judge.judge(before, after, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertEquals(12f, r.driftPx, 1.5f)
       assertTrue(r.objectMatchScore >= VisionConstants.STEP_MIN_MATCH)
@@ -80,7 +81,7 @@ class StepAsideJudgeTest {
    @Test
    fun glareThatVanishesIsNotPinned() {
       val after = scene(object1, shiftX, shiftY, -1, 0, 4)
-      val r = judge.judge(before, after, candidate)
+      val r = judge.judge(before, after, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertTrue(r.objectMatchScore >= VisionConstants.STEP_MIN_MATCH)
       assertTrue(r.driftPx > VisionConstants.STEP_MAX_DRIFT_PX)
@@ -90,7 +91,7 @@ class StepAsideJudgeTest {
    fun glareThatVanishesFromABrightButtonIsNotPinned() {
       val start = buttonScene(0, 0, glint = true, seed = 7)
       val after = buttonScene(shiftX, shiftY, glint = false, seed = 8)
-      val r = judge.judge(start, after, candidate)
+      val r = judge.judge(start, after, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertTrue(r.objectMatchScore >= VisionConstants.STEP_MIN_MATCH)
    }
@@ -99,7 +100,7 @@ class StepAsideJudgeTest {
    fun lensOnABrightButtonStaysPinned() {
       val start = buttonScene(0, 0, glint = true, seed = 9)
       val after = buttonScene(shiftX, shiftY, glint = true, seed = 10)
-      val r = judge.judge(start, after, candidate)
+      val r = judge.judge(start, after, candidate, PixelShift.NONE)
       assertTrue(r.pinned)
       assertTrue(r.driftPx < 1f)
    }
@@ -108,7 +109,7 @@ class StepAsideJudgeTest {
    fun unmatchedSceneCannotBeJudged() {
       val other = Texture(seed = 99)
       val after = scene(other, 0, 0, cx, cy, 5)
-      val r = judge.judge(before, after, candidate)
+      val r = judge.judge(before, after, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertTrue(r.objectMatchScore < VisionConstants.STEP_MIN_MATCH)
    }
@@ -117,9 +118,35 @@ class StepAsideJudgeTest {
    @Test
    fun stillPhoneCannotBeJudged() {
       val after = scene(object1, 2, 1, cx + 2, cy + 1, 11)
-      val r = judge.judge(before, after, candidate)
+      val r = judge.judge(before, after, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertTrue(r.objectMatchScore < VisionConstants.STEP_MIN_MATCH)
+   }
+
+   // The phone only turned: the picture moved but glare would survive it.
+   @Test
+   fun turnInPlaceCannotBeJudged() {
+      val after = scene(object1, shiftX, shiftY, cx + shiftX, cy + shiftY, 12)
+      val turn = PixelShift(shiftX + 3f, shiftY - 2f)
+      val r = judge.judge(before, after, candidate, turn)
+      assertFalse(r.pinned)
+      assertTrue(r.objectMatchScore < VisionConstants.STEP_MIN_MATCH)
+   }
+
+   // The phone moved and turned back to keep the spot in view: the
+   // picture hardly shifts, yet the test can still be judged.
+   @Test
+   fun stepWithTheSpotKeptInViewIsJudged() {
+      val after = scene(object1, 2, 1, cx + 2, cy + 1, 13)
+      val r = judge.judge(before, after, candidate, PixelShift(-28f, 1f))
+      assertTrue(r.pinned)
+      assertEquals(30f, r.moved.dx, 0.5f)
+   }
+
+   @Test
+   fun unknownTurnCannotBeJudged() {
+      val after = scene(object1, shiftX, shiftY, cx + shiftX, cy + shiftY, 14)
+      assertFalse(judge.judge(before, after, candidate, null).pinned)
    }
 
    @Test
@@ -129,7 +156,7 @@ class StepAsideJudgeTest {
       val plain = LumaFrame(
          w, h, ByteArray(w * h) { flat[it].toByte() }, 0L, true,
       )
-      val r = judge.judge(plain, plain, candidate)
+      val r = judge.judge(plain, plain, candidate, PixelShift.NONE)
       assertFalse(r.pinned)
       assertEquals(0f, r.objectMatchScore, 0f)
    }
@@ -141,7 +168,7 @@ class StepAsideJudgeTest {
       val nan = candidate.copy(y = Float.NaN, radiusPx = Float.NaN)
       val corner = candidate.copy(x = 0f, y = 0f)
       for (c in listOf(outside, nan, corner)) {
-         assertFalse(judge.judge(before, after, c).pinned)
+         assertFalse(judge.judge(before, after, c, PixelShift.NONE).pinned)
       }
    }
 }

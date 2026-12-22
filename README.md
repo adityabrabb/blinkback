@@ -50,9 +50,11 @@ them say what they did *not* check.
    retro-reflector, so it shows up as a small point that blinks with the
    torch.
 4. **Step-aside test.** When a glint has blinked enough times, the app asks
-   you to move a hand-width to the side. A lens stays pinned to its object.
-   Glare from a shiny surface slides. If the phone has not moved, the test
-   does not count and nothing can lock.
+   you to move a hand-width to the side, then to raise the phone. A lens stays
+   pinned to its object both times and keeps blinking. Glare from a shiny
+   surface slides, and glare on a polished edge slides on one of the two moves.
+   The motion sensor tells a real move from a turn of the phone: if the phone
+   only turned or stayed still, the test does not count and nothing can lock.
 5. **Verdict.** The app lists every check, what it found, and what it skipped
    and why. It never says "room safe".
 6. **After a find.** Don't touch it, don't tell staff, step out. One tap opens
@@ -64,7 +66,7 @@ them say what they did *not* check.
 
 | Level | What it takes | What the screen says |
 |---|---|---|
-| **Locked** | blinks with the torch + point-sized + stays pinned when you step aside | Lens found |
+| **Locked** | blinks with the torch + point-sized + stays pinned on two moves in different directions | Lens found |
 | **Confirmed** | Locked + infrared glow at the same spot, or a camera-like radio signal | Lens found and confirmed |
 | **Lens-like** | some of the optical checks pass | Check by hand |
 | **None** | too few checks pass | Not a lens, with the reason |
@@ -204,6 +206,10 @@ JDK 17. The APK is built for arm64-v8a phones.
 - The lens model only adds confidence. It is never the reason for a lock. It
   is trained on drawn examples so far, and it still mistakes some door shine
   for a lens.
-- Turning the phone instead of stepping sideways also shifts the picture, so
-  glare could still pass that way.
+- The step-aside test needs the phone's rotation sensor. Without one, spots
+  stay at "check by hand".
+- A very small round shiny thing, like a polished knob, can hold its glare in
+  place on both moves and could still pass.
+- The two-move test is new and has only been run in unit tests so far, not on
+  the phone. The runs above are from before it.
 - Shiny rooms can give several "check by hand" spots.

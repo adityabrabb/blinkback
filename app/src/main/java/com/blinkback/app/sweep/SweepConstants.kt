@@ -42,6 +42,8 @@ object SweepConstants {
    // ----- (50 Hz, the same as SENSOR_DELAY_GAME).
    const val ROTATION_PERIOD_US = 20_000
    const val ROTATION_MATRIX_SIZE = 9
+   const val ROTATION_HISTORY = 1_500            // 30 s at 50 Hz
+   const val ROTATION_MATCH_NS = 40_000_000L     // two samples
    const val ROTATION_THREAD_NAME = "blinkback-rotation"
 
    // ----- Close check distance told to the user for hiding spots.

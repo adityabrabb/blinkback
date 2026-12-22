@@ -18,22 +18,27 @@ fun interface FrameSink {
 // vision/: turns a stream of strobed frames into candidate glints.
 //   push    feed the next frame; returns the current candidates
 //   reset   forget all tracks (new spot, or the phone moved a lot)
+//   latestOnFrame   newest frame the torch measurably lit, or null
 // -----------------------------------------------------------------------
 interface GlintDetector {
    fun push(frame: LumaFrame): List<Candidate>
    fun reset()
+   fun latestOnFrame(): LumaFrame? = null
 }
 
 // -----------------------------------------------------------------------
 // vision/: the step-aside test for one candidate.
 //   before   a torch-on frame where the candidate was seen
 //   after    a torch-on frame taken after the user shifted aside
+//   turned   how far the spot moved in the picture just because the
+//            phone turned; null when unknown, and then nothing is judged
 // -----------------------------------------------------------------------
 interface StepAsideJudge {
    fun judge(
       before: LumaFrame,
       after: LumaFrame,
       candidate: Candidate,
+      turned: PixelShift?,
    ): StepAsideResult
 }
 

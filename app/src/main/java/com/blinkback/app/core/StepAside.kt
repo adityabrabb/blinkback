@@ -11,10 +11,16 @@ package com.blinkback.app.core
 //   driftPx           how far the glint moved relative to its object
 //   objectMatchScore  0..1, how well the surrounding patch was re-found;
 //                     low means the test could not be judged
+//   moved             how far the object moved because the phone itself
+//                     moved; the part caused by turning is taken out
+//   landedX, landedY  where the glint sits in the "after" frame
 // -----------------------------------------------------------------------
 data class StepAsideResult(
    val pinned: Boolean,
    val driftPx: Float,
    val objectMatchScore: Float,
+   val moved: PixelShift = PixelShift.NONE,
+   val landedX: Float = Float.NaN,
+   val landedY: Float = Float.NaN,
 )
 // ===== end StepAside =====

@@ -117,9 +117,17 @@ object VisionConstants {
    const val STEP_MIN_TEMPLATE_VARIANCE = 9.0
    // Searching back from the match must land within this of the start.
    const val STEP_CONSISTENCY_PX = 2
-   // The object must move at least this far, or the phone stayed put
-   // and the test proved nothing (10 cm at 3 m is about 17 px).
+   // The object must move at least this far after the phone's turn is
+   // taken out, or the phone stayed in place and the test proved
+   // nothing (10 cm at 3 m is about 17 px).
    const val STEP_MIN_SHIFT_PX = 15f
+   // The two moves must differ in direction by at least 45 degrees
+   // (sine 0.7). Glare on a rounded edge only slides along the edge; with
+   // two such moves of 15 px one of them slides it more than 5 px, past
+   // STEP_MAX_DRIFT_PX, whichever way the edge runs.
+   const val STEP_MIN_CROSSING = 0.7f
+   // A live blinking glint must sit this close to where the glint landed.
+   const val STEP_LIVE_RADIUS_PX = 8f
    // NCC below this means the object was not re-found.
    const val STEP_MIN_MATCH = 0.6f
    // How far the glint may sit from its expected spot and still count

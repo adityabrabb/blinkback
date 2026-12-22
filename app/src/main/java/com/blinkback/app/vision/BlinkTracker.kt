@@ -63,7 +63,7 @@ class BlinkTracker(
    // Newest frame measured as torch-on: the "before" frame the
    // step-aside test needs. Null until one has been seen.
    // --------------------------------------------------------------------
-   fun latestOnFrame(): LumaFrame? = pairer.latestOn()
+   override fun latestOnFrame(): LumaFrame? = pairer.latestOn()
 
    // --------------------------------------------------------------------
    // Converts a glint from diff-map pixels to frame pixels: the centre

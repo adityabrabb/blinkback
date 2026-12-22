@@ -25,6 +25,7 @@ import com.blinkback.app.ui.state.OverlayMapper
 import com.blinkback.app.ui.state.RoomMarks
 import com.blinkback.app.ui.state.SpotProgress
 import com.blinkback.app.ui.state.SweepState
+import kotlin.math.abs
 
 class SweepLoop(
    private val camera: CameraSession,
@@ -89,13 +90,14 @@ class SweepLoop(
    private fun lockStep(run: SweepRun, nowMs: Long) {
       val lock = run.lock
       if (!lock.busy) {
-         lock.maybeStart(hub.candidates, hub.lastOn, nowMs, hub.lastOff)
+         lock.maybeStart(hub.candidates, hub.lit, nowMs, hub.lastOff)
          return
       }
       if (!lock.due(nowMs)) return
-      val after = hub.lastOn ?: return
-      val r = lock.finish(after, hub.lastOff, run.radioNearby(), nowMs)
-         ?: return
+      val after = hub.lit ?: return
+      val r = lock.finish(
+         after, hub.candidates, hub.lastOff, run.radioNearby(), nowMs,
+      ) ?: return
       run.crops?.result(run.planner.current, r)
       when (r.level) {
          LockLevel.NONE -> Unit
@@ -130,8 +132,8 @@ class SweepLoop(
          stepIndex = run.planner.current,
          stepCount = run.planner.plan.size,
          spot = spot.spot,
-         instruction = if (run.lock.busy) STEP_ASIDE else step?.instruction
-            ?: "",
+         instruction = if (run.lock.busy) movePrompt(run.lock)
+            else step?.instruction ?: "",
          coverage = step?.coverage ?: 0f,
          overlays = OverlayMapper.map(live, w, h, sensorDeg(), false),
          torchOn = camera.status.value.state == CameraState.STROBING,
@@ -143,6 +145,17 @@ class SweepLoop(
          ),
          previewAspect = OverlayMapper.previewAspect(w, h, sensorDeg()),
       )
+   }
+
+   // -----------------------------------------------------------------
+   // Which move to ask for: aside first, then the other direction. The
+   // first move is in frame axes, which lie sideways on most phones.
+   private fun movePrompt(lock: LockFlow): String {
+      val first = lock.firstMove ?: return STEP_ASIDE
+      val sideways = OverlayMapper.quarterTurns(sensorDeg()) % 2 == 1
+      val across = abs(if (sideways) first.dy else first.dx)
+      val upDown = abs(if (sideways) first.dx else first.dy)
+      return if (across >= upDown) RAISE else STEP_ASIDE_AGAIN
    }
 
    // -----------------------------------------------------------------
@@ -163,6 +176,10 @@ class SweepLoop(
    companion object {
       const val STEP_ASIDE =
          "Hold on: step one hand-width to the side, keep the spot in view"
+      const val RAISE =
+         "Good. Now raise the phone one hand-width, keep the spot in view"
+      const val STEP_ASIDE_AGAIN =
+         "Good. Now step one hand-width to the side, keep the spot in view"
    }
 }
 // ===== end SweepLoop =====

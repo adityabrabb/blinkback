@@ -7,8 +7,11 @@
 package com.blinkback.app.flow
 
 import android.content.Context
+import android.os.SystemClock
 import android.view.Surface
+import com.blinkback.app.camera.CameraInfo
 import com.blinkback.app.camera.CameraSession
+import com.blinkback.app.camera.DEFAULT_FOCAL_RATIO
 import com.blinkback.app.camera.DEFAULT_SENSOR_DEGREES
 import com.blinkback.app.capability.IrCapability
 import com.blinkback.app.core.LockLevel
@@ -18,6 +21,7 @@ import com.blinkback.app.evidence.StoreResult
 import com.blinkback.app.radio.RadioScannerFactory
 import com.blinkback.app.sweep.CoverageTracker
 import com.blinkback.app.sweep.PlanEvent
+import com.blinkback.app.sweep.RotationHistory
 import com.blinkback.app.sweep.RotationSource
 import com.blinkback.app.sweep.SpotPlanner
 import com.blinkback.app.telemetry.AndroidPowerSource
@@ -57,7 +61,10 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
    private val lens = LiteRtLens(app)
    private var sensorDeg = DEFAULT_SENSOR_DEGREES
    private val loop = SweepLoop(camera, hub, coverage) { sensorDeg }
-   private val rotation = RotationSource(app, coverage) { loop.latest = it }
+   private val turns = RotationHistory()
+   private val turnMeter = TurnMeter(turns)
+   private val rotation =
+      RotationSource(app, coverage, turns) { loop.latest = it }
    private val preview = MutableStateFlow<Surface?>(null)
    private val _screen =
       MutableStateFlow<AppScreen>(AppScreen.Setup(SetupState()))
@@ -87,9 +94,12 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
       val started = System.currentTimeMillis()
       val glow = if (ir?.canSeeIr == true) IrGlowFinderImpl() else null
       perf.startRun()
+      turns.clear()
       val r = SweepRun(
          SpotPlanner.start(FlowConstants.DEFAULT_ROOM),
-         LockFlow(LockRules(), StepAsideTest(), glow, lens),
+         LockFlow(
+            LockRules(), StepAsideTest(), glow, lens, turnMeter::between,
+         ),
          started, perf.snapshot(), timedCoverage = !rotation.start(),
       )
       run = r
@@ -105,8 +115,7 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
          camera.close()
          if (camera.open(null, surface) && SetupChecks.waitReady(camera)) {
             val id = camera.status.value.cameraId
-            sensorDeg = camera.cameras().firstOrNull { it.id == id }
-               ?.sensorDegrees ?: DEFAULT_SENSOR_DEGREES
+            useCamera(camera.cameras().firstOrNull { it.id == id })
             hub.clear()
             hub.detecting = true
             while (loop.tick(r, System.currentTimeMillis(), setup.slowFlash)) {
@@ -116,6 +125,18 @@ class SweepController(context: Context, private val scope: CoroutineScope) {
          }
          finishSweep(r)
       }
+   }
+
+   // -----------------------------------------------------------------
+   // Geometry and clock of the open camera, for the overlay and for
+   // telling a turn of the phone from a real step. Frame times not on
+   // the sensors' clock are on the one that stops in deep sleep.
+   private fun useCamera(info: CameraInfo?) {
+      sensorDeg = info?.sensorDegrees ?: DEFAULT_SENSOR_DEGREES
+      turnMeter.sensorDegrees = sensorDeg
+      turnMeter.focalRatio = info?.focalRatio ?: DEFAULT_FOCAL_RATIO
+      turnMeter.clockOffsetNs = if (info?.realtimeClock != false) 0L
+         else SystemClock.elapsedRealtimeNanos() - System.nanoTime()
    }
 
    // Draws the sweep screen for the current tick.

@@ -1,7 +1,10 @@
 // =====================================================================
 // LockFlow.kt
 // Decides when a blinking glint is strong enough for the step-aside
-// test, keeps the "before" frame, and turns the test into a LockResult.
+// test, runs its two moves and turns them into a LockResult. The moves
+// must go in clearly different directions (aside, then up): glare on a
+// polished edge survives a move across the edge, but not one along it.
+// After each move the spot must still be blinking with the torch.
 // Pure Kotlin (no android imports) so it runs in JVM unit tests.
 // =====================================================================
 package com.blinkback.app.flow
@@ -12,21 +15,32 @@ import com.blinkback.app.core.LensScorer
 import com.blinkback.app.core.LockJudge
 import com.blinkback.app.core.LockResult
 import com.blinkback.app.core.LumaFrame
+import com.blinkback.app.core.PixelShift
 import com.blinkback.app.core.StepAsideJudge
+import com.blinkback.app.core.StepAsideResult
 import com.blinkback.app.vision.VisionConstants
 import kotlin.math.hypot
 
+// ---------------------------------------------------------------------
+//   turned   how far a glint's spot moved between two frames because
+//            the phone turned; null when unknown
+// ---------------------------------------------------------------------
 class LockFlow(
    private val judge: LockJudge,
    private val stepJudge: StepAsideJudge,
    private val irFinder: IrGlowFinder?,
    private val lens: LensScorer? = null,
+   private val turned: (LumaFrame, LumaFrame, Candidate) -> PixelShift?,
 ) {
    private var testing: Candidate? = null
    private var before: LumaFrame? = null
-   private var beforeOff: LumaFrame? = null
+   private var modelScore: Float? = null
    private var askedAtMs = 0L
    private val done = HashSet<Int>()
+
+   // The first move once it has passed; null while still waiting for it.
+   var firstMove: PixelShift? = null
+      private set
 
    val busy: Boolean get() = testing != null
 
@@ -45,40 +59,76 @@ class LockFlow(
          .maxByOrNull { it.blinkScore } ?: return null
       testing = best
       before = torchOn
-      beforeOff = torchOff
+      modelScore = lens?.score(torchOn, torchOff, best)
       askedAtMs = nowMs
+      done += best.id
       return best
    }
 
    // -----------------------------------------------------------------
-   // True once the user has had time to step a hand-width aside.
+   // True once the user has had time to make the move asked for.
    fun due(nowMs: Long): Boolean =
       testing != null && nowMs - askedAtMs >= FlowConstants.STEP_ASIDE_WAIT_MS
 
    // -----------------------------------------------------------------
-   // Judges the step-aside with the "after" frame and returns the lock
-   // decision. While the shift can't be judged yet (the phone has not
-   // moved) it keeps waiting and returns null, up to STEP_ASIDE_MAX_MS.
-   // The glint is never tested twice in one spot.
+   // Judges the current move with the "after" frame. Returns null while
+   // the test goes on: the move can't be judged yet, or the first one
+   // passed and the second was just asked for. Each move gets up to
+   // STEP_ASIDE_MAX_MS; after that the test counts as not judged. The
+   // glint is never tested twice in one spot.
    fun finish(
       after: LumaFrame,
+      live: List<Candidate>,
       dark: LumaFrame?,
       radioNearby: Boolean?,
       nowMs: Long,
    ): LockResult? {
       val c = testing ?: return null
       val b = before ?: return null
-      val step = stepJudge.judge(b, after, c)
-      val waited = nowMs - askedAtMs
+      val step = stepJudge.judge(b, after, c, turned(b, after, c))
       val judged = step.objectMatchScore >= VisionConstants.STEP_MIN_MATCH
-      if (!judged && waited < FlowConstants.STEP_ASIDE_MAX_MS) return null
-      val model = lens?.score(b, beforeOff, c)
+      if (judged && !step.pinned) return decide(c, step, dark, radioNearby)
+      if (judged && newDirection(step)) {
+         val here = c.copy(x = step.landedX, y = step.landedY)
+         val twin = live.firstOrNull { near(it, here) }
+         if (twin != null) {
+            done += twin.id   // the tracker may have renumbered it
+            if (firstMove != null) return decide(here, step, dark, radioNearby)
+            firstMove = step.moved
+            testing = here
+            before = after
+            askedAtMs = nowMs
+            return null
+         }
+      }
+      if (nowMs - askedAtMs < FlowConstants.STEP_ASIDE_MAX_MS) return null
+      return decide(c, null, dark, radioNearby)
+   }
+
+   // -----------------------------------------------------------------
+   // Any direction will do for the first move; the second must differ.
+   private fun newDirection(step: StepAsideResult): Boolean {
+      val first = firstMove ?: return true
+      return step.moved.crossing(first) >= VisionConstants.STEP_MIN_CROSSING
+   }
+
+   // -----------------------------------------------------------------
+   // A glint blinking right now at the spot where this one landed.
+   private fun near(l: Candidate, here: Candidate): Boolean =
+      hypot(l.x - here.x, l.y - here.y) <=
+         VisionConstants.STEP_LIVE_RADIUS_PX
+
+   // -----------------------------------------------------------------
+   // Ends the test with a decision; a null step means "not judged".
+   private fun decide(
+      c: Candidate,
+      step: StepAsideResult?,
+      dark: LumaFrame?,
+      radioNearby: Boolean?,
+   ): LockResult {
       val result =
-         judge.decide(c, step, irNearby(dark, c), radioNearby, model)
-      done += c.id
-      testing = null
-      before = null
-      beforeOff = null
+         judge.decide(c, step, irNearby(dark, c), radioNearby, modelScore)
+      endTest()
       return result
    }
 
@@ -95,10 +145,17 @@ class LockFlow(
    // -----------------------------------------------------------------
    // Forgets the test in progress and the tested glints (new spot).
    fun reset() {
+      endTest()
+      done.clear()
+   }
+
+   // -----------------------------------------------------------------
+   // Side effect: forgets the test in progress only.
+   private fun endTest() {
       testing = null
       before = null
-      beforeOff = null
-      done.clear()
+      modelScore = null
+      firstMove = null
    }
 
    companion object {

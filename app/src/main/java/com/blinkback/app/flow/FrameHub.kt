@@ -21,6 +21,10 @@ class FrameHub(
       private set
    @Volatile var lastOff: LumaFrame? = null
       private set
+   // Newest frame the torch measurably lit. A torch request can take a
+   // few frames to act, so lastOn may still be dark; this one is not.
+   @Volatile var lit: LumaFrame? = null
+      private set
    @Volatile var detecting = false
    @Volatile var tap: ((LumaFrame) -> Unit)? = null
    @Volatile private var resetAsked = false
@@ -37,7 +41,10 @@ class FrameHub(
          candidates = emptyList()
          resetAsked = false
       }
-      if (detecting) candidates = detector.push(frame)
+      if (detecting) {
+         candidates = detector.push(frame)
+         lit = detector.latestOnFrame()
+      }
    }
 
    // -----------------------------------------------------------------
@@ -47,6 +54,7 @@ class FrameHub(
       candidates = emptyList()
       lastOn = null
       lastOff = null
+      lit = null
    }
 }
 // ===== end FrameHub =====
